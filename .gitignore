@@ -1,0 +1,36 @@
+# Local data and experiment outputs — never commit H&M CSVs or images
+/data/
+/outputs/
+
+# Local unpack of past submission zips
+_v0.1_unpack/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment secrets
+.env
+.env.*

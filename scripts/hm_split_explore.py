@@ -2,61 +2,72 @@
 
 Run in a Kaggle notebook with the H&M competition data attached, or locally:
 
-    python hm_split_explore.py --data /kaggle/input/h-and-m-personalized-fashion-recommendations --out out
+    python scripts/hm_split_explore.py --data /path/to/h-and-m-personalized-fashion-recommendations --out outputs/split
 
 Quick trial on the first 2 million rows (dates will be early ones, only to test the code):
 
-    python hm_split_explore.py --data <dir> --out out_trial --nrows 2000000
+    python scripts/hm_split_explore.py --data <dir> --out outputs/split_trial --nrows 2000000
 
 It writes two files into --out: split_config.json (the dates) and split_report.txt
 (everything printed). Send the contents of split_report.txt back; never the data.
+
+The test week is not inspected unless --final is passed.
 """
+from __future__ import annotations
+
 import argparse
 import json
-import os
+import sys
+from pathlib import Path
 
 import pandas as pd
+
+# Allow running as `python scripts/hm_split_explore.py` without installing the package.
+_ROOT = Path(__file__).resolve().parents[1]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from src.data.split import make_split_config, split_transactions
+from src.eval.metrics import average_precision_at_k
+from src.eval.runlog import write_run_log
 
 K = 12
 SEED = 42
 
 
-def ap_at_k(rec, rel, k=K):
-    """Average precision at k, as in the Kaggle MAP@12 metric."""
-    hits, total = 0, 0.0
-    for i, item in enumerate(rec[:k]):
-        if item in rel:
-            hits += 1
-            total += hits / (i + 1)
-    return total / min(len(rel), k)
-
-
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True, help="folder with transactions_train.csv and articles.csv")
-    ap.add_argument("--out", default="out")
+    ap.add_argument("--out", default="outputs/split")
     ap.add_argument("--test_days", type=int, default=7)
     ap.add_argument("--val_days", type=int, default=7)
     ap.add_argument("--nrows", type=int, default=None, help="read only the first N rows (trial runs)")
-    ap.add_argument("--n_weeks", type=int, default=8, help="how many weeks (ending at the end of validation) for the week-to-week check")
+    ap.add_argument(
+        "--n_weeks",
+        type=int,
+        default=8,
+        help="how many weeks (ending at the end of validation) for the week-to-week check",
+    )
     ap.add_argument("--final", action="store_true", help="also look at the test period (final run only)")
     a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
+    out_dir = Path(a.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
-    lines = []
+    lines: list[str] = []
 
-    def say(text=""):
+    def say(text: object = "") -> None:
         print(text)
         lines.append(str(text))
 
+    data_dir = Path(a.data)
     tx = pd.read_csv(
-        os.path.join(a.data, "transactions_train.csv"),
+        data_dir / "transactions_train.csv",
         usecols=["t_dat", "customer_id", "article_id"],
         dtype={"article_id": "int32", "customer_id": "category"},
         parse_dates=["t_dat"],
         nrows=a.nrows,
     )
-    articles = pd.read_csv(os.path.join(a.data, "articles.csv"), usecols=["article_id"])
+    articles = pd.read_csv(data_dir / "articles.csv", usecols=["article_id"])
 
     say("== 1. The data ==")
     say(f"transactions: {len(tx):,}")
@@ -69,23 +80,19 @@ def main():
 
     say()
     say("== 2. The split (test = last days, validation = the days before, train = everything older) ==")
-    last = tx.t_dat.max().normalize()
+    last = tx.t_dat.max().normalize().date()
     one = pd.Timedelta(days=1)
-    test_end = last
-    test_start = test_end - (a.test_days - 1) * one
-    val_end = test_start - one
-    val_start = val_end - (a.val_days - 1) * one
-    train_end = val_start - one
-
-    train = tx[tx.t_dat <= train_end]
-    val = tx[(tx.t_dat >= val_start) & (tx.t_dat <= val_end)]
-    test = tx[(tx.t_dat >= test_start) & (tx.t_dat <= test_end)]
+    cfg = make_split_config(last, test_days=a.test_days, val_days=a.val_days, k=K, seed=SEED)
+    train, val, test = split_transactions(tx, cfg)
+    train_end = pd.Timestamp(cfg["train_end"])
+    val_start = pd.Timestamp(cfg["val_start"])
+    val_end = pd.Timestamp(cfg["val_end"])
     for name, part in (("train", train), ("validation", val), ("test", test)):
         assert len(part) > 0, f"{name} is empty"
     assert train.t_dat.max() < val.t_dat.min() <= val.t_dat.max() < test.t_dat.min(), "periods overlap"
-    say(f"train:      up to {train_end.date()}   rows {len(train):,}")
-    say(f"validation: {val_start.date()} to {val_end.date()}   rows {len(val):,}")
-    say(f"test:       {test_start.date()} to {test_end.date()}   rows {len(test):,}")
+    say(f"train:      up to {cfg['train_end']}   rows {len(train):,}")
+    say(f"validation: {cfg['val_start']} to {cfg['val_end']}   rows {len(val):,}")
+    say(f"test:       {cfg['test_start']} to {cfg['test_end']}   rows {len(test):,}")
     say("no overlap between the three periods: checked")
 
     say()
@@ -112,7 +119,7 @@ def main():
     recent = train[train.t_dat > train_end - 7 * one]
     top = list(recent.article_id.value_counts().head(K).index)
     truth = val.groupby("customer_id", observed=True).article_id.apply(set)
-    score = sum(ap_at_k(top, rel) for rel in truth) / len(truth)
+    score = sum(average_precision_at_k(top, rel, K) for rel in truth) / len(truth)
     say(f"MAP@{K} on the validation period over {len(truth):,} users: {score:.5f}")
     say("A very small number is normal. Zero, or a number that looks large, means a bug in the split.")
 
@@ -125,7 +132,7 @@ def main():
             .groupby("customer_id", observed=True)
             .article_id.apply(set)
         )
-        return sum(ap_at_k(top_items, r) for r in rel) / len(rel)
+        return sum(average_precision_at_k(top_items, r, K) for r in rel) / len(rel)
 
     say()
     say("== 6. Horizon check on the validation week (the test week is not used) ==")
@@ -136,7 +143,10 @@ def main():
     say("A clear drop with the gap means: before the test run, refit on train+validation so the gap is 0.")
 
     say()
-    say(f"== 7. Week-to-week check: the same baseline on {a.n_weeks} weeks up to the end of validation (gap 0 days) ==")
+    say(
+        f"== 7. Week-to-week check: the same baseline on {a.n_weeks} weeks "
+        "up to the end of validation (gap 0 days) =="
+    )
     week_scores = []
     for i in range(a.n_weeks):
         w_end = val_end - 7 * i * one
@@ -149,7 +159,10 @@ def main():
     if len(week_scores) > 1:
         ws = pd.Series(week_scores)
         say(f"mean {ws.mean():.5f}   std {ws.std():.5f}   min {ws.min():.5f}   max {ws.max():.5f}")
-        say("A std that is large next to the differences you hope to show means one test week is not enough evidence.")
+        say(
+            "A std that is large next to the differences you hope to show "
+            "means one test week is not enough evidence."
+        )
 
     if a.final:
         say()
@@ -158,28 +171,39 @@ def main():
         test_item_count_tv = test.article_id.map(counts_tv).fillna(0)
         for n in (0, 1, 4, 9, 19):
             share = (test_item_count_tv <= n).mean()
-            say(f"share of test purchases whose item has at most {n} purchases in train+validation: {share:.1%}")
+            say(
+                f"share of test purchases whose item has at most {n} "
+                f"purchases in train+validation: {share:.1%}"
+            )
         test_users_f = pd.Index(test.customer_id.unique())
         fit_users = pd.Index(pd.concat([train.customer_id, val.customer_id]).unique())
-        say(f"share of test users with no purchase in train+validation: {(~test_users_f.isin(fit_users)).mean():.1%}")
+        say(
+            f"share of test users with no purchase in train+validation: "
+            f"{(~test_users_f.isin(fit_users)).mean():.1%}"
+        )
 
-    cfg = {
-        "train_end": str(train_end.date()),
-        "val_start": str(val_start.date()),
-        "val_end": str(val_end.date()),
-        "test_start": str(test_start.date()),
-        "test_end": str(test_end.date()),
-        "k": K,
-        "seed": SEED,
-        "cold_item_max_train_purchases": None,
-        "cold_user_rule": None,
-    }
-    with open(os.path.join(a.out, "split_config.json"), "w") as f:
+    with (out_dir / "split_config.json").open("w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=2)
-    with open(os.path.join(a.out, "split_report.txt"), "w") as f:
+        f.write("\n")
+    with (out_dir / "split_report.txt").open("w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+
+    write_run_log(
+        out_dir / "runs" / "hm_split_explore.json",
+        config={
+            "data": str(data_dir),
+            "out": str(out_dir),
+            "nrows": a.nrows,
+            "final": a.final,
+            "split": cfg,
+        },
+        seed=SEED,
+        metrics={"map@12_val_popularity": float(score)},
+        cwd=_ROOT,
+    )
+
     say()
-    say(f"written: {a.out}/split_config.json and {a.out}/split_report.txt")
+    say(f"written: {out_dir}/split_config.json and {out_dir}/split_report.txt")
     say("The two cold-start fields are null on purpose: the team chooses them after reading section 3 and 4.")
 
 

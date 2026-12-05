@@ -1,0 +1,21 @@
+# Default paths and evaluation settings for Photo-to-Shop (H&M track).
+# Resolve with: from src.config import load_config; load_config("configs/default.yaml")
+# Frozen split dates live in configs/split_config.json — do not hard-code them in source.
+
+paths:
+  data_dir: data
+  transactions_file: transactions_train.csv
+  articles_file: articles.csv
+  images_dir: images
+  outputs_dir: outputs
+  split_config_file: configs/split_config.json
+
+k: 12
+seed: 42
+
+# RQ2 baselines (scripts/run_baselines.py)
+baselines:
+  trial_budget: 20
+  seeds: [42, 43, 44, 45, 46]
+  # null → use split_config.cold_item_max_train_purchases, else 0
+  cold_item_max_train_purchases: 0

@@ -12,6 +12,7 @@ def load_config(config_path: str | Path) -> dict[str, Any]:
     with path.open("r", encoding="utf-8") as handle:
         config = yaml.safe_load(handle) or {}
 
+    # configs/default.yaml → parent.parent is the project root
     project_root = path.parent.parent
     path_settings = config.get("paths", {})
 

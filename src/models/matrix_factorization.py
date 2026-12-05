@@ -88,8 +88,8 @@ class _ImplicitRecommender(Recommender):
         weighted.data = 1.0 + self.alpha * weighted.data
         self._user_items = user_items
         model = self._make_model()
-        # implicit expects item-user CSR for fit (transpose may yield CSC)
-        model.fit(weighted.T.tocsr(), show_progress=False)
+        # implicit >=0.5 fits user_items (users x items), not the transpose.
+        model.fit(weighted.tocsr(), show_progress=False)
         self._model = model
         return self
 
@@ -99,36 +99,47 @@ class _ImplicitRecommender(Recommender):
         if self._model is None or self._user_items is None or not self._idx_to_item:
             return {user_id: list(fallback) for user_id in user_ids}
 
-        known_users = [uid for uid in user_ids if uid in self._user_to_idx]
-        unknown_users = [uid for uid in user_ids if uid not in self._user_to_idx]
-        for user_id in unknown_users:
-            out[user_id] = list(fallback)
+        n_items = len(self._idx_to_item)
+        known = [(uid, self._user_to_idx[uid]) for uid in user_ids if uid in self._user_to_idx]
+        for user_id in user_ids:
+            if user_id not in self._user_to_idx:
+                out[user_id] = list(fallback)
 
-        if not known_users:
-            return out
-
-        idxs = np.array([self._user_to_idx[uid] for uid in known_users], dtype=np.int32)
-        # Filter already-seen items; ranking is over the catalogue latent space.
-        ids, _scores = self._model.recommend(
-            idxs,
-            self._user_items[idxs],
-            N=k,
-            filter_already_liked_items=True,
-        )
-        ids = np.asarray(ids)
-        if ids.ndim == 1:
-            ids = ids.reshape(1, -1)
-        for user_id, item_idxs in zip(known_users, ids, strict=True):
-            recs = [self._idx_to_item[int(i)] for i in item_idxs if int(i) >= 0]
-            if len(recs) < k:
-                seen = set(recs)
-                for article_id in fallback:
-                    if article_id in seen:
-                        continue
-                    recs.append(article_id)
-                    if len(recs) >= k:
-                        break
-            out[user_id] = recs[:k]
+        # Batch in chunks. implicit wants user_items.shape[0] == len(userid); use the
+        # corresponding rows with the same global user indices into user_factors.
+        chunk_size = 1024
+        for start in range(0, len(known), chunk_size):
+            batch = known[start : start + chunk_size]
+            idxs = np.array([uidx for _, uidx in batch], dtype=np.int32)
+            if idxs.size and int(idxs.max()) >= self._user_items.shape[0]:
+                raise RuntimeError(
+                    f"user index {int(idxs.max())} out of range for "
+                    f"{self._user_items.shape[0]} fitted users"
+                )
+            item_idxs, _scores = self._model.recommend(
+                idxs,
+                self._user_items[idxs],
+                N=k,
+                filter_already_liked_items=True,
+            )
+            item_idxs = np.asarray(item_idxs)
+            if item_idxs.ndim == 1:
+                item_idxs = item_idxs.reshape(1, -1)
+            for (user_id, _), row in zip(batch, item_idxs, strict=True):
+                recs = [
+                    self._idx_to_item[int(i)]
+                    for i in row
+                    if 0 <= int(i) < n_items
+                ]
+                if len(recs) < k:
+                    seen = set(recs)
+                    for article_id in fallback:
+                        if article_id in seen:
+                            continue
+                        recs.append(article_id)
+                        if len(recs) >= k:
+                            break
+                out[user_id] = recs[:k]
         return out
 
 

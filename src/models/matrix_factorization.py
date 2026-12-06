@@ -116,12 +116,14 @@ class _ImplicitRecommender(Recommender):
                     f"user index {int(idxs.max())} out of range for "
                     f"{self._user_items.shape[0]} fitted users"
                 )
+            # P4: allow previously purchased items in the ranking (repurchase is common on H&M).
             item_idxs, _scores = self._model.recommend(
                 idxs,
                 self._user_items[idxs],
                 N=k,
-                filter_already_liked_items=True,
+                filter_already_liked_items=False,
             )
+
             item_idxs = np.asarray(item_idxs)
             if item_idxs.ndim == 1:
                 item_idxs = item_idxs.reshape(1, -1)

@@ -26,11 +26,11 @@ data/
 
 From the official DeepFashion Drive folder only these are needed for RQ1: `Consumer-to-shop Clothes Retrieval Benchmark/Img/img.zip` (2.51 GB, not `img_highres.zip`), `Anno/list_bbox_consumer2shop.txt`, `Anno/list_item_consumer2shop.txt`, `Eval/list_eval_partition.txt` and `README.txt`.
 
-## RQ1 protocol notes (to be confirmed by the team)
+## RQ1 protocol notes (team-approved P5, P9–P11)
 
-- Train, val and test share no items, and no model is trained, so RQ1 can run directly on the test split: consumer images as queries, test shop images as the gallery. Published papers may define the gallery differently; check before comparing numbers.
-- Score at the item level: a query is a hit when any shop image of its item is in the top K. 2,032 of the 8,471 test items have 2–10 shop images, so image-level recall would give different numbers.
-- Ground-truth boxes exist for all 239,557 images (194,165 consumer, 45,392 shop), so results can be reported with ground-truth crops and with detector crops.
+- Train, val and test share no items, and no model is trained, so RQ1 runs on the test split: **47,434** consumer queries vs **11,312** shop gallery images; item-level hit; K ∈ {1, 5, 10, 20, 50}; both ground-truth boxes and detector crops (P5).
+- Score at the item level: a query is a hit when any shop image of its item is in the top K.
+- Encoders: CLIP ViT-B/32 and FashionCLIP, 512-D, cosine / inner-product after L2 norm (P11). Index: FAISS `IndexFlatIP` (exact) (P10). Articles without images (442 on H&M) are omitted from the index; no fake zero embeddings in FAISS (P9).
 
 ## Reproducing the summaries
 

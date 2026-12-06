@@ -2,21 +2,36 @@
 
 Tuning must use the validation week only. Neighbourhood / count statistics for
 cold-start thresholds come from train (or train+val on a --final fit), never test.
+
+P7: each model consumes the same trial budget (default 20). When the ordered grid
+is larger than the budget, a seed-42 shuffle selects which 20 configs run.
 """
 
 from __future__ import annotations
 
+import random
 from collections.abc import Iterator, Mapping, Sequence
 from typing import Any
 
 # Shared trial budget: each model may consume at most this many configs.
 DEFAULT_TRIAL_BUDGET = 20
+TUNING_SAMPLE_SEED = 42
 
 
-def _take(budget: int, configs: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+def _take(
+    budget: int,
+    configs: Sequence[dict[str, Any]],
+    *,
+    seed: int = TUNING_SAMPLE_SEED,
+) -> list[dict[str, Any]]:
     if budget < 1:
         raise ValueError("trial budget must be >= 1")
-    return list(configs[:budget])
+    if budget >= len(configs):
+        return list(configs)
+    # Deterministic sample so every model sees the same budget with seed 42 (P7).
+    chosen = list(configs)
+    random.Random(seed).shuffle(chosen)
+    return chosen[:budget]
 
 
 def popularity_param_grid(budget: int = DEFAULT_TRIAL_BUDGET) -> list[dict[str, Any]]:

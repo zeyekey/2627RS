@@ -7,7 +7,7 @@ from typing import Any
 
 import pandas as pd
 
-from src.eval.metrics import mean_average_precision_at_k
+from src.eval.metrics import mean_average_precision_at_k, recall_at_k
 
 
 def truth_by_user(transactions: pd.DataFrame) -> dict[Any, set[Any]]:
@@ -61,6 +61,22 @@ def filter_truth_to_items(
     return out
 
 
+def mean_recall_at_k(
+    recommendations: Mapping[Any, Sequence[Any]],
+    truth: Mapping[Any, set[Any] | frozenset[Any]],
+    k: int = 12,
+) -> float:
+    """Mean Recall@K over users with non-empty truth (same user filter as MAP)."""
+    scores: list[float] = []
+    for user_id, relevant in truth.items():
+        if not relevant:
+            continue
+        scores.append(recall_at_k(recommendations.get(user_id, []), relevant, k))
+    if not scores:
+        return 0.0
+    return sum(scores) / len(scores)
+
+
 def map_overall_and_cold(
     recommendations: Mapping[Any, Sequence[Any]],
     truth: Mapping[Any, set[Any]],
@@ -68,8 +84,9 @@ def map_overall_and_cold(
     cold_items: set[Any],
     k: int = 12,
 ) -> dict[str, float]:
-    """MAP@K on all truth users, plus MAP@K with truth restricted to cold items."""
+    """MAP@K and Recall@K overall, plus MAP slices for cold and warm items."""
     overall = mean_average_precision_at_k(recommendations, truth, k)
+    overall_recall = mean_recall_at_k(recommendations, truth, k)
     cold_truth = filter_truth_to_items(truth, cold_items)
     cold = mean_average_precision_at_k(recommendations, cold_truth, k) if cold_truth else 0.0
     warm_items = set().union(*truth.values()) - cold_items if truth else set()
@@ -77,6 +94,7 @@ def map_overall_and_cold(
     warm = mean_average_precision_at_k(recommendations, warm_truth, k) if warm_truth else 0.0
     return {
         "map@12": float(overall),
+        "recall@12": float(overall_recall),
         "map@12_cold": float(cold),
         "map@12_warm": float(warm),
         "n_users": float(sum(1 for rel in truth.values() if rel)),

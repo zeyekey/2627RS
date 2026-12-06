@@ -51,8 +51,8 @@ def make_split_config(
         "test_end": test_end_d.isoformat(),
         "k": k,
         "seed": seed,
-        "cold_item_max_train_purchases": None,
-        "cold_user_rule": None,
+        "cold_item_max_train_purchases": 0,
+        "cold_user_rule": "zero_fit_purchases",
     }
     validate_split_config(config)
     return config

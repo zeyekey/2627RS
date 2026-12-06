@@ -36,7 +36,8 @@ def _take(
 
 def popularity_param_grid(budget: int = DEFAULT_TRIAL_BUDGET) -> list[dict[str, Any]]:
     """Window lengths (days) for the popularity baseline."""
-    windows = [7, 3, 14, 1, 28, 5, 10, 21, 2, 4, 6, 8, 9, 12, 15, 18, 30, 45, 60, 90]
+    # Same 20 windows as report Table IV (exhaustive; order fixed for reproducibility).
+    windows = list(range(1, 11)) + [12, 14, 15, 18, 21, 28, 30, 45, 60, 90]
     return _take(budget, [{"window_days": w} for w in windows])
 
 

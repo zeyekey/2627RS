@@ -34,3 +34,6 @@ Thumbs.db
 # Environment secrets
 .env
 .env.*
+
+# Local run logs of the helper .bat files
+logs/

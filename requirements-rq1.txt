@@ -1,0 +1,11 @@
+# Extra packages for RQ1 (workstream B). Install PyTorch with CUDA first, e.g.:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+# then:
+#   pip install -r requirements-rq1.txt
+# Exact versions used in each run are written to outputs/rq1/rq1_runlog_*.json.
+transformers>=4.40
+faiss-cpu>=1.8
+numpy
+pandas
+pillow
+pytest

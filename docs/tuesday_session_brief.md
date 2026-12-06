@@ -24,8 +24,7 @@ Bring: this note, `configs/split_report.txt`, `reports/hm_veri_ozeti.json`, `rep
 
 ## Honest gaps (say them out loud)
 
-- Camera-ready PDF still needs TeX pass to drop `[P#]` / `[TEAM]` (edits written in the submission zip).
-- Full 20×5 baseline table on the entire train window not required to defend methodology; scheduled after v0.2.
+- Full 20×5 baseline table on the entire train window is scheduled after v0.2.
 - No `--final` test numbers yet (by design).
 - RQ1/RQ3 experiments not run; methodology only.
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+import pandas as pd
+
 
 ATTRIBUTE_COLUMNS = (
     "product_type_name",
@@ -41,9 +43,11 @@ def load_evidence_table(articles_csv: str | Path) -> dict[int, ArticleEvidence]:
 
     ``detail_desc`` and other missing catalogue attributes are represented as None.
     """
-    import pandas as pd
-
-    frame = pd.read_csv(articles_csv, usecols=list(EVIDENCE_COLUMNS))
+    frame = pd.read_csv(
+        articles_csv,
+        usecols=list(EVIDENCE_COLUMNS),
+        encoding="utf-8",
+    )
     frame = frame.loc[:, list(EVIDENCE_COLUMNS)]
 
     evidence: dict[int, ArticleEvidence] = {}
@@ -52,8 +56,16 @@ def load_evidence_table(articles_csv: str | Path) -> dict[int, ArticleEvidence]:
         if article_id in evidence:
             raise ValueError(f"duplicate article_id in catalogue: {article_id}")
         attributes = {
-            column: None if pd.isna(value) else str(value)
+            column: _clean_text(value)
             for column, value in zip(ATTRIBUTE_COLUMNS, row[1:])
         }
         evidence[article_id] = ArticleEvidence(article_id=article_id, **attributes)
     return evidence
+
+
+def _clean_text(value: object) -> str | None:
+    """Strip one catalogue value and map missing or blank text to None."""
+    if pd.isna(value):
+        return None
+    text = str(value).strip()
+    return text or None

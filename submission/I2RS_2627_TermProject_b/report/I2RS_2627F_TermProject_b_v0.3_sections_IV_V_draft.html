@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap, Match, Explain - v0.3 Sections IV-V Draft</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #e8e8e8; color: #111; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 9pt; line-height: 1.17; }
+  .page {
+    width: 8.2677in; height: 11.6929in; margin: 12px auto; padding: .46in .52in .39in;
+    background: white; position: relative; page-break-after: always; overflow: hidden;
+  }
+  .page:last-child { page-break-after: auto; }
+  .running { color: #555; font: 7.3pt Arial, sans-serif; text-align: right; margin: 0 0 .08in; }
+  .title { font-size: 18pt; line-height: 1.08; text-align: center; font-weight: normal; margin: 0 0 .10in; }
+  .authors { font-size: 8.6pt; line-height: 1.15; text-align: center; margin: 0 0 .12in; }
+  .notice { border: .5pt solid #888; background: #f5f5f5; padding: 4pt 6pt; font: 7.5pt Arial, sans-serif; margin: 0 0 .10in; }
+  .abstract { font-size: 8.35pt; line-height: 1.14; text-align: justify; margin: 0 0 .06in; }
+  .abstract b { font-variant: small-caps; }
+  .keywords { font-size: 8pt; margin: 0 0 .11in; }
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: .22in; }
+  .col { min-width: 0; text-align: justify; }
+  h2 { font-size: 11pt; text-align: center; font-variant: small-caps; font-weight: normal; margin: .06in 0 .08in; }
+  h3 { font-size: 9.4pt; font-style: italic; font-weight: normal; margin: .08in 0 .035in; }
+  p { margin: 0 0 .065in; }
+  ul, ol { padding-left: 15pt; margin: .025in 0 .075in; }
+  li { margin: 0 0 .025in; }
+  table { width: 100%; border-collapse: collapse; font-size: 7.45pt; line-height: 1.13; margin: .04in 0 .03in; text-align: left; }
+  caption { caption-side: top; text-align: center; font-variant: small-caps; font-size: 8pt; margin: 0 0 3pt; }
+  th { border-top: .75pt solid #222; border-bottom: .5pt solid #222; font-weight: normal; text-align: left; padding: 3pt 3pt; }
+  td { border-bottom: .35pt solid #aaa; padding: 3pt 3pt; vertical-align: top; }
+  .formula { font-size: 8.1pt; text-align: center; margin: .06in 0; }
+  .small { font-size: 7.35pt; }
+  .callout { border-left: 2pt solid #555; padding: 3pt 5pt; margin: .05in 0 .08in; font-size: 7.7pt; background: #f7f7f7; }
+  figure { margin: .06in 0 .07in; text-align: center; }
+  figure svg { width: 100%; height: auto; max-height: 1.8in; }
+  figcaption { font-size: 7.25pt; text-align: justify; margin-top: 2pt; }
+  .refs { font-size: 7.2pt; line-height: 1.12; text-align: left; }
+  .refs p { padding-left: 17pt; text-indent: -17pt; margin-bottom: 3pt; }
+  .footer { position: absolute; bottom: .18in; left: .52in; right: .52in; border-top: .35pt solid #aaa; padding-top: 3pt; font: 7pt Arial, sans-serif; color: #555; display: flex; justify-content: space-between; }
+  .nowrap { white-space: nowrap; }
+  @media screen { .page { box-shadow: 0 1px 9px #aaa; } }
+  @media print { html, body { background: white; } .page { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <div class="running">I2RS 2627F Term Project - Group b - v0.3 weekly draft</div>
+  <h1 class="title">Snap, Match, Explain: Experimental Setup, Preliminary Results, and Discussion</h1>
+  <p class="authors">Zeynep Kurt, Zeynep Alara Taş, and Pariya Jahanbakhsh<br>Department of Computer Engineering, Eskisehir Osmangazi University, Eskisehir, Türkiye</p>
+  <div class="notice"><b>Weekly design-review draft.</b> This is a three-page insert for Sections IV-V, not a merged eight-page submission. No test-week score is reported. Tracked artifacts do not contain the required five-seed result runs.</div>
+  <p class="abstract"><b>Abstract -</b> This work-in-progress report specifies a photo-to-shop system combining visual retrieval, purchase-history re-ranking, and catalogue-grounded explanations. Under the H&amp;M temporal protocol, the validation week contains 255,241 transactions from 72,019 users; 7.49% of these users have no fit-window history, and 5.23% of validation transactions involve new items. The v0.2 session brief records one exploratory validation popularity MAP@12 value of 0.00660, but its run, seed count, and evaluation denominator are not preserved in the tracked artifacts. The prescribed MAP/Recall@10 and @20 comparisons, five-seed variation, beyond-accuracy scores, and claim-verification results are not yet available. Accordingly, this draft makes no claim that the proposed model outperforms a baseline and reports no final test result.</p>
+  <p class="keywords"><b>Index Terms -</b> fashion recommendation, temporal evaluation, cold start, catalogue coverage, popularity bias, explanation verification.</p>
+  <div class="columns">
+    <div class="col">
+      <h2>IV. Experimental Setup and Preliminary Results</h2>
+      <h3>A. Data and protocol</h3>
+      <p>RQ2 uses the H&amp;M Personalized Fashion Recommendations catalogue and interaction log [9]. The locked temporal split is fit on 2018-09-20 to 2020-09-08, validation on 2020-09-09 to 2020-09-15, and a reserved 2020-09-16 to 2020-09-22 test week. Model selection is validation-only. The candidate set is the full 105,542-article catalogue, with no sampled negatives [31], [32]. A cold user has no purchase in the fit window; an item is cold if it has no fit-window purchase. Validation users without history remain in the denominator and receive the prescribed popularity fallback.</p>
+      <table>
+        <caption>Table I. Validation-only H&amp;M profile</caption>
+        <thead><tr><th>Quantity</th><th>Recorded value</th></tr></thead>
+        <tbody>
+          <tr><td>Validation interactions</td><td>255,241</td></tr>
+          <tr><td>Validation users</td><td>72,019</td></tr>
+          <tr><td>Users with no fit-window history</td><td>7.49% of validation users</td></tr>
+          <tr><td>New article IDs in validation</td><td>913</td></tr>
+          <tr><td>Interactions on new articles</td><td>5.23% of validation rows</td></tr>
+        </tbody>
+      </table>
+      <p class="small">Counts are from the tracked aggregate summary. User-level and row-level percentages have different denominators. These are cohort statistics, not recommendation scores.</p>
+      <p>The planned equal-budget search is 20 validation trials per model, with all configurations evaluated on seeds 42-46. The v0.2 grids specify 20 popularity/repurchase windows, ALS factors in {32, 64, 128}, regularization in {0.01, 0.1, 1.0}, iterations in {10, 15, 20}, and alpha in {20, 40}; BPR uses factors {32, 64, 128}, regularization {0.001, 0.01, 0.1}, and iterations {50, 100, 150}. Larger grids are to be sampled with seed 42 [30]. No run folder or five-seed result table is present for this draft. The v0.2 table leaves the VBPR search-space row blank; that grid must be specified before claiming equal-budget tuning.</p>
+    </div>
+    <div class="col">
+      <h3>A. Data and protocol (continued)</h3>
+      <p>RQ1 uses the official DeepFashion consumer-to-shop protocol: exact search over the shop-image gallery, with a query counted as correct when any returned image belongs to its ground-truth item. The intended cutoffs are K in {10, 20}, macro-averaged over the 47,434 held-out consumer queries. Ground-truth-box and detector-crop conditions remain separate. These are planned measurements; no RQ1 score is reported here.</p>
+      <p>The software versions, hardware, per-trial configurations, and run folders that would reproduce model scores are absent from the tracked artifacts. Thus the text alone does not yet reproduce an experiment. The only completed evidence used below is the precomputed validation summary and an archival score identified explicitly as incomplete.</p>
+      <div class="callout"><b>Holdout integrity.</b> An earlier exploratory split-analysis run accessed the reserved H&amp;M test interval before the validation-only workflow was corrected. No score from that interval is included here. The week must remain read-only; the team must decide whether a later period is needed before describing any future evaluation as a blind final test.</div>
+      <h3>B. Ranking metrics</h3>
+      <p>For H&amp;M, let R<sub>u</sub> be the set of distinct articles purchased by user u in validation and L<sub>u</sub><sup>K</sup> the first K distinct articles in the full-catalogue ranking. We report MAP@K and Recall@K for K in {10, 20}, macro-averaged over all 72,019 users with a validation purchase, including cold users. Relevance is binary at the article level; repeated purchases do not create repeated relevant items.</p>
+      <p class="formula">AP@K(u) = [1 / min(K, |R<sub>u</sub>|)] sum<sub>r=1..K</sub> P<sub>u</sub>(r) I(item<sub>r</sub> in R<sub>u</sub>)</p>
+      <p class="formula">MAP@K = mean<sub>u</sub> AP@K(u); &nbsp; Recall@K = mean<sub>u</sub> |L<sub>u</sub><sup>K</sup> intersect R<sub>u</sub>| / |R<sub>u</sub>|</p>
+      <p>For RQ1, item-level Recall@K is the fraction of queries for which at least one shop image of the target item occurs in the first K results; it is averaged over the 47,434 queries, separately by crop condition. Ranking is over the complete gallery, not sampled negatives.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Sections IV-V working draft; integrate with the revised Sections I-III before submission.</span><span>1</span></div>
+</section>
+
+<section class="page">
+  <div class="running">I2RS 2627F Term Project - Group b - Experimental Setup and Preliminary Results</div>
+  <div class="columns">
+    <div class="col">
+      <h3>C. RQ3 and beyond-accuracy measures</h3>
+      <p>RQ3 evaluates atomic claims against the catalogue evidence for sampled purchased articles. The sampling unit is a distinct article, sampled uniformly; purchase-level sampling remains a sensitivity option. The four additional catalogue fields are disabled for verification by default. For each claim set, report both supported share over all claims and supported share over checkable claims, with <i>not_checkable</i> excluded only from the second denominator. Neither share is selected as the headline. The claim sample size, verifier agreement audit, and results are not yet available.</p>
+      <p>Two validation-only beyond-accuracy measures are specified for each K in {10, 20}. (1) Catalogue coverage@K is the number of distinct articles appearing in any validation user's top-K list divided by 105,542; it uses all 72,019 users. (2) Recommendation-exposure Gini@K is the Gini coefficient of per-article top-K appearance counts over the same users and the full catalogue, including zero-exposure articles. Higher Gini means exposure is more concentrated. Both are pending implementation and execution; no values are inferred from catalogue sales concentration.</p>
+      <table>
+        <caption>Table II. Evidence available for this draft</caption>
+        <thead><tr><th>Quantity</th><th>Value or status</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr><td>Popularity MAP@12</td><td>0.00660</td><td>Recorded in the v0.2 session brief as validation-only; run, seed count, and denominator are not recoverable. Archival diagnostic only, not comparable with the requested K=10/20 table.</td></tr>
+          <tr><td>MAP/Recall@10 and @20</td><td>Not run</td><td>No five-seed mean or standard deviation is available.</td></tr>
+          <tr><td>Coverage@10/@20; exposure Gini@10/@20</td><td>Not run</td><td>Beyond-accuracy code and values are pending.</td></tr>
+          <tr><td>RQ3 supported shares</td><td>Not run</td><td>Verifier and metric audit are pending.</td></tr>
+        </tbody>
+      </table>
+      <p class="small">A prior smoke comparison mentioned in session notes used fewer trials and seeds than the current protocol. Its per-seed outputs are not available in this checkout, so it is excluded rather than presented as a comparable result.</p>
+      <h3>D. Variation and reporting status</h3>
+      <p>There is no repeated-run variation to plot: the five-seed experiments have not been executed. Figure 1 visualizes two distinct validation cohort rates only; it is not an error-bar plot and the two denominators must not be conflated. Once runs exist, every configuration will report mean and standard deviation across seeds 42-46, plus user-level paired uncertainty for model comparisons.</p>
+    </div>
+    <div class="col">
+      <figure>
+        <svg viewBox="0 0 420 185" role="img" aria-label="Validation cold-start profile: 7.49 percent of users have no fit history and 5.23 percent of validation rows involve unseen articles">
+          <rect x="0" y="0" width="420" height="185" fill="#fff"/>
+          <text x="210" y="19" text-anchor="middle" font-family="Times New Roman" font-size="15">Validation cold-start profile</text>
+          <text x="22" y="58" font-family="Times New Roman" font-size="12">Users with no fit history</text>
+          <rect x="22" y="67" width="300" height="18" fill="#ededed"/>
+          <rect x="22" y="67" width="224.7" height="18" fill="#315a83"/>
+          <text x="254" y="81" font-family="Times New Roman" font-size="12">7.49% of 72,019 users</text>
+          <text x="22" y="111" font-family="Times New Roman" font-size="12">Rows on new articles</text>
+          <rect x="22" y="120" width="300" height="18" fill="#ededed"/>
+          <rect x="22" y="120" width="156.9" height="18" fill="#8a5b2c"/>
+          <text x="187" y="134" font-family="Times New Roman" font-size="12">5.23% of 255,241 rows</text>
+          <line x1="22" y1="153" x2="322" y2="153" stroke="#333" stroke-width="1"/>
+          <line x1="22" y1="150" x2="22" y2="157" stroke="#333"/>
+          <line x1="172" y1="150" x2="172" y2="157" stroke="#333"/>
+          <line x1="322" y1="150" x2="322" y2="157" stroke="#333"/>
+          <text x="22" y="170" text-anchor="middle" font-family="Arial" font-size="10">0%</text>
+          <text x="172" y="170" text-anchor="middle" font-family="Arial" font-size="10">5%</text>
+          <text x="322" y="170" text-anchor="middle" font-family="Arial" font-size="10">10%</text>
+        </svg>
+        <figcaption><b>Fig. 1.</b> Validation-only cold-start composition. The bars use a common percentage scale but different units: users for the first rate and interaction rows for the second. These are precomputed split statistics, not model outcomes or across-seed variation.</figcaption>
+      </figure>
+      <h3>E. Run controls and reproducibility</h3>
+      <p>The final runner is expected to print its configuration, seed, split, candidate policy, search budget, software versions, and a free-text <i>protocol_note</i> supplied by the operator. No note text is authored in this report. Code, configurations, and per-run folders must accompany every reported model number in supplementary material; no H&amp;M data, credentials, or generated outputs belong in the public repository.</p>
+      <p>The v0.2 protocol already specifies validation-only tuning and 20 trials per model [30]. The report now states the requested cutoffs explicitly. However, equal budget cannot be audited until the missing VBPR grid is added, and five-seed variation cannot be claimed until all configurations have completed seeds 42-46. No H&amp;M final test evaluation was run for this draft.</p>
+      <h3>References</h3>
+      <div class="refs">
+        <p>[9] C. García Ling et al., "H&amp;M Personalized Fashion Recommendations," Kaggle, 2022. [Online]. Available: https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations</p>
+        <p>[30] F. M. Dacrema, P. Cremonesi, and D. Jannach, "Are we really making much progress? A worrying analysis of recent neural recommendation approaches," in <i>Proc. 13th ACM Conf. Recommender Syst.</i>, 2019.</p>
+        <p>[31] W. Krichene and S. Rendle, "On sampled metrics for item recommendation," in <i>Proc. 26th ACM SIGKDD Int. Conf. Knowl. Discov. Data Min.</i>, 2020, doi: 10.1145/3394486.3403226.</p>
+        <p>[32] Z. Meng, R. McCreadie, C. Macdonald, and I. Ounis, "Exploring data splitting strategies for the evaluation of recommender models," in <i>Proc. 14th ACM Conf. Recommender Syst.</i>, 2020.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>All H&amp;M outcomes in this insert are validation-only; no test-week score is shown.</span><span>2</span></div>
+</section>
+
+<section class="page">
+  <div class="running">I2RS 2627F Term Project - Group b - Discussion</div>
+  <h2>V. Discussion</h2>
+  <div class="columns">
+    <div class="col">
+      <h3>A. Interpretation of the available evidence</h3>
+      <p>The current evidence describes the evaluation challenge, not a model win. In the validation week, 7.49% of users have no fit-window history and 5.23% of interaction rows concern articles absent from the fit window. A history-only ranker cannot personalize for the first group, while a purchase-count model cannot learn a new article's popularity from fit interactions. These rates motivate the planned cold-user fallback and visual item features, but they do not establish that either component improves ranking.</p>
+      <p>The 0.00660 popularity MAP@12 value is a historical diagnostic, not a comparison point for the new MAP/Recall@10 and @20 protocol. It has no preserved per-run metadata and no reported seed variation. The available artifacts therefore support no statement that popularity, repurchase, ALS, BPR, VBPR, or a hybrid wins. In particular, a score at K=12 cannot substitute for K=10 or K=20, and a single number cannot support uncertainty claims.</p>
+      <h3>B. Unfavorable and unexpected findings</h3>
+      <p>The main unfavorable result at this stage is a reproducibility gap: required result folders and the VBPR search grid are absent, so the declared tuning budget cannot yet be checked for every model. The RQ3 implementation has evidence loading, safe sampling, and a generator interface, but the atomic-claim verifier and metric audit are unfinished. No claims about explanation faithfulness or user benefit are warranted.</p>
+      <p>There is also a holdout-integrity deviation. An earlier exploratory script accessed the reserved H&amp;M test interval before the validation-only workflow was corrected. We disclose that fact without reporting any test-week score. The interval should not be described as an untouched blind holdout. The team must decide whether to freeze a later period for a genuinely final evaluation or retain this week only as a disclosed exploratory split.</p>
+      <p>Other limitations remain: the tracked files do not identify experiment hardware or exact runtime dependency versions; no five-seed means or standard deviations have been generated; and the available popularity diagnostic lacks a preserved denominator and run folder. These are concrete blockers to a reproducible performance comparison, not evidence of equivalence among models.</p>
+    </div>
+    <div class="col">
+      <h3>C. Beyond accuracy and system implications</h3>
+      <p>Coverage and exposure Gini are intended to show whether a ranking repeatedly serves a small head of the catalogue or reaches a broader set of articles. They complement MAP/Recall: a small accuracy gain accompanied by sharply concentrated exposure may be a poor trade-off for shoppers seeking less common styles. They remain proposed measurements, not findings. No claim about diversity, novelty, popularity bias, or user satisfaction is supported until the metrics are run on validation lists and their variation is reported.</p>
+      <p>The cold-start rates also imply different failure modes by user and item. A pure visual list can still surface an unseen article, but this does not guarantee it is relevant to a particular shopper. Conversely, a history-based ranker may exploit repeat purchases but cannot personalize for a user with no history. Future reporting should show warm and cold user slices alongside the macro average, and separately identify new-item recommendations. Such slices are explanatory analyses, not substitutes for the registered aggregate metrics.</p>
+      <h3>D. Work required for v1.0</h3>
+      <ol>
+        <li>Complete E3 atomic claims and rule-based verification, then audit support using both required denominators.</li>
+        <li>Record the full search grid, including VBPR, and run every configuration with the same 20-trial validation budget and seeds 42-46.</li>
+        <li>Report H&amp;M MAP/Recall@10 and @20 over the same 72,019 validation users and full 105,542-item catalogue; add coverage and exposure Gini at both cutoffs.</li>
+        <li>Run planned component ablations: remove VBPR visual factors, remove history personalization, and disable repeat filtering/cold-user switching, one component at a time.</li>
+        <li>For significance, compute paired user-level bootstrap confidence intervals for model-minus-baseline metric differences on the same validation users; retain the seed-level mean and standard deviation. No test-week evaluation occurs until the team freezes the final protocol.</li>
+        <li>For RQ1, report item-level Recall@10/@20 separately for ground-truth boxes and detector crops. For RQ3, complete the verifier audit before any claim-support rate is reported.</li>
+      </ol>
+      <h3>E. Open decisions for the team</h3>
+      <ol>
+        <li>Should the H&amp;M final evaluation move to a later untouched week because the current reserved week was accessed in exploratory work?</li>
+        <li>What is the complete VBPR search space, so its 20-trial budget can be made explicit?</li>
+        <li>Which machine and software-version record will be used for the reproducibility table?</li>
+        <li>What article sample size should the RQ3 verifier audit use? The current sampling-unit default is article.</li>
+      </ol>
+      <p class="small">The real-provider LLM milestone remains blocked pending the team's choice of provider, model, temperature, and budget. No provider or model is selected in this draft.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Discussion is limited to validation evidence and documented implementation status.</span><span>3</span></div>
+</section>
+
+</body>
+</html>

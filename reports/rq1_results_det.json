@@ -1,0 +1,57 @@
+{
+  "task": "RQ1 DeepFashion consumer-to-shop, test split",
+  "crop": "det",
+  "trial": false,
+  "n_queries": 47434,
+  "n_gallery_images": 11312,
+  "n_gallery_items": 8471,
+  "hit_definition": "any shop image of the query's item in the top K images",
+  "preprocessing": "each encoder's own CLIPImageProcessor (resize + centre crop 224 px); L2-normalised 512-d",
+  "detector": {
+    "_note": "Fixed before any detector run on the DeepFashion test split (protocol item 2). Do not change after seeing RQ1 results; a change needs a new run and a revision-log entry.",
+    "model_id": "IDEA-Research/grounding-dino-tiny",
+    "prompt": "top . blouse . shirt . t-shirt . sweater . jacket . coat . dress . skirt . pants . jeans . shorts .",
+    "box_threshold": 0.35,
+    "text_threshold": 0.25,
+    "threshold_source": "BOX_TRESHOLD / TEXT_TRESHOLD of the Grounding DINO authors' README demo (github.com/IDEA-Research/GroundingDINO)",
+    "nms_iou": 0.5,
+    "max_boxes": 3,
+    "no_box_fallback": "full image",
+    "pair_score": "max cosine similarity over all (query crop, shop crop) pairs; shop images ranked by it",
+    "conditions": {
+      "det": "detector crops on queries, shop gallery unchanged (ground-truth boxes) - only the query side differs from the gt condition",
+      "det_both": "detector crops on queries and shop images - no ground-truth box anywhere"
+    },
+    "report_both_conditions": true
+  },
+  "results": {
+    "clip": {
+      "model_id": "openai/clip-vit-base-patch32",
+      "device": "cuda",
+      "fp16": true,
+      "search_backend": "numpy-exact max over crop pairs",
+      "recall_at_k": {
+        "1": 0.0376,
+        "5": 0.066,
+        "10": 0.0824,
+        "20": 0.104,
+        "50": 0.1427
+      },
+      "seconds": 89.0
+    },
+    "fashionclip": {
+      "model_id": "patrickjohncyh/fashion-clip",
+      "device": "cuda",
+      "fp16": true,
+      "search_backend": "numpy-exact max over crop pairs",
+      "recall_at_k": {
+        "1": 0.0862,
+        "5": 0.1605,
+        "10": 0.1979,
+        "20": 0.2425,
+        "50": 0.318
+      },
+      "seconds": 76.4
+    }
+  }
+}

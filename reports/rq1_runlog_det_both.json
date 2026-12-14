@@ -1,0 +1,67 @@
+{
+  "config": {
+    "data": "data\\deepfashion",
+    "out": "outputs/rq1",
+    "encoders": [
+      "clip",
+      "fashionclip"
+    ],
+    "crop": "det_both",
+    "ks": [
+      1,
+      5,
+      10,
+      20,
+      50
+    ],
+    "batch_size": 128,
+    "num_workers": 2,
+    "limit_queries": null,
+    "seed": 42,
+    "versions": {
+      "python": "3.13.14",
+      "numpy": "2.5.4",
+      "pandas": "3.1.2",
+      "torch": "2.14.1+cu126",
+      "transformers": "5.26.0",
+      "faiss": "1.16.1",
+      "PIL": "13.0.0"
+    },
+    "detector": {
+      "_note": "Fixed before any detector run on the DeepFashion test split (protocol item 2). Do not change after seeing RQ1 results; a change needs a new run and a revision-log entry.",
+      "model_id": "IDEA-Research/grounding-dino-tiny",
+      "prompt": "top . blouse . shirt . t-shirt . sweater . jacket . coat . dress . skirt . pants . jeans . shorts .",
+      "box_threshold": 0.35,
+      "text_threshold": 0.25,
+      "threshold_source": "BOX_TRESHOLD / TEXT_TRESHOLD of the Grounding DINO authors' README demo (github.com/IDEA-Research/GroundingDINO)",
+      "nms_iou": 0.5,
+      "max_boxes": 3,
+      "no_box_fallback": "full image",
+      "pair_score": "max cosine similarity over all (query crop, shop crop) pairs; shop images ranked by it",
+      "conditions": {
+        "det": "detector crops on queries, shop gallery unchanged (ground-truth boxes) - only the query side differs from the gt condition",
+        "det_both": "detector crops on queries and shop images - no ground-truth box anywhere"
+      },
+      "report_both_conditions": true
+    }
+  },
+  "seed": 42,
+  "date_utc": "2026-12-14T13:22:29.139746+00:00",
+  "git_commit": "unknown",
+  "metrics": {
+    "clip": {
+      "1": 0.0448,
+      "5": 0.0732,
+      "10": 0.0894,
+      "20": 0.1084,
+      "50": 0.144
+    },
+    "fashionclip": {
+      "1": 0.0929,
+      "5": 0.1632,
+      "10": 0.1969,
+      "20": 0.2387,
+      "50": 0.3041
+    }
+  }
+}

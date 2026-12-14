@@ -1,0 +1,11 @@
+# EXAMPLES ONLY, to be replaced by the team.
+synonyms:
+  colour:
+    black: [black, jet black]
+    red: [red, crimson]
+  product_type:
+    dress: [dress, gown]
+  pattern:
+    floral: [floral, flowered]
+  department:
+    ladies: [ladies, women]

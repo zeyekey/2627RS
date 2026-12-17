@@ -2,6 +2,8 @@
 transformers
 accelerate
 torch
+numpy
+pandas
 PyYAML
-# Optional; needed only for quantisation: 8bit or 4bit.
-bitsandbytes
+# Optional; install separately only when quantisation is set to 8bit or 4bit.
+# bitsandbytes

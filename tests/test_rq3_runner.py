@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 import subprocess
+import argparse
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -40,6 +41,26 @@ def test_final_freeze_guard_detects_dirty_files_and_logs_override(monkeypatch) -
     )
 
 
+def test_final_run_requires_pinned_revision_before_opening_test_data(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(run_rq3, "_check_final_freeze", lambda allow_dirty: ([], False))
+    monkeypatch.setattr(
+        run_rq3,
+        "_load_model_config",
+        lambda path: {"model_id": "fake/model", "revision": None},
+    )
+    args = argparse.Namespace(
+        period="test",
+        final=True,
+        allow_dirty=False,
+        generator="hf",
+        model_config="model.yaml",
+        data=str(tmp_path / "missing"),
+    )
+
+    with pytest.raises(ValueError, match="requires a pinned model revision"):
+        run_rq3._run(args)
+
+
 def test_dry_run_writes_complete_synthetic_run_and_protocol_note(tmp_path: Path) -> None:
     output = tmp_path / "rq3"
 
@@ -50,6 +71,7 @@ def test_dry_run_writes_complete_synthetic_run_and_protocol_note(tmp_path: Path)
     assert (output / "audit_template.csv").is_file()
     run_record = json.loads((output / "runs" / "rq3_run.json").read_text(encoding="utf-8"))
     assert run_record["config"]["protocol_note"] == "team protocol note"
+    assert run_record["config"]["dirty"] is False
     assert run_record["git_commit"] != "unknown"
 
 

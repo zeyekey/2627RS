@@ -40,7 +40,26 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from transformers import CLIPImageProcessor, CLIPModel
 
-INPUT = Path("/kaggle/input/h-and-m-personalized-fashion-recommendations")
+def find_input(name="articles.csv", root=Path("/kaggle/input")):
+    """Folder of the attached H&M competition data.
+
+    Kaggle has mounted competition data both at /kaggle/input/<slug> and in deeper
+    folders, so look a few levels down instead of hard-coding one path. Set HM_INPUT to
+    override.
+    """
+    if os.environ.get("HM_INPUT"):
+        return Path(os.environ["HM_INPUT"])
+    for depth in range(1, 5):
+        hits = sorted(root.glob("/".join(["*"] * depth) + "/" + name))
+        if hits:
+            if len(hits) > 1:
+                print("several", name, "files found, using the first:", [str(h) for h in hits])
+            return hits[0].parent
+    raise FileNotFoundError(f"no {name} under {root}; attach the H&M competition data (Add Input)")
+
+
+INPUT = find_input()
+print("H&M data folder:", INPUT)
 OUT = Path("/kaggle/working/hm_vectors")
 OUT.mkdir(parents=True, exist_ok=True)
 MODEL_IDS = {"clip": "openai/clip-vit-base-patch32", "fashionclip": "patrickjohncyh/fashion-clip"}
@@ -162,6 +181,7 @@ def sha256(path):
 
 manifest = {
     "task": "H&M catalogue image vectors for RQ2 (VBPR visual term) and the demo",
+    "input_folder": str(INPUT),
     "n_articles": int(len(articles)),
     "n_with_image": int(has_image.sum()),
     "n_without_image": int((~has_image).sum()),

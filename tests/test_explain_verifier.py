@@ -62,8 +62,14 @@ def test_missing_detail_description_makes_material_not_checkable() -> None:
     assert "detail_desc" in result.checked_fields
 
 
-def test_configured_synonym_matches_catalogue_value() -> None:
-    result = RuleBasedVerifier().verify(_claim("A gown"), _evidence())
+def test_configured_synonym_matches_catalogue_value(tmp_path) -> None:
+    synonyms_path = tmp_path / "synonyms.yaml"
+    synonyms_path.write_text(
+        "synonyms:\n  product_type:\n    dress: [dress, gown]\n",
+        encoding="utf-8",
+    )
+
+    result = RuleBasedVerifier(synonyms_path=synonyms_path).verify(_claim("A gown"), _evidence())
 
     assert result.verdict == "supported"
 
@@ -93,3 +99,28 @@ def test_filter_drops_only_unsupported_and_returns_all_verdicts() -> None:
         "unsupported",
         "not_checkable",
     ]
+
+
+def test_not_checkable_claims_are_kept_by_default_and_optionally_dropped() -> None:
+    claims = [
+        Claim("exp-1", "c1", "A black dress"),
+        Claim("exp-1", "c2", "Comfortable"),
+    ]
+
+    kept_default, default_verdicts = verify_and_filter(claims, _evidence())
+    kept_dropped, dropped_verdicts = verify_and_filter(
+        claims, _evidence(), drop_not_checkable=True
+    )
+
+    assert [claim.claim_id for claim in kept_default] == ["c1", "c2"]
+    assert [claim.claim_id for claim in kept_dropped] == ["c1"]
+    assert [result.verdict for result in default_verdicts] == ["supported", "not_checkable"]
+    assert [result.verdict for result in dropped_verdicts] == ["supported", "not_checkable"]
+
+
+def test_fit_neutral_construction_fact_can_match_detail_description() -> None:
+    evidence = _evidence(detail_desc="Long sleeve dress with two pockets.")
+
+    result = RuleBasedVerifier().verify(_claim("It has two pockets"), evidence)
+
+    assert result.verdict == "supported"

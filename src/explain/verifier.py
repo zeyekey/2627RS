@@ -61,12 +61,14 @@ _BASE_TERMS: Mapping[str, tuple[str, ...]] = {
         "nylon", "elastane", "acrylic", "neckline", "crew neck", "v-neck", "round neck",
         "turtleneck", "collar", "sleeve", "sleeves", "sleeveless", "long-sleeved",
         "short-sleeved", "zip", "zipper", "button", "buttons", "buttoned", "tie", "closure",
-        "hook-and-eye",
+        "hook-and-eye", "pocket", "pockets", "lining", "hem", "cuff", "cuffs", "waistband",
+        "regular fit", "slim fit", "relaxed fit",
     ),
 }
 _SUBJECTIVE = re.compile(
     r"\b(?:comfortable|comfort|perfect for|ideal for|suitable for|flattering|"
-    r"stylish|trendy|quality|high[- ]quality|fit|fits|fitting|price|occasion|"
+    r"stylish|trendy|quality|high[- ]quality|fits? well|fits? poorly|perfect fit|"
+    r"price|occasion|"
     r"season|summer|winter|spring|autumn|fall)\b|[$€£]\s*\d",
     flags=re.IGNORECASE,
 )
@@ -162,10 +164,13 @@ def _parse_small_yaml_subset(text: str) -> dict[str, object]:
             continue
         if not saw_root:
             raise ValueError("synonym YAML must start with a 'synonyms:' mapping")
-        if indent == 2 and stripped.endswith(":"):
-            current_category = stripped[:-1].strip()
+        if indent == 2 and ":" in stripped:
+            current_category, raw_category_value = stripped.split(":", maxsplit=1)
+            current_category = current_category.strip()
             if not current_category:
                 raise ValueError(f"empty synonym category at line {line_number}")
+            if raw_category_value.strip() not in {"", "{}"}:
+                raise ValueError(f"expected an empty category mapping at line {line_number}")
             categories[current_category] = {}
             current_canonical = None
             continue
@@ -372,14 +377,21 @@ def verify_and_filter(
     evidence: ArticleEvidence,
     *,
     verifier: ClaimVerifier | None = None,
+    drop_not_checkable: bool = False,
 ) -> tuple[list[Claim], list[ClaimVerdict]]:
-    """Drop unsupported claims and return the kept claims plus every verdict."""
+    """Filter claims while preserving every verdict.
+
+    Unsupported claims are always dropped. Not-checkable claims stay by default;
+    callers may opt into dropping them with ``drop_not_checkable=True``.
+    """
     active_verifier = verifier or RuleBasedVerifier()
     kept: list[Claim] = []
     verdicts: list[ClaimVerdict] = []
     for claim in claims:
         result = active_verifier.verify(claim, evidence)
         verdicts.append(result)
-        if result.verdict != "unsupported":
+        if result.verdict != "unsupported" and not (
+            drop_not_checkable and result.verdict == "not_checkable"
+        ):
             kept.append(claim)
     return kept, verdicts

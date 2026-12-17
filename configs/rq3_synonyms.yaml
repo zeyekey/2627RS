@@ -1,11 +1,8 @@
-# EXAMPLES ONLY, to be replaced by the team.
+# STARTER TABLE, generated; to be reviewed by the team.
+# Catalogue-derived entries are populated by scripts/rq3_catalogue_values.py
+# after the team attaches its local articles.csv.
 synonyms:
-  colour:
-    black: [black, jet black]
-    red: [red, crimson]
-  product_type:
-    dress: [dress, gown]
-  pattern:
-    floral: [floral, flowered]
-  department:
-    ladies: [ladies, women]
+  colour: {}
+  product_type: {}
+  pattern: {}
+  department: {}

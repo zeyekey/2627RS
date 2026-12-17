@@ -33,7 +33,8 @@ _ATTRIBUTE_CUE = re.compile(
     r"jeans|jacket|coat|sweater|cardigan|top|shorts|leggings|vest|hoodie|"
     r"floral|striped|stripe|checked|plaid|solid|printed|print|cotton|wool|"
     r"silk|linen|polyester|viscose|leather|sleeve|sleeves|sleeveless|"
-    r"neckline|collar|zipper|zip|button|closure|department|colour|color|"
+    r"neckline|collar|zipper|zip|button|closure|pocket|lining|hem|cuff|waistband|"
+    r"department|colour|color|"
     r"pattern|material|fabric|product type)\b",
     flags=re.IGNORECASE,
 )

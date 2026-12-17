@@ -5,7 +5,7 @@
 # large to download to a laptop). Settings on Kaggle:
 #
 # * *Add Input* → competition **H&M Personalized Fashion Recommendations**
-# * *Accelerator* → GPU (T4 or P100)
+# * *Accelerator* → GPU (whichever Kaggle offers, e.g. T4)
 # * *Internet* → **On** (to download the two encoders from Hugging Face; needs a phone-verified account)
 #
 # What it does, with the same encoder code as `src/retrieval/embed.py` (RQ1):
@@ -19,6 +19,10 @@
 # `article_ids.npy`, `has_image.npy`, `clip_vectors_fp16.npy`, `fashionclip_vectors_fp16.npy`,
 # `manifest.json`. The vectors come from H&M images: share them only inside the team
 # (Drive or a private Kaggle dataset), never in the public GitHub repository.
+#
+# Used by workstream A (VBPR visual term) and by `scripts/photo_to_candidates.py`
+# (`--vectors` = the downloaded `hm_vectors` folder; `CatalogueIndex.load` checks the
+# SHA-256 values in `manifest.json` and skips articles without an image).
 
 # %%
 import hashlib

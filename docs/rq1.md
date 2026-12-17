@@ -72,3 +72,23 @@ Outputs go to `outputs/rq1/` (gitignored): cached embeddings, `rq1_results_gt.js
 and the run log `rq1_runlog_gt.json` (config, seed, UTC time, git commit, package
 versions). Only the small results/run-log/analysis/detector-summary JSON files should be copied
 to `reports/`; never the boxes CSV (image names of the licensed data), embeddings or images.
+
+`rq1_diagnostics.py` (no GPU) splits Recall@10 by detector outcome and writes
+`rq1_diagnostics.json` (report Table VIII). File formats: `docs/rq1_result_schema.md`.
+
+## Photo to H&M candidates (demo and hybrid input)
+
+The catalogue vectors are made on Kaggle with `notebooks/hm_item_vectors_kaggle.py`
+(team-only files; download the `hm_vectors` folder from the notebook's Output tab).
+Then, on a machine with the RQ1 requirements:
+
+```bat
+python scripts/photo_to_candidates.py --photo my_photo.jpg --vectors data/hm_vectors --articles data/hm/articles.csv --show 10
+```
+
+The photo is cropped with the fixed RQ1 detector settings, each crop is embedded with
+FashionCLIP, and the whole H&M catalogue is searched exactly; an article's score is its
+best cosine similarity over the crops. One JSON per photo goes to `outputs/candidates/`
+(format in `docs/rq1_result_schema.md`, section 4). `--crop-ids` searches only the garments
+the shopper picks; `--no-detector` uses the whole photo. Use your own photos for a shared
+demo; DeepFashion images stay on this machine.

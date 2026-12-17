@@ -67,6 +67,28 @@ class FrozenImageEncoder:
         self.processor = CLIPImageProcessor.from_pretrained(self.model_id)
 
     @torch.no_grad()
+    def _encode(self, pixels: torch.Tensor) -> np.ndarray:
+        """L2-normalised 512-d features of a batch of processed images."""
+        pixels = pixels.to(self.device, dtype=self.model.dtype, non_blocking=True)
+        # Same as CLIPModel.get_image_features in transformers 4.x (pooled CLS token ->
+        # visual projection); written out because transformers 5 returns an output object.
+        vision_out = self.model.vision_model(pixel_values=pixels)
+        pooled = vision_out.pooler_output if hasattr(vision_out, "pooler_output") else vision_out[1]
+        feats = self.model.visual_projection(pooled)
+        if feats.shape[-1] != 512:
+            raise RuntimeError(f"{self.model_id}: expected 512-d image features, got {feats.shape[-1]}")
+        return torch.nn.functional.normalize(feats.float(), dim=-1).cpu().numpy()
+
+    def embed_images(self, images: list[Image.Image], batch_size: int = 64) -> np.ndarray:
+        """Vectors for PIL images already in memory (e.g. the crops of one demo photo)."""
+        chunks = []
+        for start in range(0, len(images), batch_size):
+            batch = [img.convert("RGB") for img in images[start : start + batch_size]]
+            pixels = self.processor(images=batch, return_tensors="pt")["pixel_values"]
+            chunks.append(self._encode(pixels))
+        return np.concatenate(chunks).astype("float32")
+
+    @torch.no_grad()
     def embed_table(
         self, data_dir: str | Path, table: pd.DataFrame, crop: str, batch_size: int = 128, num_workers: int = 4
     ) -> np.ndarray:
@@ -77,16 +99,7 @@ class FrozenImageEncoder:
         chunks = []
         done = 0
         for pixels in loader:
-            pixels = pixels.to(self.device, dtype=self.model.dtype, non_blocking=True)
-            # Same as CLIPModel.get_image_features in transformers 4.x (pooled CLS token ->
-            # visual projection); written out because transformers 5 returns an output object.
-            vision_out = self.model.vision_model(pixel_values=pixels)
-            pooled = vision_out.pooler_output if hasattr(vision_out, "pooler_output") else vision_out[1]
-            feats = self.model.visual_projection(pooled)
-            if feats.shape[-1] != 512:
-                raise RuntimeError(f"{self.model_id}: expected 512-d image features, got {feats.shape[-1]}")
-            feats = torch.nn.functional.normalize(feats.float(), dim=-1)
-            chunks.append(feats.cpu().numpy())
+            chunks.append(self._encode(pixels))
             done += len(pixels)
             if done % (batch_size * 20) < batch_size or done == len(dataset):
                 print(f"  {self.name}: {done}/{len(dataset)} images", flush=True)

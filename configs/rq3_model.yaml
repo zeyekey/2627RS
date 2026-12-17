@@ -1,0 +1,13 @@
+# Default: small open-weight local model selected for RQ3.
+# Candidate ids below came from the project prompt and still need a Kaggle load check.
+# Alternatives: Qwen/Qwen3-8B (4-bit), microsoft/Phi-4-mini-instruct.
+model_id: Qwen/Qwen3-4B
+revision: null  # Pin a model commit hash before the final test-week run.
+dtype: float16
+quantisation: none  # none | 8bit | 4bit
+max_new_tokens: 160
+batch_size: 1
+device_map: auto
+enable_thinking: false
+temperature: 0.0
+seed: 42

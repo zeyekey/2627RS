@@ -258,6 +258,13 @@ def _run(
     dirty_override = False
     if args.final:
         dirty_paths, dirty_override = _check_final_freeze(args.allow_dirty)
+        if args.generator != "hf":
+            raise ValueError("the final test-period run requires --generator hf")
+        final_model_config = _load_model_config(Path(args.model_config))
+        if not final_model_config.get("revision"):
+            raise ValueError(
+                "the final test-period run requires a pinned model revision in the model config"
+            )
 
     if synthetic:
         evidence_table = _synthetic_catalogue()
@@ -370,7 +377,7 @@ def _run(
         "dirty_paths": dirty_paths,
         "allow_dirty_override": dirty_override,
         "model_failures": failures,
-        "model_config_keys": sorted(model_config),
+        "model_config": model_config,
         "audit_n": args.audit_n,
     }
     write_run_log(

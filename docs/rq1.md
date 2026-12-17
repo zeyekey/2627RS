@@ -92,3 +92,7 @@ best cosine similarity over the crops. One JSON per photo goes to `outputs/candi
 (format in `docs/rq1_result_schema.md`, section 4). `--crop-ids` searches only the garments
 the shopper picks; `--no-detector` uses the whole photo. Use your own photos for a shared
 demo; DeepFashion images stay on this machine.
+
+On Windows, `7_foto_aday.bat` runs this for every photo in `data/fotolar/` with both
+encoders. A per-garment experiment (`8_foto_aday_parca.bat`, not evaluated) and the items
+the team should review are in `docs/b_review_notes.md`.

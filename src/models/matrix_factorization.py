@@ -40,6 +40,7 @@ class _ImplicitRecommender(Recommender):
         alpha: float = 40.0,
         random_state: int = 42,
         popularity_window_days: int = 7,
+        num_threads: int = 0,
     ) -> None:
         self.factors = factors
         self.regularization = regularization
@@ -47,6 +48,7 @@ class _ImplicitRecommender(Recommender):
         self.alpha = alpha
         self.random_state = random_state
         self.popularity_window_days = popularity_window_days
+        self.num_threads = num_threads
         self._model: Any | None = None
         self._user_items: sparse.csr_matrix | None = None
         self._user_to_idx: dict[Any, int] = {}
@@ -54,8 +56,8 @@ class _ImplicitRecommender(Recommender):
         self._popularity = PopularityRecommender(window_days=popularity_window_days)
 
     def _build_matrix(self, train: pd.DataFrame) -> sparse.csr_matrix:
-        users = train["customer_id"].astype("category")
-        items = train["article_id"].astype("category")
+        users = train["customer_id"].astype("category").cat.remove_unused_categories()
+        items = train["article_id"].astype("category").cat.remove_unused_categories()
         self._user_to_idx = {user: int(i) for i, user in enumerate(users.cat.categories)}
         self._idx_to_item = list(items.cat.categories)
         rows = users.cat.codes.to_numpy()
@@ -116,12 +118,14 @@ class _ImplicitRecommender(Recommender):
                     f"user index {int(idxs.max())} out of range for "
                     f"{self._user_items.shape[0]} fitted users"
                 )
+            # P4: allow previously purchased items in the ranking (repurchase is common on H&M).
             item_idxs, _scores = self._model.recommend(
                 idxs,
                 self._user_items[idxs],
                 N=k,
-                filter_already_liked_items=True,
+                filter_already_liked_items=False,
             )
+
             item_idxs = np.asarray(item_idxs)
             if item_idxs.ndim == 1:
                 item_idxs = item_idxs.reshape(1, -1)
@@ -142,6 +146,38 @@ class _ImplicitRecommender(Recommender):
                 out[user_id] = recs[:k]
         return out
 
+    def score(self, user_ids: Sequence[Any], article_ids: Sequence[Any]) -> dict[Any, list[float]]:
+        """Dot product of the fitted factors. Unknown users get the popularity fallback.
+
+        An article that was never in the fit window has no factor and scores below
+        every known article for that user. This does not remove already purchased
+        articles; ``recommend`` keeps them too (P4).
+        """
+        ids = [int(article_id) for article_id in article_ids]
+        if self._model is None or not self._idx_to_item:
+            return self._popularity.score(user_ids, ids)
+        columns = []
+        item_pos = {int(item): index for index, item in enumerate(self._idx_to_item)}
+        for article_id in ids:
+            columns.append(item_pos.get(article_id, -1))
+        item_factors = np.asarray(self._model.item_factors)
+        user_factors = np.asarray(self._model.user_factors)
+        out: dict[Any, list[float]] = {}
+        for user_id in user_ids:
+            user_index = self._user_to_idx.get(user_id)
+            if user_index is None:
+                out[user_id] = self._popularity.score([user_id], ids)[user_id]
+                continue
+            user_vector = user_factors[user_index]
+            scores: list[float] = []
+            for column in columns:
+                if column < 0:
+                    scores.append(-1e9)
+                else:
+                    scores.append(float(np.dot(user_vector, item_factors[column])))
+            out[user_id] = scores
+        return out
+
 
 class ALSRecommender(_ImplicitRecommender):
     name = "als"
@@ -154,6 +190,7 @@ class ALSRecommender(_ImplicitRecommender):
             regularization=self.regularization,
             iterations=self.iterations,
             random_state=self.random_state,
+            num_threads=self.num_threads,
         )
 
 
@@ -168,4 +205,5 @@ class BPRRecommender(_ImplicitRecommender):
             regularization=self.regularization,
             iterations=self.iterations,
             random_state=self.random_state,
+            num_threads=self.num_threads,
         )

@@ -29,16 +29,13 @@ class RepurchaseRecommender(Recommender):
         if train.empty:
             return self
 
-        ordered = train.sort_values("t_dat", ascending=False)
-        for customer_id, group in ordered.groupby("customer_id", sort=False, observed=True):
-            seen: set[Any] = set()
-            items: list[Any] = []
-            for article_id in group["article_id"]:
-                if article_id in seen:
-                    continue
-                seen.add(article_id)
-                items.append(article_id)
-            self._history[customer_id] = items
+        ordered = train.sort_values("t_dat", ascending=False, kind="mergesort")
+        deduped = ordered.drop_duplicates(["customer_id", "article_id"], keep="first")
+        grouped = deduped.groupby("customer_id", sort=False, observed=True)["article_id"]
+        self._history = {
+            customer_id: [int(article_id) for article_id in articles]
+            for customer_id, articles in grouped
+        }
         return self
 
     def recommend(self, user_ids: Sequence[Any], k: int = 12) -> dict[Any, list[Any]]:
@@ -63,4 +60,24 @@ class RepurchaseRecommender(Recommender):
                     if len(chosen) >= k:
                         break
             out[user_id] = chosen
+        return out
+
+    def score(self, user_ids: Sequence[Any], article_ids: Sequence[Any]) -> dict[Any, list[float]]:
+        """History outranks the popularity pad. The most recent purchase scores highest.
+
+        A user with no fit-window history receives the popularity counts.
+        """
+        ids = [int(article_id) for article_id in article_ids]
+        ceiling = max(self._popularity._counts.values(), default=0) + 1
+        out: dict[Any, list[float]] = {}
+        for user_id in user_ids:
+            history = [int(article_id) for article_id in self._history.get(user_id, [])]
+            rank = {article_id: index for index, article_id in enumerate(history)}
+            scores: list[float] = []
+            for article_id in ids:
+                if article_id in rank:
+                    scores.append(float(ceiling + len(rank) - rank[article_id]))
+                else:
+                    scores.append(float(self._popularity._counts.get(article_id, 0)))
+            out[user_id] = scores
         return out

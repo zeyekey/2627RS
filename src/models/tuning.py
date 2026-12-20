@@ -9,9 +9,13 @@ is larger than the budget, a seed-42 shuffle selects which 20 configs run.
 
 from __future__ import annotations
 
+import json
 import random
 from collections.abc import Iterator, Mapping, Sequence
+from pathlib import Path
 from typing import Any
+
+_GRID_PATH = Path(__file__).resolve().parents[2] / "configs" / "vbpr_grid.json"
 
 # Shared trial budget: each model may consume at most this many configs.
 DEFAULT_TRIAL_BUDGET = 20
@@ -89,11 +93,43 @@ def bpr_param_grid(budget: int = DEFAULT_TRIAL_BUDGET) -> list[dict[str, Any]]:
     return _take(budget, configs)
 
 
+def vbpr_full_grid(path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Cartesian product written in ``configs/vbpr_grid.json`` before any VBPR fit."""
+    grid_path = Path(path) if path is not None else _GRID_PATH
+    payload = json.loads(grid_path.read_text(encoding="utf-8"))
+    space = payload["space"]
+    configs: list[dict[str, Any]] = []
+    for factors in space["factors"]:
+        for visual_rank in space["visual_rank"]:
+            for lr in space["lr"]:
+                for regularization in space["regularization"]:
+                    for iterations in space["iterations"]:
+                        configs.append(
+                            {
+                                "factors": int(factors),
+                                "visual_rank": int(visual_rank),
+                                "lr": float(lr),
+                                "regularization": float(regularization),
+                                "iterations": int(iterations),
+                            }
+                        )
+    return configs
+
+
+def vbpr_param_grid(budget: int = DEFAULT_TRIAL_BUDGET, path: str | Path | None = None) -> list[dict[str, Any]]:
+    """Seed-42 sample of the VBPR grid, using the same sampler as the other models."""
+    grid_path = Path(path) if path is not None else _GRID_PATH
+    payload = json.loads(grid_path.read_text(encoding="utf-8"))
+    seed = int(payload.get("sample_seed", TUNING_SAMPLE_SEED))
+    return _take(budget, vbpr_full_grid(grid_path), seed=seed)
+
+
 PARAM_GRIDS = {
     "popularity": popularity_param_grid,
     "repurchase": repurchase_param_grid,
     "als": als_param_grid,
     "bpr": bpr_param_grid,
+    "vbpr": vbpr_param_grid,
 }
 
 

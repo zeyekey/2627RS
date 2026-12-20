@@ -1,0 +1,467 @@
+{
+  "task": "RQ1 follow-up analysis, DeepFashion consumer-to-shop test split",
+  "crop": "gt",
+  "n_queries": 47434,
+  "n_gallery_images": 11312,
+  "n_gallery_items": 8471,
+  "ks": [
+    1,
+    5,
+    10,
+    20,
+    50
+  ],
+  "bootstrap": {
+    "n_boot": 1000,
+    "seed": 42,
+    "interval": "percentile 95%"
+  },
+  "machine": {
+    "python": "3.10.12",
+    "numpy": "2.2.6",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35"
+  },
+  "code_sha256": {
+    "scripts/rq1_retrieval.py": "91e9a436a8f03a4b63cf7703805e77166cb76f76dc2318157ba19763c0b150f5",
+    "scripts/rq1_analysis.py": "88bda16a0e10c36a753d59ee8d2e180283db63370636dff7442d4b400286b286",
+    "src/retrieval/deepfashion_rq1.py": "f141c8f68938e9452f620f07d8f63035f640144d6541f7f4a59132e1f50ed595",
+    "src/retrieval/embed.py": "e5b4aa8ee740de450a16ec6799deca98add61af6676f323c482d9134dc5a5265",
+    "src/retrieval/search.py": "9859a6e752df25840368fba715112ac70e7efa2dcb195117a44cd0364407e1ca",
+    "src/retrieval/multicrop.py": "d75a96996a976b4f22a5f85474fd0201470b450348614e45574ec32082f56cc3",
+    "src/eval/retrieval_metrics.py": "5c3e9d52ea5e273dcdcfb91250fb18a2c1bc79df222ff55b0026d64d8721a507",
+    "src/data/deepfashion.py": "799738525c4d805b6cf0089b469cecb8a1cc2b6bec9857b6ca8a00f1bb3ef981"
+  },
+  "reproducibility": {
+    "clip": {
+      "search_backend": "numpy-exact",
+      "search_seconds_this_machine": 8.3,
+      "rebuilt_ranks_equal_saved": false,
+      "n_rank_mismatches": 1,
+      "trial_vs_full_first_n_queries": 500,
+      "trial_ranks_equal_full_run": true,
+      "trial_rank_mismatches": 0,
+      "trial_vs_full_query_vectors_max_abs_diff": 0.0
+    },
+    "fashionclip": {
+      "search_backend": "numpy-exact",
+      "search_seconds_this_machine": 8.4,
+      "rebuilt_ranks_equal_saved": false,
+      "n_rank_mismatches": 4,
+      "trial_vs_full_first_n_queries": 500,
+      "trial_ranks_equal_full_run": true,
+      "trial_rank_mismatches": 0,
+      "trial_vs_full_query_vectors_max_abs_diff": 0.0
+    }
+  },
+  "recall_at_k": {
+    "clip": {
+      "1": 0.0508,
+      "5": 0.0863,
+      "10": 0.1059,
+      "20": 0.1315,
+      "50": 0.1771
+    },
+    "fashionclip": {
+      "1": 0.1186,
+      "5": 0.2149,
+      "10": 0.2618,
+      "20": 0.3166,
+      "50": 0.4061
+    }
+  },
+  "bootstrap_over_queries": {
+    "clip": {
+      "1": [
+        0.0487,
+        0.0528
+      ],
+      "5": [
+        0.0837,
+        0.0888
+      ],
+      "10": [
+        0.1032,
+        0.1086
+      ],
+      "20": [
+        0.1284,
+        0.1344
+      ],
+      "50": [
+        0.1738,
+        0.1805
+      ]
+    },
+    "fashionclip": {
+      "1": [
+        0.1158,
+        0.1217
+      ],
+      "5": [
+        0.2111,
+        0.2184
+      ],
+      "10": [
+        0.2576,
+        0.2656
+      ],
+      "20": [
+        0.3121,
+        0.3207
+      ],
+      "50": [
+        0.4015,
+        0.4106
+      ]
+    },
+    "fashionclip_minus_clip": {
+      "1": [
+        0.0652,
+        0.0705
+      ],
+      "5": [
+        0.125,
+        0.132
+      ],
+      "10": [
+        0.1524,
+        0.1597
+      ],
+      "20": [
+        0.1813,
+        0.189
+      ],
+      "50": [
+        0.2251,
+        0.2333
+      ]
+    }
+  },
+  "bootstrap_over_items": {
+    "clip": {
+      "1": [
+        0.0477,
+        0.054
+      ],
+      "5": [
+        0.0817,
+        0.0904
+      ],
+      "10": [
+        0.1009,
+        0.1108
+      ],
+      "20": [
+        0.1257,
+        0.1369
+      ],
+      "50": [
+        0.1705,
+        0.1836
+      ]
+    },
+    "fashionclip": {
+      "1": [
+        0.113,
+        0.1239
+      ],
+      "5": [
+        0.2075,
+        0.2213
+      ],
+      "10": [
+        0.2539,
+        0.2688
+      ],
+      "20": [
+        0.3085,
+        0.324
+      ],
+      "50": [
+        0.3975,
+        0.4143
+      ]
+    },
+    "fashionclip_minus_clip": {
+      "1": [
+        0.0636,
+        0.0718
+      ],
+      "5": [
+        0.1231,
+        0.1339
+      ],
+      "10": [
+        0.1499,
+        0.1618
+      ],
+      "20": [
+        0.1785,
+        0.1917
+      ],
+      "50": [
+        0.2218,
+        0.2363
+      ]
+    }
+  },
+  "recall_by_top_category": {
+    "CLOTHING": {
+      "n_queries": 2481,
+      "clip": {
+        "1": 0.0871,
+        "5": 0.1415,
+        "10": 0.1709,
+        "20": 0.2023,
+        "50": 0.2656
+      },
+      "fashionclip": {
+        "1": 0.1951,
+        "5": 0.3225,
+        "10": 0.3732,
+        "20": 0.4313,
+        "50": 0.5433
+      }
+    },
+    "DRESSES": {
+      "n_queries": 4500,
+      "clip": {
+        "1": 0.0438,
+        "5": 0.0727,
+        "10": 0.0916,
+        "20": 0.1129,
+        "50": 0.1549
+      },
+      "fashionclip": {
+        "1": 0.1178,
+        "5": 0.2249,
+        "10": 0.2818,
+        "20": 0.3431,
+        "50": 0.4376
+      }
+    },
+    "TOPS": {
+      "n_queries": 30066,
+      "clip": {
+        "1": 0.0563,
+        "5": 0.094,
+        "10": 0.1132,
+        "20": 0.137,
+        "50": 0.176
+      },
+      "fashionclip": {
+        "1": 0.1348,
+        "5": 0.2374,
+        "10": 0.284,
+        "20": 0.337,
+        "50": 0.4189
+      }
+    },
+    "TROUSERS": {
+      "n_queries": 10387,
+      "clip": {
+        "1": 0.0292,
+        "5": 0.0568,
+        "10": 0.0757,
+        "20": 0.1066,
+        "50": 0.1686
+      },
+      "fashionclip": {
+        "1": 0.054,
+        "5": 0.1197,
+        "10": 0.1621,
+        "20": 0.2186,
+        "50": 0.3226
+      }
+    }
+  },
+  "recall_by_clothes_type": {
+    "full": {
+      "n_queries": 9274,
+      "clip": {
+        "1": 0.0382,
+        "5": 0.0608,
+        "10": 0.075,
+        "20": 0.094,
+        "50": 0.1305
+      },
+      "fashionclip": {
+        "1": 0.1176,
+        "5": 0.2141,
+        "10": 0.2634,
+        "20": 0.3219,
+        "50": 0.4094
+      }
+    },
+    "lower": {
+      "n_queries": 11994,
+      "clip": {
+        "1": 0.0307,
+        "5": 0.0606,
+        "10": 0.08,
+        "20": 0.1105,
+        "50": 0.1727
+      },
+      "fashionclip": {
+        "1": 0.0585,
+        "5": 0.1291,
+        "10": 0.1728,
+        "20": 0.2302,
+        "50": 0.3361
+      }
+    },
+    "upper": {
+      "n_queries": 26166,
+      "clip": {
+        "1": 0.0645,
+        "5": 0.1071,
+        "10": 0.1288,
+        "20": 0.1544,
+        "50": 0.1956
+      },
+      "fashionclip": {
+        "1": 0.1466,
+        "5": 0.2545,
+        "10": 0.302,
+        "20": 0.3543,
+        "50": 0.437
+      }
+    }
+  },
+  "recall_by_shop_images_per_item": {
+    "1": {
+      "n_queries": 27434,
+      "clip": {
+        "1": 0.0404,
+        "5": 0.0696,
+        "10": 0.0853,
+        "20": 0.1075,
+        "50": 0.1476
+      },
+      "fashionclip": {
+        "1": 0.1011,
+        "5": 0.1901,
+        "10": 0.2337,
+        "20": 0.2855,
+        "50": 0.3726
+      }
+    },
+    "2": {
+      "n_queries": 13184,
+      "clip": {
+        "1": 0.0587,
+        "5": 0.1004,
+        "10": 0.1242,
+        "20": 0.1519,
+        "50": 0.2026
+      },
+      "fashionclip": {
+        "1": 0.1301,
+        "5": 0.2301,
+        "10": 0.2817,
+        "20": 0.3367,
+        "50": 0.4296
+      }
+    },
+    "3": {
+      "n_queries": 4218,
+      "clip": {
+        "1": 0.0839,
+        "5": 0.128,
+        "10": 0.1534,
+        "20": 0.1861,
+        "50": 0.2394
+      },
+      "fashionclip": {
+        "1": 0.1754,
+        "5": 0.294,
+        "10": 0.3414,
+        "20": 0.404,
+        "50": 0.4905
+      }
+    },
+    "4+": {
+      "n_queries": 2598,
+      "clip": {
+        "1": 0.0666,
+        "5": 0.1232,
+        "10": 0.1536,
+        "20": 0.1921,
+        "50": 0.2575
+      },
+      "fashionclip": {
+        "1": 0.154,
+        "5": 0.271,
+        "10": 0.3283,
+        "20": 0.4007,
+        "50": 0.5027
+      }
+    }
+  },
+  "query_agreement": {
+    "1": {
+      "both": 1946,
+      "only_fashionclip": 3682,
+      "only_clip": 463,
+      "neither": 41343
+    },
+    "5": {
+      "both": 3499,
+      "only_fashionclip": 6694,
+      "only_clip": 594,
+      "neither": 36647
+    },
+    "10": {
+      "both": 4313,
+      "only_fashionclip": 8105,
+      "only_clip": 711,
+      "neither": 34305
+    },
+    "20": {
+      "both": 5365,
+      "only_fashionclip": 9651,
+      "only_clip": 871,
+      "neither": 31547
+    },
+    "50": {
+      "both": 7309,
+      "only_fashionclip": 11953,
+      "only_clip": 1091,
+      "neither": 27081
+    }
+  },
+  "beyond_accuracy": {
+    "clip": {
+      "item_coverage_at_k": {
+        "1": 0.5332,
+        "5": 0.8078,
+        "10": 0.8921,
+        "20": 0.9468,
+        "50": 0.9817
+      },
+      "shop_image_concentration_at_10": {
+        "k": 10,
+        "never_retrieved_share": 0.1258,
+        "max_occurrence": 2774,
+        "skewness": 8.36,
+        "top1pct_images_share_of_slots": 0.249
+      }
+    },
+    "fashionclip": {
+      "item_coverage_at_k": {
+        "1": 0.6297,
+        "5": 0.8876,
+        "10": 0.9485,
+        "20": 0.9793,
+        "50": 0.9961
+      },
+      "shop_image_concentration_at_10": {
+        "k": 10,
+        "never_retrieved_share": 0.0614,
+        "max_occurrence": 3597,
+        "skewness": 10.282,
+        "top1pct_images_share_of_slots": 0.2506
+      }
+    }
+  }
+}

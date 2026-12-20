@@ -12,6 +12,9 @@ paths:
 
 k: 12
 seed: 42
+catalogue_size: 105542
+evaluation_ks: [10, 12, 20]
+beyond_accuracy_ks: [10, 20]
 
 # RQ2 baselines (scripts/run_baselines.py)
 baselines:

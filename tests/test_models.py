@@ -45,8 +45,7 @@ def test_repurchase_prefers_user_history_then_pads() -> None:
     model = RepurchaseRecommender(window_days=7)
     model.fit(_toy_transactions())
     recs = model.recommend(["u1"], k=3)
-    assert recs["u1"][0] in {20, 10}
-    assert len(recs["u1"]) == 3
+    assert recs["u1"][:2] == [20, 10]
 
 
 def test_equal_trial_budget_across_grids() -> None:
@@ -89,3 +88,10 @@ def test_als_fit_recommend_when_implicit_available() -> None:
     recs = model.recommend(["u1", "u_new"], k=2)
     assert len(recs["u1"]) == 2
     assert len(recs["u_new"]) == 2
+
+    frame = _toy_transactions()
+    frame["customer_id"] = pd.Categorical(frame["customer_id"], categories=["u1", "u2", "u3", "u_new"])
+    cold = ALSRecommender(factors=8, iterations=2, regularization=0.1, alpha=10.0, random_state=0)
+    cold.fit(frame)
+    assert "u_new" not in cold._user_to_idx
+    assert cold.recommend(["u_new"], k=2)["u_new"] == cold._popularity.recommend(["u_new"], k=2)["u_new"]

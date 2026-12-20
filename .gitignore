@@ -19,10 +19,13 @@ build/
 .coverage
 htmlcov/
 
-# Virtual environments
+# Virtual environments and local wheels
 .venv/
 venv/
 env/
+.pydeps/
+.pydeps-cu/
+/tmp/
 
 # Editors / OS
 .idea/
@@ -34,3 +37,6 @@ Thumbs.db
 # Environment secrets
 .env
 .env.*
+
+# Local run logs of the helper .bat files
+logs/

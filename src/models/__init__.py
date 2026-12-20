@@ -8,12 +8,14 @@ from src.models.base import Recommender
 from src.models.matrix_factorization import ALSRecommender, BPRRecommender
 from src.models.popularity import PopularityRecommender
 from src.models.repurchase import RepurchaseRecommender
+from src.models.vbpr import VBPRRecommender
 
 MODEL_REGISTRY: dict[str, type[Recommender]] = {
     "popularity": PopularityRecommender,
     "repurchase": RepurchaseRecommender,
     "als": ALSRecommender,
     "bpr": BPRRecommender,
+    "vbpr": VBPRRecommender,
 }
 
 __all__ = [
@@ -23,4 +25,5 @@ __all__ = [
     "PopularityRecommender",
     "Recommender",
     "RepurchaseRecommender",
+    "VBPRRecommender",
 ]

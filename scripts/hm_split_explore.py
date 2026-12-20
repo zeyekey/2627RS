@@ -20,6 +20,8 @@ import json
 import sys
 from pathlib import Path
 
+from datetime import date
+
 import pandas as pd
 
 # Allow running as `python scripts/hm_split_explore.py` without installing the package.
@@ -27,7 +29,8 @@ _ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from src.data.split import make_split_config, split_transactions
+from src.data.split import load_split_config, make_split_config, split_transactions
+from src.data.transactions import load_transactions
 from src.eval.metrics import average_precision_at_k
 from src.eval.runlog import write_run_log
 
@@ -49,6 +52,11 @@ def main() -> None:
         help="how many weeks (ending at the end of validation) for the week-to-week check",
     )
     ap.add_argument("--final", action="store_true", help="also look at the test period (final run only)")
+    ap.add_argument(
+        "--split-config",
+        default=str(_ROOT / "configs" / "split_config.json"),
+        help="frozen split used when --final is not set",
+    )
     a = ap.parse_args()
     out_dir = Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -60,13 +68,21 @@ def main() -> None:
         lines.append(str(text))
 
     data_dir = Path(a.data)
-    tx = pd.read_csv(
-        data_dir / "transactions_train.csv",
-        usecols=["t_dat", "customer_id", "article_id"],
-        dtype={"article_id": "int32", "customer_id": "category"},
-        parse_dates=["t_dat"],
-        nrows=a.nrows,
-    )
+    if a.final:
+        tx = pd.read_csv(
+            data_dir / "transactions_train.csv",
+            usecols=["t_dat", "customer_id", "article_id"],
+            dtype={"article_id": "int32", "customer_id": "category"},
+            parse_dates=["t_dat"],
+            nrows=a.nrows,
+        )
+    else:
+        cfg = load_split_config(a.split_config)
+        tx = load_transactions(
+            data_dir / "transactions_train.csv",
+            exclude_from=date.fromisoformat(str(cfg["test_start"])),
+            nrows=a.nrows,
+        )
     articles = pd.read_csv(data_dir / "articles.csv", usecols=["article_id"])
 
     say("== 1. The data ==")
@@ -79,21 +95,28 @@ def main() -> None:
     say(weekly.tail(8).to_string())
 
     say()
-    say("== 2. The split (test = last days, validation = the days before, train = everything older) ==")
-    last = tx.t_dat.max().normalize().date()
+    say("== 2. The split (train, then the validation week) ==")
     one = pd.Timedelta(days=1)
-    cfg = make_split_config(last, test_days=a.test_days, val_days=a.val_days, k=K, seed=SEED)
+    if a.final:
+        last = tx.t_dat.max().normalize().date()
+        cfg = make_split_config(last, test_days=a.test_days, val_days=a.val_days, k=K, seed=SEED)
     train, val, test = split_transactions(tx, cfg)
     train_end = pd.Timestamp(cfg["train_end"])
     val_start = pd.Timestamp(cfg["val_start"])
     val_end = pd.Timestamp(cfg["val_end"])
-    for name, part in (("train", train), ("validation", val), ("test", test)):
+    for name, part in (("train", train), ("validation", val)):
         assert len(part) > 0, f"{name} is empty"
-    assert train.t_dat.max() < val.t_dat.min() <= val.t_dat.max() < test.t_dat.min(), "periods overlap"
+    assert train.t_dat.max() < val.t_dat.min() <= val.t_dat.max()
+    if a.final:
+        assert len(test) > 0, "test is empty"
+        assert val.t_dat.max() < test.t_dat.min(), "periods overlap"
     say(f"train:      up to {cfg['train_end']}   rows {len(train):,}")
     say(f"validation: {cfg['val_start']} to {cfg['val_end']}   rows {len(val):,}")
-    say(f"test:       {cfg['test_start']} to {cfg['test_end']}   rows {len(test):,}")
-    say("no overlap between the three periods: checked")
+    if a.final:
+        say(f"test:       {cfg['test_start']} to {cfg['test_end']}   rows {len(test):,}")
+    else:
+        say("Reserved test week is not loaded.")
+    say("no overlap between the loaded periods: checked")
 
     say()
     say("== 3. Cold-start items (validation purchases whose item has few purchases in train) ==")
@@ -204,7 +227,7 @@ def main() -> None:
 
     say()
     say(f"written: {out_dir}/split_config.json and {out_dir}/split_report.txt")
-    say("The two cold-start fields are null on purpose: the team chooses them after reading section 3 and 4.")
+    say("Cold-start rules in the written config are the locked project values.")
 
 
 if __name__ == "__main__":

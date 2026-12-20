@@ -1,0 +1,40 @@
+{
+  "task": "RQ1 DeepFashion consumer-to-shop, test split",
+  "crop": "gt",
+  "trial": false,
+  "n_queries": 47434,
+  "n_gallery_images": 11312,
+  "n_gallery_items": 8471,
+  "hit_definition": "any shop image of the query's item in the top K images",
+  "preprocessing": "each encoder's own CLIPImageProcessor (resize + centre crop 224 px); L2-normalised 512-d",
+  "results": {
+    "clip": {
+      "model_id": "openai/clip-vit-base-patch32",
+      "device": "cuda",
+      "fp16": true,
+      "search_backend": "faiss-1.16.1-IndexFlatIP",
+      "recall_at_k": {
+        "1": 0.0508,
+        "5": 0.0863,
+        "10": 0.1059,
+        "20": 0.1315,
+        "50": 0.1771
+      },
+      "seconds": 436.8
+    },
+    "fashionclip": {
+      "model_id": "patrickjohncyh/fashion-clip",
+      "device": "cuda",
+      "fp16": true,
+      "search_backend": "faiss-1.16.1-IndexFlatIP",
+      "recall_at_k": {
+        "1": 0.1186,
+        "5": 0.2149,
+        "10": 0.2618,
+        "20": 0.3166,
+        "50": 0.4061
+      },
+      "seconds": 52.1
+    }
+  }
+}

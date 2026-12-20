@@ -12,6 +12,13 @@ We do **not** train new foundation models. We combine off-the-shelf models and c
 
 Architecture and team plan: see `Photo-to-Shop Architecture and Team Plan.pdf`.
 
+## Local demo interface
+
+On Windows, double-click `run_demo_ui.bat`, or run
+`python scripts/run_demo_ui.py --data D:\irs_proje` from the repository root.
+The interface opens at http://127.0.0.1:8501. See [docs/demo_ui.md](docs/demo_ui.md)
+for dependencies, visual retrieval modes and validation checks.
+
 ## Setup
 
 ```bash

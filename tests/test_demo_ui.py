@@ -1,0 +1,137 @@
+"""Synthetic checks for the local demo service."""
+
+from __future__ import annotations
+
+import base64
+from io import BytesIO
+from pathlib import Path
+import threading
+import sys
+from types import ModuleType
+
+import numpy as np
+import pandas as pd
+from PIL import Image
+import pytest
+
+from scripts.run_demo_ui import Jobs, decode_photo, saved_checks
+from src.demo_ui.catalogue import Catalogue, article_key, colour_features
+from src.demo_ui.service import DemoService
+from src.explain.evidence import ATTRIBUTE_COLUMNS
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def demo_data(tmp_path):
+    rows = []
+    for i, (kind, colour) in enumerate(
+        [("Dress", "Red"), ("Blouse", "Blue"), ("Skirt", "Black")], 100000001
+    ):
+        key = article_key(i)
+        row = {field: "" for field in ATTRIBUTE_COLUMNS}
+        row.update(article_id=key, prod_name=kind, product_type_name=kind,
+                   colour_group_name=colour, graphical_appearance_name="Solid",
+                   department_name="Ladies")
+        rows.append(row)
+        folder = tmp_path / "images" / key[:3]
+        folder.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (80, 100), colour.lower()).save(folder / (key + ".jpg"))
+    pd.DataFrame(rows).to_csv(tmp_path / "articles.csv", index=False)
+    pd.DataFrame([
+        {"t_dat": "2020-09-01", "customer_id": "user-a", "article_id": 100000001},
+        {"t_dat": "2020-09-08", "customer_id": "user-b", "article_id": 100000002},
+        {"t_dat": "2020-09-10", "customer_id": "user-a", "article_id": 100000003},
+        {"t_dat": "2020-09-17", "customer_id": "user-a", "article_id": 100000003},
+    ]).to_csv(tmp_path / "transactions_train.csv", index=False)
+    return tmp_path
+
+
+def test_colour_preview_and_safe_ids(demo_data):
+    catalogue = Catalogue(demo_data)
+    assert len(catalogue.examples()) == 3
+    assert article_key(100000001) == "0100000001"
+    with pytest.raises(ValueError):
+        article_key("../secret")
+    image = Image.new("RGB", (80, 100), "red")
+    vector = colour_features(image)
+    assert vector.shape == (192,)
+    assert np.isclose(np.linalg.norm(vector), 1)
+    assert catalogue.preview_search(image, 1)[0]["article_id"] == "0100000001"
+    assert catalogue.thumbnail("0100000001").startswith(b"\xff\xd8")
+
+
+def test_search_connects_ranking_and_explanations(demo_data):
+    service = DemoService(demo_data, None, ROOT)
+    image = Image.new("RGB", (80, 100), "red")
+    messages = []
+    result = service.search(image, {"visual": "preview", "profile": "history_1",
+                                    "source_id": "0100000001"}, messages.append)
+    assert messages
+    assert len(result["items"]) == 2
+    assert all(item["id"] != "0100000001" for item in result["items"])
+    assert all("verdicts" in item and "explanation" in item for item in result["items"])
+    assert result["generator"] == "template"
+    cold = service.search(image, {"visual": "preview", "profile": "cold",
+                                  "ranking": "weighted", "alpha": 0.1}, messages.append)
+    assert cold["items"][0]["id"] == "0100000001"
+
+
+def test_decode_and_jobs():
+    out = BytesIO()
+    Image.new("RGB", (20, 20), "blue").save(out, "PNG")
+    decoded = decode_photo(base64.b64encode(out.getvalue()).decode("ascii"))
+    assert decoded.size == (20, 20)
+    with pytest.raises(ValueError):
+        decode_photo("invalid!")
+    jobs = Jobs()
+    finished = threading.Event()
+    job_id = jobs.start(lambda progress: (finished.wait(5), "ok")[1])
+    with pytest.raises(ValueError, match="Another operation"):
+        jobs.start(lambda progress: None)
+    finished.set()
+    assert job_id in jobs.records
+
+
+def test_invalid_options_rejected(demo_data):
+    service = DemoService(demo_data, None, ROOT)
+    with pytest.raises(ValueError, match="Invalid search mode"):
+        service.search(Image.new("RGB", (10, 10)), {"visual": "unknown"}, lambda _: None)
+
+
+def test_fashionclip_sample_wires_real_search_with_fake_encoder(demo_data, monkeypatch):
+    class FakeEncoder:
+        name = "fashionclip"
+        model_id = "fake-encoder"
+
+        def __init__(self, name):
+            assert name == self.name
+
+        def embed_images(self, images, batch_size=16):
+            return np.stack([colour_features(image) for image in images])
+
+    module = ModuleType("src.retrieval.embed")
+    module.FrozenImageEncoder = FakeEncoder
+    monkeypatch.setitem(sys.modules, "src.retrieval.embed", module)
+    service = DemoService(demo_data, None, ROOT)
+    result = service.search(Image.new("RGB", (80, 100), "red"),
+                            {"visual": "fashionclip_sample", "detect": False}, lambda _: None)
+    assert result["visual"] == "fashionclip_sample"
+    assert result["items"][0]["id"] == "0100000001"
+    assert service._sample_index is not None
+
+
+def test_saved_checks_never_exposes_final_outputs(tmp_path):
+    import json
+
+    rq2 = tmp_path / "outputs" / "demo_ui" / "rq2_smoke"
+    rq3 = tmp_path / "outputs" / "demo_ui" / "rq3_validation"
+    rq2.mkdir(parents=True)
+    rq3.mkdir(parents=True)
+    (rq2 / "baseline_results.json").write_text(
+        json.dumps({"final": True, "models": {"unsafe": {}}}), encoding="utf-8"
+    )
+    (rq3 / "rq3_run.json").write_text(
+        json.dumps({"period": "test", "counts": {"explanations": 200}}), encoding="utf-8"
+    )
+    assert saved_checks(tmp_path) == {}

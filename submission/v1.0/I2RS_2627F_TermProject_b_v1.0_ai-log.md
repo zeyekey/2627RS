@@ -1,0 +1,29 @@
+# AI Usage Log — I2RS_2627F Term Project, Group b, v1.0
+
+Personal identifiers beyond the public author block are omitted. This log covers work after the v0.3 submission; the v0.2 and v0.3 logs remain valid for earlier sessions.
+
+## 1. Tools
+
+| Tool | Period | Use |
+|---|---|---|
+| Grok Build (AI coding assistant) | 17–21 December 2026 | Validation-only H&M transaction loader, GPU mini-batch VBPR implementation and 20-trial × 5-seed validation campaign, cold-user switching cascade demo, RQ2 one-at-a-time ablation runner, RQ1/RQ2 Holm-corrected significance and effect-size script, Word IEEE-layout v1.0 report generator, v1.0 revision log, and supplementary package script |
+| Claude (Anthropic) | 17 December 2026 | H&M catalogue image-embedding Kaggle notebook (`notebooks/hm_item_vectors_kaggle.ipynb`), `photo_to_candidates` search helpers, and candidate viewer on `alara/dev` |
+
+## 2. Sessions
+
+| ID | Request (summary) | Output | Report / repo use |
+|---|---|---|---|
+| G1 | Implement validation-only loader (dropping test-week rows while reading), frozen VBPR hyperparameter grid (`configs/vbpr_grid.json`), GPU mini-batch VBPR, cold-start slice metrics, and unit tests | `src/data/transactions.py`, `src/models/vbpr.py`, `src/models/visual.py`, `configs/vbpr_grid.json`, `tests/test_rq2_remaining.py` | Section III-D, III-E, III-F, III-G; Table II |
+| G2 | Run equal-budget (20 trials, seed 42) full-window validation tuning and 5-seed (42–46) evaluation for Popularity, Repurchase, ALS, BPR, and FashionCLIP-VBPR | `scripts/run_vbpr.py`, `outputs/rq2_validation/baseline_results.json` | Section III-F, IV-C; Table II (selected configs and trial ranges) |
+| G3 | Implement cascade and weighted hybrid re-ranking with cold-user visual-order switching for the demonstration | `src/models/hybrid.py`, `scripts/hybrid_demo.py`, unit tests | Section III-E (demo-only cascade/switching layer) |
+| G4 | Run one-at-a-time RQ2 ablations (no visual term, popularity-only, no cold-user fallback, no repeated items, 84-day fit window for VBPR/ALS/BPR) across seeds 42–46 saving per-user AP@K and Recall@K | `scripts/run_rq2_ablation.py`, `outputs/rq2_ablation/` | Section IV-C, IV-D; Tables IV, V, VIII |
+| G5 | Compute paired bootstrap 95% CIs, per-user paired t-tests, seed-level check t-tests, Cohen's d_z, relative changes, exact McNemar tests for RQ1, and Holm step-down adjustments | `scripts/rq_significance.py`, `outputs/rq2_ablation/significance.json` | Section III-D, IV-C, IV-D, IV-E; Tables VI, VIII, IX |
+| G6 | Build programmatic IEEE two-column Word (`.docx`) report generator reading all numbers from run outputs, draft v1.0 Sections I–VI, write the v0.3 → v1.0 revision log, and package the v1.0 submission zip | `scripts/report_docx.py`, `scripts/build_report_v10.py`, `scripts/report_v10_text.py`, `scripts/report_v10_results.py`, `scripts/package_v10.py`, `submission/v1.0/` | Full v1.0 report, revision log, supplementary zip |
+| C7 (Claude) | Embed 105,100 H&M catalogue images with frozen CLIP and FashionCLIP on Kaggle T4 GPU (`v_i = 0` for 442 missing images) and add photo-to-candidates helpers | `notebooks/hm_item_vectors_kaggle.ipynb`, `src/retrieval/` helpers | Input features to VBPR in RQ2 (Table III) |
+
+## 3. Limits
+
+- All H&M numbers are validation-only (`2020-09-09..2020-09-15`); `load_validation_frames(final=False)` drops test-week rows (`2020-09-16..2020-09-22`) while reading the CSV, and no test-week score was computed.
+- Every RQ1 and RQ2 number in the v1.0 report is read programmatically by `scripts/build_report_v10.py` from `outputs/rq2_ablation/significance.json`, `outputs/rq2_validation/baseline_results.json`, `reports/rq1_*.json`, and `reports/detector_*_summary.json`; no metric value was typed by hand.
+- RQ3 (`src/explain/`, `scripts/run_rq3.py`) is implemented and unit-tested on synthetic fixtures only; no H&M explanations were generated or human-audited for v1.0, and the report explicitly states that RQ3 is unanswered rather than fabricating or extrapolating numbers.
+- Methodological choices, citations, limitations, and final claims were verified by the authors, who remain responsible for the submitted work.

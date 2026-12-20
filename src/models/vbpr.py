@@ -15,7 +15,7 @@ Previously purchased items stay in the ranking, matching protocol P4.
 from __future__ import annotations
 
 import time
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -266,6 +266,7 @@ class VBPRRecommender(Recommender):
         features_t = torch.as_tensor(bundle.pop("features"), device=device)
         generator = torch.Generator(device=device)
         generator.manual_seed(int(self.random_state))
+        torch.manual_seed(int(self.random_state))
 
         n_pos = int(user_index.shape[0])
         batch_size = max(1, self.batch_size)
@@ -386,15 +387,29 @@ class VBPRRecommender(Recommender):
             + self._user_visual[user_indexes] @ visual_items.T
         )
 
-    def recommend(self, user_ids: Sequence[Any], k: int = 12) -> dict[Any, list[Any]]:
+    def recommend(
+        self,
+        user_ids: Sequence[Any],
+        k: int = 12,
+        *,
+        exclude: Mapping[Any, Iterable[int]] | None = None,
+        keep_gpu: bool = False,
+    ) -> dict[Any, list[Any]]:
+        """Top-``k`` per user. ``exclude`` removes the given articles per user.
+
+        The default keeps earlier purchases (P4); ``exclude`` exists for the
+        repeat-purchase ablation. ``keep_gpu`` leaves the GPU copy for a second call.
+        """
         fallback = self._popularity._top[:k]
         if self._user_factors is None or not self._idx_to_item:
             return {user_id: list(fallback) for user_id in user_ids}
+        excluded = self._excluded_columns(exclude)
         if self._gpu_pack is not None:
             try:
-                return self._recommend_cuda(user_ids, k, fallback)
+                return self._recommend_cuda(user_ids, k, fallback, excluded)
             finally:
-                self._release_gpu()
+                if not keep_gpu:
+                    self._release_gpu()
 
         n_items = len(self._idx_to_item)
         take = min(k, n_items)
@@ -409,6 +424,10 @@ class VBPRRecommender(Recommender):
             batch = known[start : start + chunk]
             indexes = np.array([idx for _, idx in batch], dtype=np.int32)
             scores = self._personal_matrix(indexes)
+            for row, (user_id, _) in enumerate(batch):
+                cols = excluded.get(user_id)
+                if cols is not None:
+                    scores[row, cols] = -np.inf
             if take == n_items:
                 chosen = np.argsort(-scores, axis=1)
             else:
@@ -416,19 +435,29 @@ class VBPRRecommender(Recommender):
                 order = np.take_along_axis(scores, part, axis=1).argsort(axis=1)[:, ::-1]
                 chosen = np.take_along_axis(part, order, axis=1)
             for (user_id, _), row in zip(batch, chosen, strict=True):
-                recs = [self._idx_to_item[int(col)] for col in row[:k]]
-                if len(recs) < k:
-                    seen = set(recs)
-                    for article_id in fallback:
-                        if int(article_id) in seen:
-                            continue
-                        recs.append(int(article_id))
-                        if len(recs) >= k:
-                            break
-                out[user_id] = recs[:k]
+                out[user_id] = self._finish(row, k, fallback, excluded.get(user_id))
         return out
 
-    def _recommend_cuda(self, user_ids: Sequence[Any], k: int, fallback: Sequence[Any]) -> dict[Any, list[Any]]:
+    def _excluded_columns(self, exclude: Mapping[Any, Iterable[int]] | None) -> dict[Any, np.ndarray]:
+        if not exclude:
+            return {}
+        out: dict[Any, np.ndarray] = {}
+        for user_id, items in exclude.items():
+            if user_id not in self._user_to_idx:
+                continue
+            cols = [self._item_to_idx[int(item)] for item in items if int(item) in self._item_to_idx]
+            if cols:
+                out[user_id] = np.asarray(sorted(set(cols)), dtype=np.int64)
+        return out
+
+    def _recommend_cuda(
+        self,
+        user_ids: Sequence[Any],
+        k: int,
+        fallback: Sequence[Any],
+        excluded: Mapping[Any, np.ndarray] | None = None,
+    ) -> dict[Any, list[Any]]:
+        excluded = excluded or {}
         pack = self._gpu_pack
         assert pack is not None
         torch = pack["torch"]
@@ -446,19 +475,33 @@ class VBPRRecommender(Recommender):
             indexes = torch.tensor([idx for _, idx in batch], device=device, dtype=torch.long)
             scores = pack["user_factors"][indexes] @ pack["item_factors"].T
             scores = scores + pack["user_visual"][indexes] @ visual_items.T
+            for row, (user_id, _) in enumerate(batch):
+                cols = excluded.get(user_id)
+                if cols is not None:
+                    scores[row, torch.from_numpy(cols).to(device)] = float("-inf")
             chosen = torch.topk(scores, take, dim=1).indices.cpu().numpy()
             for (user_id, _), row in zip(batch, chosen, strict=True):
-                recs = [self._idx_to_item[int(col)] for col in row[:k]]
-                if len(recs) < k:
-                    seen = set(recs)
-                    for article_id in fallback:
-                        if int(article_id) in seen:
-                            continue
-                        recs.append(int(article_id))
-                        if len(recs) >= k:
-                            break
-                out[user_id] = recs[:k]
+                out[user_id] = self._finish(row, k, fallback, excluded.get(user_id))
         return out
+
+    def _finish(
+        self,
+        row: np.ndarray,
+        k: int,
+        fallback: Sequence[Any],
+        banned_cols: np.ndarray | None,
+    ) -> list[Any]:
+        banned = set() if banned_cols is None else {int(col) for col in banned_cols}
+        recs = [self._idx_to_item[int(col)] for col in row if int(col) not in banned][:k]
+        if len(recs) < k:
+            seen = set(recs) | {self._idx_to_item[col] for col in banned}
+            for article_id in fallback:
+                if int(article_id) in seen:
+                    continue
+                recs.append(int(article_id))
+                if len(recs) >= k:
+                    break
+        return recs[:k]
 
     def score(self, user_ids: Sequence[Any], article_ids: Sequence[Any]) -> dict[Any, list[float]]:
         ids = [int(article_id) for article_id in article_ids]

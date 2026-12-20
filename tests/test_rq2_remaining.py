@@ -131,6 +131,21 @@ def test_weighted_rerank_handles_constant_scores_and_duplicates() -> None:
     assert [row["article_id"] for row in result["shown"]] == ["0000000003", "0000000005"]
 
 
+def test_vbpr_exclude_removes_earlier_purchases() -> None:
+    visual = VisualFeatures(
+        article_ids=np.array([10, 20, 30, 40], dtype=np.int64),
+        vectors=np.eye(4, dtype=np.float32),
+        source={},
+    )
+    model = VBPRRecommender(factors=4, visual_rank=2, iterations=3, batch_size=2, random_state=0)
+    model.set_visual(visual)
+    model.fit(_toy())
+    default = model.recommend(["u1"], k=4)["u1"]
+    filtered = model.recommend(["u1"], k=4, exclude={"u1": {10, 20}})["u1"]
+    assert len(default) == 4
+    assert not {10, 20} & set(filtered)
+
+
 def test_vbpr_fits_on_synthetic_vectors() -> None:
     visual = VisualFeatures(
         article_ids=np.array([10, 20, 30], dtype=np.int64),

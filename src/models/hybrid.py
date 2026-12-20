@@ -2,8 +2,8 @@
 
 The demo cascade is not an offline metric. It sorts a photo's candidates by the
 personal score, keeps 12, and returns the remaining visual order beside that list.
-Cold users, who have no fit-window purchase, receive the popularity fallback
-already implemented by each model's ``score``.
+Cold users, who have no fit-window purchase, keep the visual order
+(``scripts/hybrid_demo.py`` passes the visual rank as their score).
 """
 
 from __future__ import annotations

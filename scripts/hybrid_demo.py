@@ -102,7 +102,11 @@ def main() -> None:
 
     results = {}
     for role, user_id in users.items():
-        scores = model.score([user_id], article_ids)[user_id]
+        if user_id in train_users:
+            scores = model.score([user_id], article_ids)[user_id]
+        else:
+            # Switching hybrid: a user with no fit-window purchase keeps the visual order.
+            scores = [-float(rank) for rank in range(len(article_ids))]
         if args.mode == "weighted":
             cascade = weighted_rerank(candidates, scores, k=args.k, alpha=args.alpha)
         else:
@@ -121,7 +125,7 @@ def main() -> None:
         "model_params": params,
         "light_frame": bool(args.light),
         "cold_user_rule": split_cfg.get("cold_user_rule"),
-        "note": "Demo only. Not an offline metric. Cold users receive the popularity fallback.",
+        "note": "Demo only. Not an offline metric. Cold users keep the visual order (switching hybrid).",
         "source_schema": payload.get("schema"),
         "source_note": payload.get("note"),
         "users": results,

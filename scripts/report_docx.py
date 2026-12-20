@@ -67,7 +67,8 @@ def start_one_column(doc: Document) -> None:
 _TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`|_\{.+?\}|\^\{.+?\})")
 
 
-def add_runs(par, text: str, size: float | None = None, bold: bool = False, italic: bool = False) -> None:
+def add_runs(par, text: str, size: float | None = None, bold: bool = False, italic: bool = False,
+             font: str | None = None) -> None:
     """Minimal markup: **bold**, *italic*, `mono`, _{sub}, ^{sup}."""
     for part in _TOKEN.split(text):
         if not part:
@@ -86,7 +87,7 @@ def add_runs(par, text: str, size: float | None = None, bold: bool = False, ital
         run = par.add_run(part)
         run.bold = run_bold
         run.italic = run_italic
-        run.font.name = "Courier New" if mono else FONT
+        run.font.name = "Courier New" if mono else (font or FONT)
         if size:
             run.font.size = Pt(size - (1 if mono else 0))
         elif mono:
@@ -202,9 +203,24 @@ def _border(cell, edge: str, size: int = 4) -> None:
     borders.append(el)
 
 
+TABLE_FONT = "Calibri"  # sans-serif table text (instructor feedback on readability)
+BAND_FILL = "EBEBEB"  # grey band on every second body row, so wrapped rows stay distinguishable
+
+
+def _shade(cell, fill: str) -> None:
+    tc_pr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tc_pr.append(shd)
+
+
 def table(doc, rows: list[list[str]], widths_mm: list[float], *, size: float = 7.5, header_rows: int = 1,
-          align: list[str] | None = None, note: str | None = None, bold_cells: set[tuple[int, int]] | None = None):
-    """Booktabs-like table: rules above and below the header and at the bottom."""
+          align: list[str] | None = None, note: str | None = None, bold_cells: set[tuple[int, int]] | None = None,
+          band: bool = True):
+    """Booktabs-like table: rules above and below the header and at the bottom; grey bands on
+    every second body row and sans-serif text (v0.3 review feedback)."""
     n_cols = len(widths_mm)
     t = doc.add_table(rows=len(rows), cols=n_cols)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -225,7 +241,9 @@ def table(doc, rows: list[list[str]], widths_mm: list[float], *, size: float = 7
             a = (align[c] if align else ("l" if c == 0 else "c"))
             p.alignment = {"l": WD_ALIGN_PARAGRAPH.LEFT, "c": WD_ALIGN_PARAGRAPH.CENTER,
                            "r": WD_ALIGN_PARAGRAPH.RIGHT}[a]
-            add_runs(p, text, size=size, bold=(r < header_rows) or ((r, c) in bold_cells))
+            add_runs(p, text, size=size, bold=(r < header_rows) or ((r, c) in bold_cells), font=TABLE_FONT)
+            if band and r >= header_rows and (r - header_rows) % 2 == 1:
+                _shade(cell, BAND_FILL)
             if r == 0:
                 _border(cell, "top", 8)
             if r == header_rows - 1:

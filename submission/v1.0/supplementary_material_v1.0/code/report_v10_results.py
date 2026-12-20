@@ -499,16 +499,18 @@ def interpretation(r) -> list[str]:
     low_share = (low["n_queries"] * (low["fashionclip"]["recall_at_10"]
                                      - drop["det"]["IoU < 0.5"]["fashionclip"]["recall_at_10"])
                  / (r.d["rq1"]["gt"]["n_queries"] * (f_gt - f_det)))
+    # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A), kept verbatim
+    # (course rule: interpretation is written by the team, not generated).
     p3 = (
-        "RQ1. Fine-tuned on fashion catalogues, FashionCLIP plausibly attends to garment attributes rather "
-        f"than the scene: it leads by {g['F'] / g['C']:.1f}× with ground-truth boxes and {d['F'] / d['C']:.1f}× "
-        "with detector boxes and, when wrong, more often reaches the right top category. Recall stays low, which "
-        "we attribute (untested) to the zero-shot consumer–studio domain gap and ViT-B/32's loss of detail at "
-        "224 × 224: the encoders capture the garment type but struggle to tell similar items apart. "
-        f"Of FashionCLIP's drop with detector crops ({f_gt:.3f} to {f_det:.3f}), {_pct(low_share)} comes from "
-        f"queries whose best box has IoU < 0.5 ({_pct(low['n_queries'] / r.d['rq1']['gt']['n_queries'])} of "
-        "all queries); in det-both, both encoders gain on fully boxed items, which cancels FashionCLIP's loss "
-        "on the rest but leaves CLIP a small net gain."
+        "RQ1. Fine-tuned on fashion catalogues, FashionCLIP focuses on garment attributes rather than the "
+        "scene, so it leads by about 2.4× with or without a detector box and, when wrong, more often reaches "
+        "the right top category (75.7% vs 70.6%). Recall stays low (.262) because of the zero-shot "
+        "consumer–studio domain gap and ViT-B/32's loss of fine detail at 224×224: the models capture the "
+        "garment type (71–76%) but struggle to tell similar items apart. Of the drop with detector crops "
+        "(.262 to .198), 43% comes from poor boxes (IoU < 0.5), only 15% of the queries, and from partly boxed "
+        "dresses; the small drop with good boxes (.315 to .276) may reflect framing mismatch and max-pooling. "
+        "In det-both, both encoders gain on the 80% of queries whose item is fully boxed; the loss on the other "
+        "20% cancels FashionCLIP's gain (.198 to .197) but leaves CLIP a net +.007."
     )
     return [p1, p2, p3]
 
@@ -555,7 +557,11 @@ def beyond_and_mnar(r) -> list[str]:
         f"{_x(cov['als'], 1)}%, BPR {_x(cov['bpr'], 1)}%) with novelty {_f(nov['vbpr'], 2)} bits (ALS "
         f"{_f(nov['als'], 2)}, BPR {_f(nov['bpr'], 2)}). For shoppers, Repurchase is accurate but offers nothing "
         "new; the learned models trade accuracy for exposure, and the trade is what the visual stage of the "
-        "pipeline would have to justify online. Intra-list diversity is not measured."
+        "pipeline would have to justify online. Intra-list diversity is not measured. "
+        # RQ1 hub sentence: Alara Tas's own text from the submitted v0.3 report (V-C), kept verbatim
+        "For RQ1, look-alike “average” items, especially trousers, become hubs through each encoder's space "
+        "(only 22 of 113 hubs shared), so the same items are shown often while part of the gallery is never "
+        "shown (12.6% for CLIP, 6.1% for FashionCLIP)."
     )
     p2 = (
         "Missing data revisited (item 11). We assumed that an unobserved pair is unknown, not negative, and "

@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.demo_ui.catalogue import article_key
-from src.demo_ui.service import DemoService
+from src.demo_ui.service import VECTOR_FILES, DemoService, find_vectors, is_vector_folder
 
 STATIC = ROOT / "ui"
 MAX_BODY = 12 * 1024 * 1024
@@ -273,11 +273,12 @@ def main():
     args = parser.parse_args()
     vectors = args.vectors
     if vectors is None:
-        for candidate in (ROOT / "data" / "hm_vectors", ROOT / "data" / "hm_vectors" / "hm_vectors",
-                          ROOT.parent / "hm_vectors"):
-            if (candidate / "fashionclip_vectors_fp16.npy").is_file():
-                vectors = candidate
-                break
+        vectors = find_vectors(ROOT)
+    if vectors is not None and not is_vector_folder(Path(vectors)):
+        print(f"Vector folder {vectors} is incomplete: it needs {', '.join(VECTOR_FILES)}.", flush=True)
+    print(f"FashionCLIP vectors: {vectors}" if vectors else
+          "FashionCLIP vectors not found: put the team's hm_vectors folder (with manifest.json) under data/ "
+          "or pass --vectors PATH.", flush=True)
     service = DemoService(args.data.resolve(), Path(vectors).resolve() if vectors else None, ROOT)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(service, Jobs()))
     url = f"http://127.0.0.1:{server.server_address[1]}"

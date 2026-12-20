@@ -18,6 +18,35 @@ from src.models.hybrid import cascade_rerank, weighted_rerank
 Progress = Callable[[str], None]
 
 
+VECTOR_FILES = ("fashionclip_vectors_fp16.npy", "article_ids.npy", "has_image.npy", "manifest.json")
+
+
+def is_vector_folder(folder: Path) -> bool:
+    """The H&M vector folder needs the FashionCLIP file, ids, image mask and manifest (SHA-256 check)."""
+    return all((Path(folder) / name).is_file() for name in VECTOR_FILES)
+
+
+def find_vectors(root: Path) -> Path | None:
+    """First vector folder under ``root/data`` or the repository's parent, whatever it is called.
+
+    The Drive download arrives as ``2627RS_hm_vectors``; the usual places are checked first.
+    """
+    preferred = (root / "data" / "hm_vectors", root / "data" / "hm_vectors" / "hm_vectors", root.parent / "hm_vectors")
+    for folder in preferred:
+        if is_vector_folder(folder):
+            return folder
+    # two levels under data/ (e.g. data/2627RS_hm_vectors/), one level next to the repository;
+    # deeper levels are not searched, so the H&M images/ tree is never listed
+    for pattern_base, depths in ((root / "data", (1, 2)), (root.parent, (1,))):
+        if not pattern_base.is_dir():
+            continue
+        for depth in depths:
+            for hit in sorted(pattern_base.glob("/".join(["*"] * depth) + "/fashionclip_vectors_fp16.npy")):
+                if is_vector_folder(hit.parent):
+                    return hit.parent
+    return None
+
+
 class DemoService:
     """Lazily load expensive models; keep all user data on this computer."""
 
@@ -41,9 +70,7 @@ class DemoService:
             "images": (self.data / "images").is_dir(),
             "transactions": (self.data / "transactions_train.csv").is_file(),
             "visual_dependencies": bool(find_spec("torch") and find_spec("transformers")),
-            "vectors": bool(self.vectors and (self.vectors / "fashionclip_vectors_fp16.npy").is_file()
-                            and (self.vectors / "article_ids.npy").is_file()
-                            and (self.vectors / "has_image.npy").is_file()),
+            "vectors": bool(self.vectors and is_vector_folder(self.vectors)),
             "data_path": str(self.data),
         }
 

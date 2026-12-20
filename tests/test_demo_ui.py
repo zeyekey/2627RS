@@ -16,7 +16,7 @@ import pytest
 
 from scripts.run_demo_ui import Jobs, decode_photo, saved_checks
 from src.demo_ui.catalogue import Catalogue, article_key, colour_features
-from src.demo_ui.service import DemoService
+from src.demo_ui.service import VECTOR_FILES, DemoService, find_vectors, is_vector_folder
 from src.explain.evidence import ATTRIBUTE_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,3 +135,29 @@ def test_saved_checks_never_exposes_final_outputs(tmp_path):
         json.dumps({"period": "test", "counts": {"explanations": 200}}), encoding="utf-8"
     )
     assert saved_checks(tmp_path) == {}
+
+
+def _vector_folder(folder: Path, files=VECTOR_FILES) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        (folder / name).write_bytes(b"x")
+    return folder
+
+
+def test_vectors_need_the_manifest_and_are_found_under_any_name(tmp_path):
+    root = tmp_path / "repo"
+    (root / "data").mkdir(parents=True)
+    assert find_vectors(root) is None
+    partial = _vector_folder(root / "data" / "2627RS_hm_vectors", VECTOR_FILES[:3])
+    assert not is_vector_folder(partial) and find_vectors(root) is None
+    (partial / "manifest.json").write_text("{}", encoding="utf-8")
+    assert find_vectors(root) == partial
+    preferred = _vector_folder(root / "data" / "hm_vectors")
+    assert find_vectors(root) == preferred
+
+
+def test_status_reports_vectors_only_with_manifest(demo_data, tmp_path):
+    folder = _vector_folder(tmp_path / "vec", VECTOR_FILES[:3])
+    assert DemoService(demo_data, folder, ROOT).status()["vectors"] is False
+    (folder / "manifest.json").write_text("{}", encoding="utf-8")
+    assert DemoService(demo_data, folder, ROOT).status()["vectors"] is True

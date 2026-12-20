@@ -424,12 +424,13 @@ def significance_text(r) -> str:
     n_sig = sum(1 for t in tests if t.get("significant_0.05"))
     seed = [t for t in tests if t.get("p_seed_ttest") is not None]
     agree = sum(1 for t in seed if (t["p_seed_ttest"] < 0.05) == bool(t.get("significant_0.05")))
-    small = [t for t in tests if t.get("significant_0.05") and abs(t["cohens_dz"]) < 0.1]
+    small = [t for t in tests if t.get("significant_0.05") and abs(t["cohens_dz"]) < 0.2]
+    max_dz = max((abs(t["cohens_dz"]) for t in tests if t.get("significant_0.05")), default=float("nan"))
     seed_txt = (f"Where both models are stochastic, the t-test over the five seed means agrees with the "
                 f"per-user test in {agree} of {len(seed)} cases. " if seed else "")
     return (
-        f"{n_sig} of the {len(tests)} RQ2 tests are significant after Holm correction. {seed_txt}Effect sizes per user are small throughout (|d_{{z}}| < 0.1 in {len(small)} of the "
-        f"{n_sig} significant tests), because most users have no hit under any model; the relative changes "
+        f"{n_sig} of the {len(tests)} RQ2 tests are significant after Holm correction. {seed_txt}Per-user effect sizes are small (|d_{{z}}| < 0.2 in {len(small)} of the "
+        f"{n_sig} significant tests; largest {max_dz:.2f}), because most users have no hit under any model; the relative changes "
         "carry the practical size of each difference."
     )
 
@@ -478,9 +479,10 @@ def interpretation(r) -> list[str]:
             "barely moves the ranking."
         )
     if r.vdiag:
+        mant, exp = f"{r.vdiag['ratio_visual_to_collaborative_std']:.1e}".split("e")
         p2 += (
-            f" Its spread over items is {r.vdiag['ratio_visual_to_collaborative_std']:.3f}× that of the "
-            "collaborative score for a sample of users."
+            f" For a sample of {r.vdiag['n_users']:,} users the spread over items of the visual score is "
+            f"{mant}×10^{{{int(exp)}}} times that of the collaborative score."
         )
     p2 += (
         " This supports \u201cno measurable gain here\u201d, not \u201cfrozen FashionCLIP vectors carry no "

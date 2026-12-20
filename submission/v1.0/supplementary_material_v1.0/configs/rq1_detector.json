@@ -1,0 +1,17 @@
+{
+  "_note": "Fixed before any detector run on the DeepFashion test split (protocol item 2). Do not change after seeing RQ1 results; a change needs a new run and a revision-log entry.",
+  "model_id": "IDEA-Research/grounding-dino-tiny",
+  "prompt": "top . blouse . shirt . t-shirt . sweater . jacket . coat . dress . skirt . pants . jeans . shorts .",
+  "box_threshold": 0.35,
+  "text_threshold": 0.25,
+  "threshold_source": "BOX_TRESHOLD / TEXT_TRESHOLD of the Grounding DINO authors' README demo (github.com/IDEA-Research/GroundingDINO)",
+  "nms_iou": 0.5,
+  "max_boxes": 3,
+  "no_box_fallback": "full image",
+  "pair_score": "max cosine similarity over all (query crop, shop crop) pairs; shop images ranked by it",
+  "conditions": {
+    "det": "detector crops on queries, shop gallery unchanged (ground-truth boxes) - only the query side differs from the gt condition",
+    "det_both": "detector crops on queries and shop images - no ground-truth box anywhere"
+  },
+  "report_both_conditions": true
+}

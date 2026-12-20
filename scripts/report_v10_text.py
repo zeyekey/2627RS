@@ -295,7 +295,7 @@ def repro(r) -> str:
     return (
         f"Code, unit tests ({tests}), dependency versions (`requirements.txt`), the frozen "
         "`configs/split_config.json`, the VBPR grid (`configs/vbpr_grid.json`, written before the first VBPR "
-        "fit), and the run scripts are in the public repository (zeyekey/2627RS, branch `zeynep`). Every "
+        "fit), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.0`). Every "
         "run writes its "
         "configuration, seed, data window, metrics, and per-user AP@K and Recall@K; the RQ2 tuning and "
         "ablation outputs, the significance file, and the RQ1 result files are in the supplementary material."

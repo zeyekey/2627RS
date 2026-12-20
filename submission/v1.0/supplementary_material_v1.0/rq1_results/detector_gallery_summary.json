@@ -1,0 +1,55 @@
+{
+  "side": "gallery",
+  "n_images": 11312,
+  "trial_limit": null,
+  "share_with_box": 0.8595,
+  "boxes_per_image_mean": 1.303,
+  "boxes_per_image_counts": {
+    "0": 1589,
+    "1": 5156,
+    "2": 4116,
+    "3": 451
+  },
+  "best_box_iou_with_gt": {
+    "median": 0.656,
+    "share_ge_0.5": 0.6609
+  },
+  "any_box_iou_with_gt_ge_0.5": 0.7954,
+  "best_box_label_counts": {
+    "t-shirt": 7551,
+    "jeans": 869,
+    "dress": 641,
+    "shorts": 305,
+    "pants": 133,
+    "jacket": 76,
+    "sweater": 63,
+    "skirt": 63,
+    "blouse": 21,
+    "coat": 1
+  },
+  "seconds_this_run": 7350.7,
+  "config": {
+    "_note": "Fixed before any detector run on the DeepFashion test split (protocol item 2). Do not change after seeing RQ1 results; a change needs a new run and a revision-log entry.",
+    "model_id": "IDEA-Research/grounding-dino-tiny",
+    "prompt": "top . blouse . shirt . t-shirt . sweater . jacket . coat . dress . skirt . pants . jeans . shorts .",
+    "box_threshold": 0.35,
+    "text_threshold": 0.25,
+    "threshold_source": "BOX_TRESHOLD / TEXT_TRESHOLD of the Grounding DINO authors' README demo (github.com/IDEA-Research/GroundingDINO)",
+    "nms_iou": 0.5,
+    "max_boxes": 3,
+    "no_box_fallback": "full image",
+    "pair_score": "max cosine similarity over all (query crop, shop crop) pairs; shop images ranked by it",
+    "conditions": {
+      "det": "detector crops on queries, shop gallery unchanged (ground-truth boxes) - only the query side differs from the gt condition",
+      "det_both": "detector crops on queries and shop images - no ground-truth box anywhere"
+    },
+    "report_both_conditions": true
+  },
+  "precision": "fp32",
+  "versions": {
+    "python": "3.13.14",
+    "torch": "2.14.1+cu126",
+    "transformers": "5.26.0",
+    "PIL": "13.0.0"
+  }
+}

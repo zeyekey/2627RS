@@ -1,0 +1,10 @@
+{
+ "n_users": 4000,
+ "std_over_items_collaborative_mean": 1.4247050285339355,
+ "std_over_items_visual_mean": 2.131351493517286e-06,
+ "ratio_visual_to_collaborative_std": 1.4959949794501881e-06,
+ "norm_user_factors_mean": 1.4571681022644043,
+ "norm_user_visual_mean": 0.06661251932382584,
+ "norm_projection": 0.0018108398653566837,
+ "top20_identical_without_visual_share": 0.9987500309944153
+}

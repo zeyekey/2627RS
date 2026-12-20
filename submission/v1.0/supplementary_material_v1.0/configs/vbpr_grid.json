@@ -1,0 +1,17 @@
+{
+  "sample_seed": 42,
+  "protocol_budget": 20,
+  "encoder": "fashionclip",
+  "model_id": "patrickjohncyh/fashion-clip",
+  "missing_image": "zero vector",
+  "selection_metric": "map@12",
+  "reference_rule": "The reference is the non-VBPR model with the highest validation MAP@12. VBPR is compared with that model on the same validation users.",
+  "seed_rule": "Each of the 20 trials is scored on seed 42. The winning parameters are refit on seeds 42, 43, 44, 45 and 46.",
+  "space": {
+    "factors": [32, 64],
+    "visual_rank": [32, 64],
+    "lr": [0.01, 0.05],
+    "regularization": [0.01, 0.1],
+    "iterations": [50, 100]
+  }
+}

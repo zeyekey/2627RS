@@ -1,0 +1,50 @@
+{
+  "config": {
+    "data": "data\\deepfashion",
+    "out": "outputs/rq1",
+    "encoders": [
+      "clip",
+      "fashionclip"
+    ],
+    "crop": "gt",
+    "ks": [
+      1,
+      5,
+      10,
+      20,
+      50
+    ],
+    "batch_size": 128,
+    "num_workers": 2,
+    "limit_queries": null,
+    "seed": 42,
+    "versions": {
+      "python": "3.13.14",
+      "numpy": "2.5.4",
+      "pandas": "3.1.2",
+      "torch": "2.14.1+cu126",
+      "transformers": "5.26.0",
+      "faiss": "1.16.1",
+      "PIL": "13.0.0"
+    }
+  },
+  "seed": 42,
+  "date_utc": "2026-12-06T13:56:05.275701+00:00",
+  "git_commit": "unknown",
+  "metrics": {
+    "clip": {
+      "1": 0.0508,
+      "5": 0.0863,
+      "10": 0.1059,
+      "20": 0.1315,
+      "50": 0.1771
+    },
+    "fashionclip": {
+      "1": 0.1186,
+      "5": 0.2149,
+      "10": 0.2618,
+      "20": 0.3166,
+      "50": 0.4061
+    }
+  }
+}

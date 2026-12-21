@@ -21,6 +21,11 @@ def _x(v: float, nd: int = 3) -> str:
     return "—" if v is None or math.isnan(v) else f"{100 * v:.{nd}f}"
 
 
+def _r(v: float) -> str:
+    """Recall share without the leading zero (.262), the style of Tables VI-VII."""
+    return "—" if v is None or math.isnan(v) else f"{v:.3f}".replace("0.", ".", 1)
+
+
 def _f(v: float, nd: int = 4) -> str:
     return "—" if v is None or math.isnan(v) else f"{v:.{nd}f}"
 
@@ -82,8 +87,8 @@ def abstract(r, g10: dict, d10: dict) -> str:
         "retrieval on DeepFashion (47,434 test queries) and personalization on the H&M validation week "
         f"({r.n_users:,} users, full ranking over 105,542 articles, five seeds), with one-at-a-time "
         "ablations, Holm-corrected tests, and effect sizes. FashionCLIP retrieves the exact item more often "
-        f"than CLIP (Recall@10 {g10['F']:.3f} vs. {g10['C']:.3f} with ground-truth boxes, {d10['F']:.3f} vs. "
-        f"{d10['C']:.3f} with detector crops; McNemar odds ratios {min(ors):.1f}–{max(ors):.1f}, "
+        f"than CLIP (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} with ground-truth boxes, {_r(d10['F'])} vs. "
+        f"{_r(d10['C'])} with detector crops; McNemar odds ratios {min(ors):.1f}–{max(ors):.1f}, "
         f"p < .001). On H&M, a repurchase heuristic (MAP@10 = {_f(rep)}) outperforms ALS "
         f"({_f(r.m('als'))}), BPR ({_f(r.m('bpr'))}), and FashionCLIP-based VBPR ({_f(r.m('vbpr'))}); "
         f"{visual_phrase(r)}, and no model places a cold-start item in a correct top-10 list. "
@@ -509,12 +514,13 @@ def interpretation(r) -> list[str]:
     low_share = (low["n_queries"] * (low["fashionclip"]["recall_at_10"]
                                      - drop["det"]["IoU < 0.5"]["fashionclip"]["recall_at_10"])
                  / (r.d["rq1"]["gt"]["n_queries"] * (f_gt - f_det)))
-    # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A), kept verbatim
-    # (course rule: interpretation is written by the team, not generated).
+    # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A); at her request two
+    # numbers were aligned with the result files (2.4-2.5x, 70.5%). Course rule: interpretation is written
+    # by the team, not generated.
     p3 = (
         "RQ1. Fine-tuned on fashion catalogues, FashionCLIP focuses on garment attributes rather than the "
-        "scene, so it leads by about 2.4× with or without a detector box and, when wrong, more often reaches "
-        "the right top category (75.7% vs 70.6%). Recall stays low (.262) because of the zero-shot "
+        "scene, so it leads by about 2.4–2.5× with or without a detector box and, when wrong, more often reaches "
+        "the right top category (75.7% vs 70.5%). Recall stays low (.262) because of the zero-shot "
         "consumer–studio domain gap and ViT-B/32's loss of fine detail at 224×224: the models capture the "
         "garment type (71–76%) but struggle to tell similar items apart. Of the drop with detector crops "
         "(.262 to .198), 43% comes from poor boxes (IoU < 0.5), only 15% of the queries, and from partly boxed "
@@ -574,8 +580,8 @@ def beyond_and_mnar(r) -> list[str]:
     rep_t = r.test("vbpr_no_repeat", "vbpr", "MAP@10")
     p1 = (
         f"Popularity shows the same 20 articles to everyone (coverage@20 = {_x(cov['popularity'], 2)}%, Gini@20 "
-        f"= {_f(gini['popularity'])}). Repurchase reaches {_x(cov['repurchase'], 1)}% coverage with the lowest "
-        f"Gini ({_f(gini['repurchase'])}) only because each user's history differs: diversity across users, "
+        f"= {_f(gini['popularity'])}). Repurchase reaches {_x(cov['repurchase'], 1)}% coverage with a low "
+        f"Gini ({_f(gini['repurchase'])}; only BPR's {_f(gini['bpr'])} is lower) only because each user's history differs: diversity across users, "
         f"not discovery. Among the learned models, VBPR covers {_x(cov['vbpr'], 1)}% of the catalogue (ALS "
         f"{_x(cov['als'], 1)}%, BPR {_x(cov['bpr'], 1)}%) with novelty {_f(nov['vbpr'], 2)} bits (ALS "
         f"{_f(nov['als'], 2)}, BPR {_f(nov['bpr'], 2)}). For shoppers, Repurchase is accurate but offers nothing "
@@ -640,8 +646,8 @@ def conclusion(r) -> list[str]:
                    "under-trained visual branch, not only uninformative features)")
     return [
         f"RQ1: yes. A fashion-specific encoder retrieves the exact product from a consumer photo more often "
-        f"than a general one under the same detector and index (Recall@10 {g10['F']:.3f} vs. {g10['C']:.3f} "
-        f"with ground-truth boxes, {d10['F']:.3f} vs. {d10['C']:.3f} with detector crops; Holm-corrected "
+        f"than a general one under the same detector and index (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} "
+        f"with ground-truth boxes, {_r(d10['F'])} vs. {_r(d10['C'])} with detector crops; Holm-corrected "
         "McNemar p < .001), though absolute recall stays low.",
         f"RQ2: no, not against the strongest baseline. On the H&M validation week, {vis_txt}, but every learned "
         f"model, the best being {LABEL[best]}, stays far below a repurchase heuristic, and no model, visual or "

@@ -133,7 +133,7 @@ DATASETS = [
 ]
 
 EDA = (
-    "Split-dependent statistics use only the training and validation windows; the rows marked † come from "
+    "Table I lists the statistics. Split-dependent statistics use only the training and validation windows; the rows marked † come from "
     "the full log, which includes the test week (0.76% of rows), and no model was tuned on them. The long "
     "tail motivates recency-tuned popularity; repeat purchases motivate a repurchase baseline and allowing "
     "repeated items; the cold-start share motivates k = 1, visual features, and separate cold slices; "

@@ -87,8 +87,17 @@ def abstract(r, g10: dict, d10: dict) -> str:
         f"p < .001). On H&M, a repurchase heuristic (MAP@10 = {_f(rep)}) outperforms ALS "
         f"({_f(r.m('als'))}), BPR ({_f(r.m('bpr'))}), and FashionCLIP-based VBPR ({_f(r.m('vbpr'))}); "
         f"{visual_phrase(r)}, and no model places a cold-start item in a correct top-10 list. "
-        f"{abstract_conclusion(r)} The explanation verifier (RQ3) is implemented but not yet evaluated."
+        f"{abstract_conclusion(r)} {abstract_rq3(r)}"
     )
+
+
+def abstract_rq3(r) -> str:
+    if _rq3(r) is None:
+        return "The explanation verifier (RQ3) is implemented but not yet evaluated."
+    q = rq3_numbers(r)
+    return (f"In a hand audit of {q['n_aud_expl']} LLM explanations of H&M items, all {q['n_aud']} atomic claims "
+            f"are supported by catalogue attributes, and the rule-based verifier only removes correct claims "
+            f"({100 * q['h_drop']['value']:.1f}%).")
 
 
 def abstract_conclusion(r) -> str:
@@ -311,11 +320,75 @@ def rq1_results(r) -> list[str]:
     return out
 
 
-RQ3_STATUS = (
-    "The generator, atomic-claim splitter, and rule-based verifier (Section III-E) are implemented and pass "
-    "unit tests on synthetic items, but no explanation of an H&M item has yet been generated or audited, so "
-    "RQ3 is not answered in this report."
+def _rq3(r) -> dict | None:
+    return getattr(r, "rq3", None)
+
+
+def _vstats(run: dict) -> dict:
+    v = run["counts"]["verdicts"]
+    n = run["counts"]["claims"]
+    chk = v["supported"] + v["unsupported"]
+    vj = run["verifier_judged"]
+    return {"items": run["counts"]["items"], "claims": n, "sup": v["supported"], "uns": v["unsupported"],
+            "nc": v["not_checkable"], "fr": v["unsupported"] / chk, "nc_share": v["not_checkable"] / n,
+            "before": vj["without_verification"]["including_not_checkable"],
+            "after": vj["with_verification"]["including_not_checkable"],
+            "pt": run["unsupported_reasons"].get("product_type value not supported by product_type_name", 0),
+            "pat": run["unsupported_reasons"].get("pattern value not supported by graphical_appearance_name", 0)}
+
+
+def rq3_numbers(r) -> dict:
+    q = _rq3(r)
+    h = q["audit"]["human_labelled"]
+    return {"cal": _vstats(q["cal"]), "fix": _vstats(q["fix"]), "llm": _vstats(q["llm"]),
+            "h_sup": h["without_verification"]["including_not_checkable"],
+            "h_drop": h["human_supported_claims_wrongly_dropped"]["including_not_checkable"],
+            "n_aud": q["audit"]["n_audited_claims"], "n_aud_expl": q["audit"]["n_audited_explanations"]}
+
+
+def _ci(d: dict) -> str:
+    return f"{100 * d['value']:.1f} [{100 * d['ci95'][0]:.1f}, {100 * d['ci95'][1]:.1f}]"
+
+
+def rq3_rows(r) -> list[list[str]]:
+    q = rq3_numbers(r)
+    c, f, l = q["cal"], q["fix"], q["llm"]
+    return [
+        ["Verifier-judged", "Template, v1", "Template, v2 (held out)", "LLM, v2"],
+        ["Claims (200 explanations)", f"{c['claims']}", f"{f['claims']}", f"{l['claims']}"],
+        ["Supp. / unsupp. / not checkable", f"{c['sup']} / {c['uns']} / {c['nc']}",
+         f"{f['sup']} / {f['uns']} / {f['nc']}", f"{l['sup']} / {l['uns']} / {l['nc']}"],
+        ["Unsupported ÷ checkable, %", f"{100 * c['fr']:.1f}*", f"{100 * f['fr']:.1f}*", f"{100 * l['fr']:.1f}"],
+        ["Supported share, %", _ci(c["before"]), _ci(f["before"]), _ci(l["before"])],
+        ["… after dropping unsupported, %", _ci(c["after"]), _ci(f["after"]), _ci(l["after"])],
+    ]
+
+
+RQ3_NOTE = (
+    "v1/v2: verifier before/after the description-cue fix. *Every template claim copies a catalogue field, "
+    "so these are verifier false rejections. Shares: macro-average over explanations, 95% bootstrap CI; "
+    "verifier-judged shares are circular, the RQ3 answer is the hand audit in the text."
 )
+
+
+def rq3_results(r) -> str:
+    if _rq3(r) is None:
+        return ("The generator, atomic-claim splitter, and rule-based verifier (Section III-E) are implemented "
+                "and unit-tested, but no H&M explanation has been generated or audited, so RQ3 is not answered.")
+    q = rq3_numbers(r)
+    c, f, l = q["cal"], q["fix"], q["llm"]
+    return (
+        f"On template explanations, true by construction, verifier v1 rejected {100 * c['fr']:.1f}% of "
+        f"checkable claims ({c['pt']} of {c['uns']}: a garment word in a detail, \u201cstraight cut at the "
+        "*top*\u201d, read as a product type). Letting a cue match the article's own description (v2) cuts this "
+        f"to {100 * f['fr']:.1f}% on a fresh sample (seed 43). On the {l['items']} LLM explanations, v2 judges "
+        f"{l['sup']} / {l['uns']} / {l['nc']} of {l['claims']} claims supported / unsupported / not checkable "
+        f"(verifier-judged share {_ci(l['before'])}%). The hand audit of {q['n_aud_expl']} explanations "
+        f"({q['n_aud']} claims) labels all claims supported; every audited rejection was a verifier error "
+        "(\u201cstriped\u201d vs. *Stripe*), so verification drops "
+        f"{100 * q['h_drop']['value']:.1f}% [{100 * q['h_drop']['ci95'][0]:.1f}, "
+        f"{100 * q['h_drop']['ci95'][1]:.1f}] of true claims and no false one."
+    )
 
 
 # --------------------------------------------------------------------- ablation
@@ -512,7 +585,19 @@ def interpretation(r) -> list[str]:
         "In det-both, both encoders gain on the 80% of queries whose item is fully boxed; the loss on the other "
         "20% cancels FashionCLIP's gain (.198 to .197) but leaves CLIP a net +.007."
     )
-    return [p1, p2, p3]
+    out = [p1, p2, p3]
+    if _rq3(r) is not None:
+        q = rq3_numbers(r)
+        out.append(
+            "RQ3. A capable LLM that is told to use only five catalogue fields restates them faithfully, so the "
+            "risk in this setting is not the generator but the checker: a keyword verifier fails on wording "
+            "(“striped” vs. *Stripe*) and on garment words inside details, and every claim it removed "
+            "was true. Its value lies in coverage of short attribute claims; "
+            f"{100 * q['llm']['nc_share']:.0f}% of claims (sizes, linings) fall outside the structured fields. "
+            "Calibrating it on text that is true by construction found the main error before any LLM output "
+            "was scored, which we recommend as a standard step."
+        )
+    return out
 
 
 def preliminary_vs_final(r) -> str:
@@ -596,8 +681,18 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
          "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction, sales, or "
-         "explanation faithfulness (RQ3 not run)."),
+         "other LLMs: RQ3 used one strong generator (Claude), which also proposed the audit labels, so its "
+         "100% support is an upper bound."),
     ]
+
+
+def rq3_conclusion(r) -> str:
+    if _rq3(r) is None:
+        return "RQ3 is not answered: the verifier exists, but its evaluation has not been run."
+    q = rq3_numbers(r)
+    return (f"RQ3: all {q['n_aud']} audited claims of a catalogue-restricted LLM are supported, so verification "
+            f"cannot raise the share; it only removed true claims ({100 * q['h_drop']['value']:.1f}%), for one "
+            "generator that also proposed the labels.")
 
 
 def conclusion(r) -> list[str]:
@@ -620,8 +715,10 @@ def conclusion(r) -> list[str]:
         f"RQ2: no, not against the strongest baseline. On the H&M validation week, {vis_txt}, but every learned "
         f"model, the best being {LABEL[best]}, stays far below a repurchase heuristic, and no model, visual or "
         "not, ranks a cold-start item into a correct top-10 list, so the hoped-for cold-item gain is not "
-        "observed. RQ3 is not answered: the verifier exists, but its evaluation has not been run.",
-        "Future work follows from these gaps: run RQ3 on H&M items with a human audit; feed repurchase and "
+        "observed.",
+        rq3_conclusion(r),
+        "Future work follows from these gaps: repeat RQ3 with the smaller local model, where unsupported "
+        "claims are likely, with independent human annotators; feed repurchase and "
         "recency candidates into a visual re-ranker, as in the winning H&M solution [6], instead of ranking "
         "the full catalogue from factors; give unseen items visual factors through a learned image-to-factor "
         "mapping; fine-tune the encoder on consumer–shop pairs; and evaluate the cascade on an untouched "

@@ -1,0 +1,81 @@
+{
+  "label": "llm_claude",
+  "provenance": {
+    "period": "validation",
+    "seed": 42,
+    "date_utc": "2026-12-21T14:18:37.306738+00:00",
+    "git_commit": "0c7ec2a2b08679ea9f78be71c40b1e6aa2943e7d",
+    "generator": {
+      "generator": "file",
+      "explanations_file": "outputs/rq3/claude_gen/claude_explanations.tsv",
+      "n_texts": 200,
+      "prompt_sha256": "1d689470175dc8cc80b07e96adc88fa318888be6d6c01a638ba0746fce48597e",
+      "model_id": "Claude Opus 5.5 (claude-opus-5-5), written in-session from the RQ3 prompt"
+    },
+    "use_extra_fields": false,
+    "drop_not_checkable": false,
+    "model_config": {}
+  },
+  "counts": {
+    "items": 200,
+    "explanations": 200,
+    "claims": 551,
+    "kept_claims": 532,
+    "verdicts": {
+      "not_checkable": 70,
+      "supported": 462,
+      "unsupported": 19
+    },
+    "audited_explanations": 50,
+    "audited_claim_rows": 147
+  },
+  "verifier_judged": {
+    "label": "verifier-judged, circular",
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 0.838475499092559,
+        "ci95": [
+          0.8055555555555556,
+          0.8706449414782748
+        ],
+        "n_explanations": 200
+      },
+      "excluding_not_checkable": {
+        "value": 0.9604989604989606,
+        "ci95": [
+          0.942428694348971,
+          0.9765198540807126
+        ],
+        "n_explanations": 200
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 0.868421052631579,
+        "ci95": [
+          0.8376212727655744,
+          0.8981132075471698
+        ],
+        "n_explanations": 199
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 199
+      }
+    }
+  },
+  "unsupported_reasons": {
+    "pattern value not supported by graphical_appearance_name": 13,
+    "detail value not supported by detail_desc": 3,
+    "product_type value not supported by product_type_name": 2,
+    "negated detail claim conflicts with positive catalogue evidence": 1
+  },
+  "not_checkable_reasons": {
+    "no catalogue-verifiable attribute cue found": 69,
+    "subjective or prohibited attribute claim": 1
+  }
+}

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="18.42mm" viewBox="0 0 88.900 18.424">
+<line x1="0" x2="88.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="88.900" height="2.971" fill="#dde3ec"/>
+<text x="0.900" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">a − b</tspan></text>
+<text x="24.500" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">ΔMAP@10 [95% CI]</tspan></text>
+<text x="39.750" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Rel.</tspan></text>
+<text x="47.000" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">d</tspan><tspan font-weight="bold" font-size="1.482" dy="0.593">z</tspan><tspan dy="-0.593" font-size="2.117">​</tspan></text>
+<text x="54.350" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">p</tspan><tspan font-weight="bold" font-size="1.482" dy="0.593">Holm</tspan><tspan dy="-0.593" font-size="2.117">​</tspan></text>
+<text x="69.700" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">ΔR@20 [95% CI]</tspan></text>
+<text x="85.050" y="2.449" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">p</tspan><tspan font-weight="bold" font-size="1.482" dy="0.593">Holm</tspan><tspan dy="-0.593" font-size="2.117">​</tspan></text>
+<line x1="0" x2="88.900" y1="3.271" y2="3.271" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="0.900" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start">Pop. − Rep.</text>
+<text x="24.500" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-1.727 [-1.825, -1.633]</text>
+<text x="39.750" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-72%</text>
+<text x="47.000" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.13</text>
+<text x="54.350" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="69.700" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-1.859 [-2.018, -1.710]</text>
+<text x="85.050" y="5.420" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<rect x="0" y="6.241" width="88.900" height="2.971" fill="#eef1f5"/>
+<text x="0.900" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start">ALS − Rep.</text>
+<text x="24.500" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-1.498 [-1.589, -1.415]</text>
+<text x="39.750" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-62%</text>
+<text x="47.000" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.12</text>
+<text x="54.350" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="69.700" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-2.172 [-2.305, -2.044]</text>
+<text x="85.050" y="8.390" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="0.900" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start">BPR − Rep.</text>
+<text x="24.500" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-1.921 [-2.007, -1.840]</text>
+<text x="39.750" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-80%</text>
+<text x="47.000" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.17</text>
+<text x="54.350" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="69.700" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-3.396 [-3.524, -3.275]</text>
+<text x="85.050" y="11.361" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<rect x="0" y="12.183" width="88.900" height="2.971" fill="#eef1f5"/>
+<text x="0.900" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start">VBPR − Rep.</text>
+<text x="24.500" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-1.953 [-2.045, -1.869]</text>
+<text x="39.750" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-81%</text>
+<text x="47.000" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.16</text>
+<text x="54.350" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="69.700" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-3.070 [-3.215, -2.936]</text>
+<text x="85.050" y="14.332" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="0.900" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="start">VBPR − BPR</text>
+<text x="24.500" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.032 [-0.071, +0.006]</text>
+<text x="39.750" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-7%</text>
+<text x="47.000" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">-0.01</text>
+<text x="54.350" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">.633</text>
+<text x="69.700" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">+0.326 [+0.242, +0.410]</text>
+<text x="85.050" y="17.302" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<line x1="0" x2="88.900" y1="18.124" y2="18.124" stroke="#1a1a1a" stroke-width="0.35"/>
+</svg>

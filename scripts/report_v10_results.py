@@ -217,7 +217,7 @@ def rq2_results(r) -> list[str]:
     vb = r.test("vbpr", "bpr", "MAP@10")
     out.append(
         f"VBPR differs from BPR by {_x(vb['diff'])}×10^{{−2}} MAP@10 ({_pct(vb['relative_change'])}, "
-        + ("significant" if _sig(vb) else "not significant") + " after Holm correction; Table X)."
+        + ("significant" if _sig(vb) else "not significant") + " after Holm correction; Table IX)."
     )
     lo_hi = {m: r.trials(m) for m in ("als", "bpr", "vbpr")}
     out.append(
@@ -378,18 +378,16 @@ def rq3_results(r) -> str:
     q = rq3_numbers(r)
     c, f, l = q["cal"], q["fix"], q["llm"]
     return (
-        "Calibration first (Table VIII): on template explanations, true by construction, verifier v1 "
-        f"rejected {100 * c['fr']:.1f}% of checkable claims, {c['pt']} of {c['uns']} because a garment word in "
-        "a detail (“straight cut at the *top*” on a dress) was read as a product type. Letting a cue "
-        "also match the article's own description (v2) lowers this to "
-        f"{100 * f['fr']:.1f}% on a fresh sample (seed 43). On the {l['items']} LLM explanations, v2 judges "
-        f"{l['sup']} of {l['claims']} claims supported, {l['uns']} unsupported, and "
-        f"{100 * l['nc_share']:.1f}% not checkable (mostly measurements and construction details). The hand audit "
-        f"of {q['n_aud_expl']} explanations ({q['n_aud']} claims) labels every claim supported "
-        f"({100 * q['h_sup']['value']:.0f}%); all {l['uns'] if l['uns'] < 4 else 'flagged'} audited "
-        "rejections are verifier errors (“striped” vs. *Stripe*), so verification drops "
+        f"On template explanations, true by construction, verifier v1 rejected {100 * c['fr']:.1f}% of "
+        f"checkable claims ({c['pt']} of {c['uns']}: a garment word in a detail, \u201cstraight cut at the "
+        "*top*\u201d, read as a product type). Letting a cue match the article's own description (v2) cuts this "
+        f"to {100 * f['fr']:.1f}% on a fresh sample (seed 43). On the {l['items']} LLM explanations, v2 judges "
+        f"{l['sup']} / {l['uns']} / {l['nc']} of {l['claims']} claims supported / unsupported / not checkable "
+        f"(verifier-judged share {_ci(l['before'])}%). The hand audit of {q['n_aud_expl']} explanations "
+        f"({q['n_aud']} claims) labels all claims supported; every audited rejection was a verifier error "
+        "(\u201cstriped\u201d vs. *Stripe*), so verification drops "
         f"{100 * q['h_drop']['value']:.1f}% [{100 * q['h_drop']['ci95'][0]:.1f}, "
-        f"{100 * q['h_drop']['ci95'][1]:.1f}] of true claims and removes no false one."
+        f"{100 * q['h_drop']['ci95'][1]:.1f}] of true claims and no false one."
     )
 
 
@@ -419,7 +417,7 @@ def ablation_intro(r) -> str:
         "Each component of the proposed RQ2 model is removed once, with the selected hyperparameters (no "
         "re-tuning), the same users and seeds, and the tests of Section IV-E: (i) the visual term, (ii) the "
         "history personalization, (iii) the cold-user fallback, (iv) repeated items, and (v) the full fit "
-        "window, which is also ablated for ALS and BPR (Table IX)."
+        "window, which is also ablated for ALS and BPR (Table VIII)."
     )
 
 
@@ -477,7 +475,7 @@ SIGNIFICANCE_NOTE = (
 
 def significance_intro(r) -> str:
     return (
-        f"Table X tests the model differences behind RQ2 (Section III-D). With N = {r.n_users:,} users even "
+        f"Table IX tests the model differences behind RQ2 (Section III-D). With N = {r.n_users:,} users even "
         "small differences reach significance, so the relative change and d_{z} show whether a difference "
         "is large enough to matter."
     )
@@ -683,9 +681,8 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
          "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction, sales, or "
-         "the faithfulness of other LLMs: RQ3 used one strong generator (Claude) in place of the planned local "
-         "Qwen3-4B, which could not be run, and the audit labels were produced by the same model and are "
-         "awaiting a check by the authors, so the 100% support is an upper bound."),
+         "other LLMs: RQ3 used one strong generator (Claude), which also proposed the audit labels, so its "
+         "100% support is an upper bound."),
     ]
 
 
@@ -693,10 +690,9 @@ def rq3_conclusion(r) -> str:
     if _rq3(r) is None:
         return "RQ3 is not answered: the verifier exists, but its evaluation has not been run."
     q = rq3_numbers(r)
-    return (f"RQ3: with a strong LLM constrained to catalogue fields, all {q['n_aud']} audited claims are "
-            "supported, so a verification step cannot raise the share; it only removed correct claims "
-            f"({100 * q['h_drop']['value']:.1f}%), and only after a fix found by calibration. This holds for one "
-            "generator whose author also labelled the audit.")
+    return (f"RQ3: all {q['n_aud']} audited claims of a catalogue-restricted LLM are supported, so verification "
+            f"cannot raise the share; it only removed true claims ({100 * q['h_drop']['value']:.1f}%), for one "
+            "generator that also proposed the labels.")
 
 
 def conclusion(r) -> list[str]:

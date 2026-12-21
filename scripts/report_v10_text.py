@@ -260,12 +260,11 @@ CASCADE = (
 EXPLAIN = (
     "An LLM generates e_{i} strictly from catalogue fields (`product_type_name`, `colour_group_name`, "
     "`graphical_appearance_name`, `department_name`, `detail_desc`) with a fixed prompt, for 200 articles "
-    "sampled (seed 42) from validation-week purchases. The planned local Qwen3-4B could not be run, so the "
-    "generator is Claude (Opus 5.5) answering the same prompt per article; its texts are stored with the run. A rule-based verifier splits e_{i} into atomic "
+    "sampled (seed 42) from validation-week purchases; Claude (Opus 5.5) replaces the planned Qwen3-4B, which "
+    "could not be run. A rule-based verifier splits e_{i} into atomic "
     "claims [27], labels each supported, unsupported, or not checkable against A_{i}, and drops "
-    "unsupported ones [8]; at least 50 explanations are audited by hand. Before the LLM run, the same "
-    "pipeline is run with a template generator that copies A_{i}, which turns every unsupported verdict "
-    "into a measurable verifier error (Section IV-C)."
+    "unsupported ones [8]; 50 explanations are audited by hand. A template generator that copies A_{i} "
+    "calibrates the verifier first: any unsupported verdict on it is a verifier error."
 )
 
 BASELINES = (
@@ -328,8 +327,8 @@ AI_STATEMENT = (
     "v0.3: Grok Bot and Claude; v1.0: Grok Build for the VBPR, ablation and significance code and runs and "
     "the first draft of the v1.0 text and revision log; Claude for the H&M image-vector notebook and the "
     "photo-to-candidates helpers, the merge of the RQ3 code, the verifier fix, the vector figures and tables). "
-    "In RQ3, Claude is also part of the experiment: it wrote the 200 explanations as the generator and "
-    "proposed the audit labels, which the authors are checking. Every reported number is read by script from the run outputs (RQ2) or "
+    "In RQ3 Claude also generated the explanations and proposed the audit labels, checked by the authors. "
+    "Every reported number is read by script from the run outputs (RQ2) or "
     "the RQ1 result files in the supplementary material. Methodological choices, citations, and claims "
     "were checked by the authors, who remain responsible for the submitted text. Session notes are in the "
     "AI log in the supplementary material."

@@ -145,8 +145,8 @@ def svg_table(rows: list[list[str]], widths_mm: list[float], *, size: float = 7.
     numbers centred, best values in bold blue. Returns (svg, width_mm, height_mm)."""
     bold_cells = bold_cells or set()
     group_rule_rows = group_rule_rows or set()
-    pad_x, pad_y = 1.0, 0.55
-    line_h = size * PT * 1.18
+    pad_x, pad_y = 0.9, 0.3
+    line_h = size * PT * 1.12
     W = sum(widths_mm)
     layout = []
     for r, row in enumerate(rows):

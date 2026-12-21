@@ -37,12 +37,18 @@ COPY = {
     "rq2_validation": [ROOT / "outputs" / "rq2_validation" / "baseline_results.json"],
     "rq1_results": sorted((ROOT / "reports").glob("rq1_*.json"))
     + sorted((ROOT / "reports").glob("detector_*_summary.json")),
-    "configs": [ROOT / "configs" / "split_config.json", ROOT / "configs" / "vbpr_grid.json",
+    "rq3_results": sorted((ROOT / "reports").glob("rq3_*.json"))
+    + [ROOT / "outputs" / "rq3" / "val_llm" / "audit_filled.csv",
+       ROOT / "outputs" / "rq3" / "claude_gen" / "claude_explanations.tsv",
+       ROOT / "outputs" / "rq3" / "claude_gen" / "items.tsv"],
+    "figures_svg": sorted((SUB / "assets").glob("*.svg")),
+    "configs": [ROOT / "configs" / "split_config.json", ROOT / "configs" / "rq3_prompt.txt", ROOT / "configs" / "vbpr_grid.json",
                 ROOT / "configs" / "rq1_detector.json"],
     "code": [ROOT / "scripts" / n for n in (
         "run_rq2_ablation.py", "rq_significance.py", "build_report_v10.py", "report_v10_text.py",
-        "report_v10_results.py", "report_docx.py", "vbpr_visual_diagnostic.py", "docx_to_pdf.ps1", "package_v10.py")]
-    + [ROOT / "src" / "models" / "vbpr.py"],
+        "report_v10_results.py", "report_docx.py", "report_svg.py", "run_rq3.py", "rq3_export_summary.py",
+        "rq3_score_audit.py", "vbpr_visual_diagnostic.py", "docx_to_pdf.ps1", "package_v10.py")]
+    + [ROOT / "src" / "models" / "vbpr.py", ROOT / "src" / "explain" / "verifier.py"],
 }
 
 

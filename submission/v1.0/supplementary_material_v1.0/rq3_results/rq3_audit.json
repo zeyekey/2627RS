@@ -1,0 +1,134 @@
+{
+  "human_labelled": {
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 50
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 50
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 50
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 50
+      }
+    },
+    "verifier_precision_for_unsupported": {
+      "including_not_checkable": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_explanations": 50
+      },
+      "excluding_not_checkable": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "n_explanations": 50
+      }
+    },
+    "verifier_recall_for_unsupported": {
+      "including_not_checkable": {
+        "value": null,
+        "ci95": null,
+        "n_explanations": 50
+      },
+      "excluding_not_checkable": {
+        "value": null,
+        "ci95": null,
+        "n_explanations": 50
+      }
+    },
+    "human_supported_claims_wrongly_dropped": {
+      "including_not_checkable": {
+        "value": 0.02040816326530612,
+        "ci95": [
+          0.0,
+          0.044125816993464045
+        ],
+        "n_explanations": 50
+      },
+      "excluding_not_checkable": {
+        "value": 0.02040816326530612,
+        "ci95": [
+          0.0,
+          0.044125816993464045
+        ],
+        "n_explanations": 50
+      }
+    }
+  },
+  "verifier_judged_circular": {
+    "label": "verifier-judged, circular",
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 0.838475499092559,
+        "ci95": [
+          0.8055555555555556,
+          0.8706449414782748
+        ],
+        "n_explanations": 200
+      },
+      "excluding_not_checkable": {
+        "value": 0.9604989604989606,
+        "ci95": [
+          0.942428694348971,
+          0.9765198540807126
+        ],
+        "n_explanations": 200
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 0.868421052631579,
+        "ci95": [
+          0.8376212727655744,
+          0.8981132075471698
+        ],
+        "n_explanations": 199
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 199
+      }
+    }
+  },
+  "n_audited_claims": 147,
+  "n_audited_explanations": 50,
+  "bootstrap": {
+    "method": "percentile over explanations",
+    "resamples": 1000,
+    "seed": 42
+  }
+}

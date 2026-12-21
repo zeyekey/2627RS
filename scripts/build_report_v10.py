@@ -48,6 +48,7 @@ REP = _ROOT / "reports"
 RQ3_CAL = REP / "rq3_calibration.json"
 _CAPTION = ["0"]
 import os  # noqa: E402
+RQ3_TABLE = os.environ.get("RQ3_TABLE", "0") == "1"
 FIG2_AT = os.environ.get("FIG2_AT", "none")  # Fig. 2 dropped: it pushed the report past eight pages
 
 
@@ -332,20 +333,20 @@ class Report:
               size=6.5, note=T.TABLE7_NOTE)
         for text in T.rq1_results(self):
             bullet(doc, text)
-        if self.rq3 is not None:
+        if self.rq3 is not None and RQ3_TABLE:
             caption_table(doc, "VIII", "RQ3 claim verdicts on 200 H&M validation-week articles per run "
                                        "(template = catalogue copy; LLM = Claude)")
             table(doc, T.rq3_rows(self), [25.9, 21, 21, 21], size=6.5, note=T.RQ3_NOTE)
         run_in(doc, "RQ3", T.rq3_results(self))
         heading2(doc, "D", "Ablation (Protocol Item 8)")
         para(doc, T.ablation_intro(self))
-        caption_table(doc, "IX", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
+        caption_table(doc, "IX" if RQ3_TABLE else "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
                                    "model, 95% bootstrap CI; Holm over all RQ2 tests)")
         table(doc, T.ablation_rows(self), [23, 11.5, 11, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
         para(doc, T.ablation_text(self))
         heading2(doc, "E", "Significance Tests and Effect Sizes (Protocol Item 10)")
         para(doc, T.significance_intro(self))
-        caption_table(doc, "X", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
+        caption_table(doc, "X" if RQ3_TABLE else "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
                                  "relative change, Cohen's d_{z}, Holm-adjusted p)")
         table(doc, T.significance_rows(self), [13, 23, 7.5, 7, 7.7, 23, 7.7], size=6,
               note=T.SIGNIFICANCE_NOTE)

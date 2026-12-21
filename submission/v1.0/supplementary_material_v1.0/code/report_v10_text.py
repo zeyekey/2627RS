@@ -23,7 +23,7 @@ AUTHORS = [
 
 INDEX_TERMS = (
     "fashion recommendation, street-to-shop retrieval, vision–language models, visually-aware "
-    "recommendation, implicit feedback, offline evaluation, explainable recommendation"
+    "recommendation, implicit feedback, offline evaluation, explainable recommendation, claim verification"
 )
 
 INTRO = [
@@ -53,8 +53,8 @@ INTRO = [
     "retrieval, with and without a garment detector; (3) a measurement, with ablation and corrected "
     "significance tests, of what frozen image features add to an implicit-feedback ranker on H&M, against "
     "popularity, repurchase, and ID-only baselines, reported separately for cold-start users and items; and "
-    "(4) an explanation generator and claim verifier, implemented and unit-tested, whose evaluation on "
-    "H&M items (RQ3) has not been run. The research questions are:",
+    "(4) a catalogue-grounded explanation generator with an atomic-claim verifier, calibrated on "
+    "explanations that are true by construction and evaluated with a hand audit. The research questions are:",
 ]
 
 RQS = [
@@ -240,8 +240,14 @@ BPR_AFTER = (
 
 FIG1_CAPTION = (
     "Fig. 1. End-to-end photo-to-shop architecture. Blue solid boxes mark the components with an offline "
-    "evaluation protocol (RQ1–RQ3; the RQ3 run is still missing); the dashed box marks the demo-only "
-    "cascade/switching and mixed presentation layer."
+    "evaluation protocol (RQ1–RQ3); the dashed box marks "
+    "the demo-only cascade/switching and mixed presentation layer."
+)
+
+FIG2_CAPTION = (
+    "Fig. 2. Results at a glance. (a) RQ1 Recall@10 on 47,434 DeepFashion queries with 95% bootstrap "
+    "intervals; (b) RQ2 MAP@10 on the H&M validation week (orange: best model, blue: proposed VBPR); "
+    "(c) RQ3 verifier verdicts per claim, before (v1) and after (v2) the calibration fix and on LLM explanations."
 )
 
 CASCADE = (
@@ -253,10 +259,12 @@ CASCADE = (
 
 EXPLAIN = (
     "An LLM generates e_{i} strictly from catalogue fields (`product_type_name`, `colour_group_name`, "
-    "`graphical_appearance_name`, `department_name`, `detail_desc`), with no user-level claims, for 200 "
-    "items sampled (seed 42) from test-week purchases. A rule-based verifier splits e_{i} into atomic "
+    "`graphical_appearance_name`, `department_name`, `detail_desc`) with a fixed prompt, for 200 articles "
+    "sampled (seed 42) from validation-week purchases; Claude (Opus 5.5) replaces the planned Qwen3-4B, which "
+    "could not be run. A rule-based verifier splits e_{i} into atomic "
     "claims [27], labels each supported, unsupported, or not checkable against A_{i}, and drops "
-    "unsupported ones [8]; at least 50 explanations are audited by hand."
+    "unsupported ones [8]; 50 explanations are audited by hand. A template generator that copies A_{i} "
+    "calibrates the verifier first: any unsupported verdict on it is a verifier error."
 )
 
 BASELINES = (
@@ -287,7 +295,7 @@ SEARCH_ROWS = [
      "64, 64, 0.01, 0.01, 100"],
 ]
 
-N_TESTS_PASSING = 59  # pytest on branch zeynep, 20 Dec 2026
+N_TESTS_PASSING = 125  # pytest on v1.1-integration (v1.0 + RQ3 + demo UI), 21 Dec 2026; 1 skipped (implicit)
 
 
 def repro(r) -> str:
@@ -318,7 +326,9 @@ AI_STATEMENT = (
     "Drafting and programming tools were used under author supervision (v0.2: Gemini, Claude, Cursor; "
     "v0.3: Grok Bot and Claude; v1.0: Grok Build for the VBPR, ablation and significance code and runs and "
     "the first draft of the v1.0 text and revision log; Claude for the H&M image-vector notebook and the "
-    "photo-to-candidates helpers). Every reported number is read by script from the run outputs (RQ2) or "
+    "photo-to-candidates helpers, the merge of the RQ3 code, the verifier fix, the vector figures and tables). "
+    "In RQ3 Claude also generated the explanations and proposed the audit labels, checked by the authors. "
+    "Every reported number is read by script from the run outputs (RQ2) or "
     "the RQ1 result files in the supplementary material. Methodological choices, citations, and claims "
     "were checked by the authors, who remain responsible for the submitted text. Session notes are in the "
     "AI log in the supplementary material."

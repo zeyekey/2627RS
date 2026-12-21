@@ -1,0 +1,81 @@
+{
+  "label": "calibration_heldout_seed43",
+  "provenance": {
+    "period": "validation",
+    "seed": 43,
+    "date_utc": "2026-12-21T14:13:57.702652+00:00",
+    "git_commit": "0c7ec2a2b08679ea9f78be71c40b1e6aa2943e7d",
+    "generator": {
+      "generator": "template",
+      "model_id": null,
+      "model_revision": null,
+      "dtype": null,
+      "quantisation": "none",
+      "temperature": 0.0,
+      "max_new_tokens": 0
+    },
+    "use_extra_fields": false,
+    "drop_not_checkable": false,
+    "model_config": {}
+  },
+  "counts": {
+    "items": 200,
+    "explanations": 200,
+    "claims": 661,
+    "kept_claims": 650,
+    "verdicts": {
+      "not_checkable": 87,
+      "supported": 563,
+      "unsupported": 11
+    },
+    "audited_explanations": 50,
+    "audited_claim_rows": 182
+  },
+  "verifier_judged": {
+    "label": "verifier-judged, circular",
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 0.8517397881996974,
+        "ci95": [
+          0.8269215210355987,
+          0.8772209768758849
+        ],
+        "n_explanations": 200
+      },
+      "excluding_not_checkable": {
+        "value": 0.980836236933798,
+        "ci95": [
+          0.9683320116861436,
+          0.9912606349456436
+        ],
+        "n_explanations": 200
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 0.8661538461538462,
+        "ci95": [
+          0.8417701678504822,
+          0.8904326421491914
+        ],
+        "n_explanations": 198
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 198
+      }
+    }
+  },
+  "unsupported_reasons": {
+    "product_type value not supported by product_type_name": 10,
+    "negated detail claim conflicts with positive catalogue evidence": 1
+  },
+  "not_checkable_reasons": {
+    "no catalogue-verifiable attribute cue found": 79,
+    "subjective or prohibited attribute claim": 8
+  }
+}

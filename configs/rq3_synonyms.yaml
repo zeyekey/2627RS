@@ -1,0 +1,8 @@
+# STARTER TABLE, generated; to be reviewed by the team.
+# Catalogue-derived entries are populated by scripts/rq3_catalogue_values.py
+# after the team attaches its local articles.csv.
+synonyms:
+  colour: {}
+  product_type: {}
+  pattern: {}
+  department: {}

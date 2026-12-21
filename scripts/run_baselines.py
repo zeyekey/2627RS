@@ -366,7 +366,7 @@ def main() -> None:
     if "vbpr" in model_names and visual is None:
         raise SystemExit("vbpr requires --vectors pointing at the hm_vectors folder")
 
-    print("Loading transactions…")
+    print("Loading transactions...")
     train, validation, test = load_validation_frames(
         Path(args.data) / "transactions_train.csv",
         split_cfg,
@@ -535,7 +535,7 @@ def main() -> None:
         cwd=_ROOT,
     )
 
-    print("\nMAP@12 table (mean ± std over seeds; cold = items with ≤"
+    print("\nMAP@12 table (mean +/- std over seeds; cold = items with <= "
           f"{cold_max} purchases in the fit window):")
     print(_format_table(table_rows))
     print(f"written: {out_dir / 'baseline_map12.tsv'}")

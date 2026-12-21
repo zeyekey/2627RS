@@ -12,7 +12,7 @@ from typing import Any
 def _git_commit(cwd: Path) -> str:
     try:
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
+            ["git", "-c", f"safe.directory={cwd}", "rev-parse", "HEAD"],
             cwd=cwd,
             check=True,
             capture_output=True,

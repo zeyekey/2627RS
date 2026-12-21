@@ -1,0 +1,297 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const state = { source: null, photo: null, objectUrl: null, busy: false, status: null };
+const labels = {
+  visual: "Visual only", history_1: "Returning shopper A",
+  history_2: "Returning shopper B", cold: "New shopper"
+};
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+function status(id, text, error = false) {
+  $(id).textContent = text;
+  $(id).classList.toggle("error", error);
+}
+
+function setBusy(value) {
+  state.busy = value;
+  $("search").disabled = value || !state.status?.articles || !state.status?.images;
+  document.querySelectorAll(".run-check").forEach((button) => {
+    const kind = button.dataset.kind;
+    button.disabled = value || (kind !== "pytest" && !state.status?.transactions)
+      || (kind === "rq3" && !state.status?.articles);
+  });
+}
+
+function chooseSample(item, button) {
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  state.objectUrl = null;
+  state.source = item.id;
+  state.photo = null;
+  $("photoPreview").src = item.image;
+  $("photoPreview").hidden = false;
+  $("emptyPreview").hidden = true;
+  $("photoName").textContent = item.name + " · " + item.type;
+  document.querySelectorAll(".sample").forEach((node) => {
+    node.classList.toggle("selected", node === button);
+    node.setAttribute("aria-pressed", String(node === button));
+  });
+  status("searchStatus", "Catalogue sample selected. The source item is excluded from results.");
+}
+
+async function upload(file) {
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+    status("searchStatus", "Choose a JPG, PNG or WebP below 8 MB.", true);
+    return;
+  }
+  const data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1]);
+    reader.onerror = () => reject(new Error("Could not read the image."));
+    reader.readAsDataURL(file);
+  });
+  if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+  state.objectUrl = URL.createObjectURL(file);
+  state.photo = data;
+  state.source = null;
+  $("photoPreview").src = state.objectUrl;
+  $("photoPreview").hidden = false;
+  $("emptyPreview").hidden = true;
+  $("photoName").textContent = file.name;
+  document.querySelectorAll(".sample").forEach((node) => {
+    node.classList.remove("selected");
+    node.setAttribute("aria-pressed", "false");
+  });
+  status("searchStatus", "Photo ready.");
+}
+
+function updateOptions() {
+  const fashion = $("visual").value !== "preview";
+  $("visualHint").textContent = fashion
+    ? ($("visual").value === "fashionclip_sample"
+      ? "Builds real FashionCLIP embeddings for up to 600 local images. First use may download weights and take time."
+      : "Uses the full FashionCLIP index and may download model weights on first use.")
+    : "Fast offline colour matching over up to 600 local catalogue images. This is a preview, not RQ1 evaluation.";
+  $("detect").disabled = !fashion;
+  const visualOnly = $("profile").value === "visual";
+  $("ranking").disabled = visualOnly;
+  $("weightField").hidden = visualOnly || $("ranking").value !== "weighted";
+  $("weightValue").textContent = Number($("weight").value).toFixed(2);
+}
+
+async function runJob(path, body, statusId) {
+  if (state.busy) return null;
+  setBusy(true);
+  status(statusId, "Starting…");
+  const started = Date.now();
+  try {
+    const { job_id } = await api(path, body);
+    while (true) {
+      const job = await api("/api/jobs/" + job_id);
+      const seconds = Math.floor((Date.now() - started) / 1000);
+      status(statusId, job.state === "running" ? job.message + " · " + seconds + "s" : job.message);
+      if (job.state === "error") throw new Error(job.message);
+      if (job.state === "done") return job.result;
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    }
+  } catch (error) {
+    status(statusId, error.message, true);
+    return null;
+  } finally {
+    setBusy(false);
+  }
+}
+
+function renderResults(result) {
+  const holder = $("results");
+  holder.replaceChildren();
+  holder.className = "result-grid";
+  for (const item of result.items) {
+    const card = element("article", "product");
+    const photo = element("div", "product-photo");
+    const img = element("img");
+    img.src = item.image;
+    img.alt = item.type + " · " + item.colour;
+    photo.append(img, element("span", "rank", "#" + item.rank));
+    const body = element("div", "product-body");
+    body.append(element("h3", "", item.name),
+      element("p", "product-meta", item.type + " · " + item.colour));
+    const scores = ["Visual " + Number(item.visual_score).toFixed(3)];
+    if (item.personal_score !== null && item.personal_score !== undefined) {
+      scores.push("Personal " + Number(item.personal_score).toFixed(2));
+    }
+    body.append(element("p", "scores", scores.join("  ·  ")));
+    body.append(element("p", "explanation", item.explanation));
+    const details = element("details");
+    const counts = item.verdicts.reduce((all, verdict) => {
+      all[verdict] = (all[verdict] || 0) + 1;
+      return all;
+    }, {});
+    const summary = Object.entries(counts).map(([key, count]) => count + " " + key).join(" · ");
+    details.append(element("summary", "", "Claim checks · " + summary),
+      element("p", "", "Unverified draft: " + item.unverified_text));
+    body.append(details);
+    card.append(photo, body);
+    holder.append(card);
+  }
+  $("resultBadge").textContent = (result.visual === "preview" ? "Colour preview"
+    : result.visual === "fashionclip_sample" ? "FashionCLIP sample" : "FashionCLIP full")
+    + " · " + (labels[result.profile] || result.profile) + " · "
+    + (result.generator === "hf" ? "Language model" : "Template");
+  status("searchStatus", "Recommendation complete. Supported claims are shown on each card.");
+  document.querySelector(".results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderReports(reports) {
+  const holder = $("reports");
+  const table = element("table", "report-table");
+  const head = element("tr");
+  ["Crop condition", "CLIP", "FashionCLIP", "Queries"].forEach((s) => head.append(element("th", "", s)));
+  const thead = element("thead");
+  thead.append(head);
+  table.append(thead);
+  const tbody = element("tbody");
+  for (const [key, report] of Object.entries(reports || {})) {
+    const tr = element("tr");
+    const percent = (v) => v == null ? "—" : (100 * v).toFixed(2) + "%";
+    [key, percent(report.recall10?.clip), percent(report.recall10?.fashionclip),
+      report.queries?.toLocaleString() || "—"].forEach((s) => tr.append(element("td", "", s)));
+    tbody.append(tr);
+  }
+  table.append(tbody);
+  holder.replaceChildren(table);
+}
+
+function renderResources(s) {
+  const holder = $("resources");
+  for (const [key, label] of Object.entries({
+    articles: "Catalogue", images: "Product images", transactions: "Transactions", vectors: "FashionCLIP vectors"
+  })) {
+    holder.append(element("span", "resource" + (s[key] ? "" : " missing"),
+      label + (s[key] ? " · ready" : " · missing")));
+  }
+  holder.append(element("p", "resource-path", "Data directory: " + s.data_path));
+}
+
+function renderSummaries(summaries) {
+  const holder = $("checkSummaries");
+  holder.replaceChildren();
+  if (summaries?.rq2) {
+    const card = element("article", "panel summary-card");
+    card.append(element("h2", "", "RQ2 · Validation smoke"));
+    for (const [name, value] of Object.entries(summaries.rq2)) {
+      const score = value.map12 == null ? "n/a" : Number(value.map12).toFixed(5);
+      card.append(element("p", "", name + " · MAP@12 " + score));
+    }
+    holder.append(card);
+  }
+  if (summaries?.rq3) {
+    const data = summaries.rq3;
+    const card = element("article", "panel summary-card");
+    card.append(element("h2", "", "RQ3 · Template validation"),
+      element("p", "", data.explanations + " explanations · " + data.claims + " claims"),
+      element("p", "", Object.entries(data.verdicts || {}).map(([k, v]) => v + " " + k).join(" · ")),
+      element("p", "hint", "Automatic verdicts are circular and require a human audit."));
+    holder.append(card);
+  }
+}
+
+async function init() {
+  document.querySelectorAll(".nav").forEach((button) => button.addEventListener("click", () => {
+    const tab = button.dataset.tab;
+    $("shop").hidden = tab !== "shop";
+    $("checks").hidden = tab !== "checks";
+    document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("active", n === button));
+  }));
+  $("uploadButton").addEventListener("click", () => $("file").click());
+  $("file").addEventListener("change", (event) => upload(event.target.files[0])
+    .catch((e) => status("searchStatus", e.message, true)));
+  const zone = $("dropzone");
+  ["dragenter", "dragover"].forEach((name) => zone.addEventListener(name, (e) => {
+    e.preventDefault(); zone.classList.add("dragging");
+  }));
+  ["dragleave", "drop"].forEach((name) => zone.addEventListener(name, (e) => {
+    e.preventDefault(); zone.classList.remove("dragging");
+  }));
+  zone.addEventListener("drop", (e) => upload(e.dataTransfer.files[0])
+    .catch((err) => status("searchStatus", err.message, true)));
+  ["visual", "profile", "ranking", "weight"].forEach((id) => $(id).addEventListener("input", updateOptions));
+  $("search").addEventListener("click", async () => {
+    if (!state.source && !state.photo) {
+      status("searchStatus", "Upload a photo or select a sample first.", true);
+      return;
+    }
+    const result = await runJob("/api/search", {
+      source_id: state.source, photo: state.photo, visual: $("visual").value,
+      profile: $("profile").value, ranking: $("ranking").value,
+      alpha: Number($("weight").value), detect: $("detect").checked, hf: $("hf").checked
+    }, "searchStatus");
+    if (result) renderResults(result);
+  });
+  document.querySelectorAll(".run-check").forEach((button) => button.addEventListener("click", async () => {
+    $("checkLog").hidden = true;
+    const result = await runJob("/api/check", { kind: button.dataset.kind }, "checkStatus");
+    if (result) {
+      status("checkStatus", result.exit_code === 0 ? "Check completed successfully." : "Check failed. See output below.", result.exit_code !== 0);
+      $("checkLog").textContent = result.log;
+      $("checkLog").hidden = false;
+      if (result.summaries) renderSummaries(result.summaries);
+    }
+  }));
+  try {
+    state.status = await api("/api/status");
+    renderResources(state.status);
+    renderReports(state.status.reports);
+    renderSummaries(state.status.summaries);
+    $("visual").querySelector('[value="fashionclip"]').disabled = !state.status.vectors;
+    $("visual").querySelector('[value="fashionclip_sample"]').disabled = !state.status.visual_dependencies;
+    $("visual").querySelector('[value="fashionclip"]').disabled = !state.status.vectors || !state.status.visual_dependencies;
+    const [examples, profiles] = await Promise.all([api("/api/examples"), api("/api/profiles")]);
+    for (const key of profiles) {
+      if (key !== "visual" && labels[key]) {
+        const option = element("option", "", labels[key]);
+        option.value = key;
+        $("profile").append(option);
+      }
+    }
+    for (const item of examples) {
+      const button = element("button", "sample");
+      button.type = "button";
+      button.setAttribute("aria-label", "Select " + item.type + " " + item.colour);
+      button.setAttribute("aria-pressed", "false");
+      const img = element("img");
+      img.src = item.image;
+      img.alt = item.type;
+      button.append(img);
+      button.addEventListener("click", () => chooseSample(item, button));
+      $("samples").append(button);
+    }
+    if (examples.length) chooseSample(examples[0], $("samples").firstElementChild);
+    if (!state.status.articles || !state.status.images) {
+      status("searchStatus", "Catalogue files or images are missing. Check the data directory in Project checks.", true);
+    }
+  } catch (error) {
+    status("searchStatus", error.message, true);
+  }
+  updateOptions();
+  setBusy(false);
+}
+
+init();

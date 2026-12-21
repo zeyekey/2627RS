@@ -1,0 +1,11 @@
+Write a short catalogue explanation in 2 to 4 short factual sentences.
+
+Use only the supplied fields below. Do not infer facts from blank fields. Do not
+make claims about fit, comfort, price, occasion, season, or quality. Do not
+repeat an attribute. If the fields do not support a fact, leave it out.
+
+product_type_name: {product_type_name}
+colour_group_name: {colour_group_name}
+graphical_appearance_name: {graphical_appearance_name}
+department_name: {department_name}
+detail_desc: {detail_desc}

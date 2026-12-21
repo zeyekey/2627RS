@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photo to Shop · Research workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M11 17h18l-2 13H13L11 17Zm5 0v-3a4 4 0 0 1 8 0v3" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round"/></svg>
+      <div><strong>Photo to Shop</strong><span>Research workspace</span></div>
+    </div>
+    <nav aria-label="Workspace">
+      <button class="nav active" data-tab="shop">Shopping demo</button>
+      <button class="nav" data-tab="checks">Project checks</button>
+    </nav>
+    <div class="local"><i></i> Local session</div>
+  </header>
+
+  <main>
+    <section id="shop" class="page">
+      <div class="intro">
+        <div class="eyebrow"><span class="dash"></span> INTERACTIVE DEMO</div>
+        <h1>Find the look.</h1>
+        <p>Explore the journey from a photo to personalized, catalogue-grounded recommendations.</p>
+      </div>
+
+      <div class="workspace">
+        <section class="panel photo-panel">
+          <div class="section-heading"><span class="step">01</span><div><h2>Choose a photo</h2><p>Upload an image or try a catalogue sample.</p></div></div>
+          <div class="photo-stage" id="dropzone">
+            <div class="preview-frame">
+              <img id="photoPreview" alt="Selected query photo" hidden>
+              <div id="emptyPreview" class="empty-preview">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="5"/><circle cx="17" cy="19" r="4"/><path d="m7 35 11-11 7 7 6-9 11 13"/></svg>
+                <span>Your photo appears here</span>
+              </div>
+            </div>
+            <div class="upload-info">
+              <span class="mini-label">QUERY IMAGE</span>
+              <strong id="photoName">Select an image</strong>
+              <p>JPG, PNG or WebP · up to 8 MB</p>
+              <button id="uploadButton" class="outline">↑ &nbsp; Upload photo</button>
+              <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+          </div>
+          <div class="sample-heading"><span class="mini-label">CATALOGUE SAMPLES</span><span>Choose one to try</span></div>
+          <div id="samples" class="samples" aria-label="Catalogue samples"></div>
+        </section>
+
+        <section class="panel settings-panel">
+          <div class="section-heading"><span class="step">02</span><div><h2>Set up the pipeline</h2><p>Choose how the recommendation is built.</p></div></div>
+          <label class="field">Visual retrieval
+            <select id="visual">
+              <option value="preview">Local colour preview</option>
+              <option value="fashionclip_sample">FashionCLIP · local image sample</option>
+              <option value="fashionclip">FashionCLIP · full catalogue</option>
+            </select>
+          </label>
+          <p id="visualHint" class="hint"></p>
+          <label class="field">Shopper profile
+            <select id="profile"><option value="visual">Visual only</option></select>
+          </label>
+          <label class="field">Ranking strategy
+            <select id="ranking">
+              <option value="cascade">Personal re-ranking</option>
+              <option value="weighted">Weighted scores</option>
+            </select>
+          </label>
+          <label id="weightField" class="field" hidden>Visual weight <span id="weightValue">0.50</span>
+            <input type="range" id="weight" min="0" max="1" step="0.05" value="0.5">
+          </label>
+          <label class="checkline"><input id="detect" type="checkbox" checked> Detect garments in FashionCLIP mode</label>
+          <label class="checkline"><input id="hf" type="checkbox"> Use configured language model for explanations</label>
+          <p class="hint">The language model may download large weights and needs sufficient memory. Default explanations use templates.</p>
+          <button id="search" class="primary">Run recommendation <span>→</span></button>
+          <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="results-section">
+        <div class="results-head"><div><div class="eyebrow"><span class="dash"></span> PIPELINE OUTPUT</div><h2>Recommended items</h2></div><span id="resultBadge" class="badge">Awaiting run</span></div>
+        <div id="results" class="results-empty">Run a recommendation to see ranked products and checked claims here.</div>
+      </section>
+    </section>
+
+    <section id="checks" class="page" hidden>
+      <div class="intro">
+        <div class="eyebrow"><span class="dash"></span> PROJECT HEALTH</div>
+        <h1>Project checks.</h1>
+        <p>Run safe local checks and inspect the available research artifacts.</p>
+      </div>
+      <div id="resources" class="panel resources"></div>
+      <div class="check-grid">
+        <article class="panel check-card"><span class="step">01</span><h2>Automated tests</h2><p>Run the repository’s pytest suite. No real dataset is required.</p><button class="outline run-check" data-kind="pytest">Run pytest →</button></article>
+        <article class="panel check-card"><span class="step">02</span><h2>RQ2 validation</h2><p>Run a small popularity and repurchase check on H&M. This reads the large transactions file.</p><button class="outline run-check" data-kind="rq2">Run validation check →</button></article>
+        <article class="panel check-card"><span class="step">03</span><h2>RQ3 validation</h2><p>Generate 30 template explanations using validation purchases. The test period is excluded.</p><button class="outline run-check" data-kind="rq3">Run validation check →</button></article>
+      </div>
+      <div id="checkStatus" class="status" role="status" aria-live="polite"></div>
+      <div id="checkSummaries" class="summary-grid"></div>
+      <pre id="checkLog" hidden></pre>
+      <section class="panel report-panel">
+        <div class="eyebrow"><span class="dash"></span> RQ1 · SAVED RESULTS</div>
+        <h2>DeepFashion Recall@10</h2>
+        <p>Published aggregates from the repository. These checks do not rerun DeepFashion.</p>
+        <div id="reports"></div>
+      </section>
+    </section>
+  </main>
+  <footer>Photo to Shop <span>·</span> Local research interface <span>·</span> Data stays on this computer</footer>
+</body>
+</html>

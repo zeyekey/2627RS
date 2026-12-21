@@ -1,0 +1,9 @@
+# Kaggle usually has torch preinstalled; pip will keep/use a compatible release.
+transformers
+accelerate
+torch
+numpy
+pandas
+PyYAML
+# Optional; install separately only when quantisation is set to 8bit or 4bit.
+# bitsandbytes

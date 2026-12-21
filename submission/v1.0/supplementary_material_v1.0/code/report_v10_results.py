@@ -449,13 +449,18 @@ def interpretation(r) -> list[str]:
         f"{_ratio(rep_w, best_w)}× that of {LABEL[best]}. The factor models smooth over a user's exact past "
         "items, and on the full window they may also average over two years of taste; "
         + ("the 84-day refit raises ALS by "
-           f"{_pct(win['relative_change'])}, so recency matters more than history length. "
+           f"{_pct(win['relative_change'])}, so recency matters more than history length; this fits the fast "
+           "seasonal turnover of a fashion catalogue, where two-year-old purchases may add noise. "
            if (not math.isnan(win["diff"])) and win["diff"] > 0 and _sig(win) else
            "the 84-day refit does not improve ALS significantly, so history length is not the main cause. ")
         + ("Removing already-bought items costs VBPR "
            f"{_pct(rep_t['relative_change'])} of its MAP@10: repeats carry a large part of what it gets right."
            if (not math.isnan(rep_t["diff"])) and rep_t["diff"] < 0 else
            "Removing already-bought items does not hurt VBPR, so it gains little from repeats.")
+        # Alara Tas's v1.0 interpretation notes, numbers checked against significance.json and
+        # rq2_validation/baseline_results.json (course rule: interpretation is written by the team).
+        + " Even 14-day Popularity beats VBPR on all four accuracy metrics (Holm p < .001), and VBPR's only "
+        "edge over BPR is recall (Recall@20 +0.326×10^{−2}, Holm p < .001; MAP@10 p = .633)."
     )
     if math.isnan(vis["diff"]):
         p2 = "The visual ablation is pending."
@@ -483,6 +488,11 @@ def interpretation(r) -> list[str]:
         p2 += (
             f" For a sample of {r.vdiag['n_users']:,} users the spread over items of the visual score is "
             f"{mant}×10^{{{int(exp)}}} times that of the collaborative score."
+        )
+        p2 += (
+            f" The learned visual weights stay near zero (mean user visual-factor norm "
+            f"{r.vdiag['norm_user_visual_mean']:.3f} vs. {r.vdiag['norm_user_factors_mean']:.3f} collaborative; "
+            f"projection E norm {r.vdiag['norm_projection']:.4f})."
         )
     p2 += (
         " This supports \u201cno measurable gain here\u201d, not \u201cfrozen FashionCLIP vectors carry no "
@@ -512,7 +522,20 @@ def interpretation(r) -> list[str]:
         "In det-both, both encoders gain on the 80% of queries whose item is fully boxed; the loss on the other "
         "20% cancels FashionCLIP's gain (.198 to .197) but leaves CLIP a net +.007."
     )
-    return [p1, p2, p3]
+    # Second RQ1 paragraph: Alara Tas's v1.0 interpretation notes; numbers checked against
+    # reports/rq1_analysis_*.json and reports/rq1_diagnostics.json.
+    p4 = (
+        "The lead is not carried by a few items: resampling items instead of queries widens the "
+        "gt Recall@10 interval of the difference only from [.152, .160] to [.150, .162]. At K = 10 FashionCLIP finds "
+        "85.8% of the queries CLIP finds and 8,105 more (711 only CLIP), yet both miss 72.3% of the queries "
+        "with gt crops (79.1% in det-both), so the consumer–studio gap remains the main bottleneck. "
+        "FashionCLIP is strongest on CLOTHING (.373) and weakest on TROUSERS (.162); on full-body items CLIP "
+        "stays at .075 (FashionCLIP .263), perhaps because of more background and pose. Recall@10 rises with "
+        "the shop images per item (.234 with one, .341 with three), but 76.0% of the test items have only one, "
+        "which may limit matching another view. A badly placed box hurts more than none: best-box IoU < 0.5 queries fall "
+        "from .225 to .046, no-box queries, searched whole, only from .223 to .194."
+    )
+    return [p1, p2, p3, p4]
 
 
 def preliminary_vs_final(r) -> str:
@@ -561,7 +584,10 @@ def beyond_and_mnar(r) -> list[str]:
         # RQ1 hub sentence: Alara Tas's own text from the submitted v0.3 report (V-C), kept verbatim
         "For RQ1, look-alike “average” items, especially trousers, become hubs through each encoder's space "
         "(only 22 of 113 hubs shared), so the same items are shown often while part of the gallery is never "
-        "shown (12.6% for CLIP, 6.1% for FashionCLIP)."
+        "shown (12.6% for CLIP, 6.1% for FashionCLIP). "
+        # Alara Tas's v1.0 note (rq1_analysis_gt/det_both.json, top1pct_images_share_of_slots)
+        "Cropping both sides lowers this concentration: the top 1% of images hold 17.7% of top-10 slots in "
+        "det-both for FashionCLIP (gt 25.1%) and 20.1% for CLIP (24.9%)."
     )
     p2 = (
         "Missing data revisited (item 11). We assumed that an unobserved pair is unknown, not negative, and "

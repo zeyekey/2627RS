@@ -53,8 +53,8 @@ INTRO = [
     "retrieval, with and without a garment detector; (3) a measurement, with ablation and corrected "
     "significance tests, of what frozen image features add to an implicit-feedback ranker on H&M, against "
     "popularity, repurchase, and ID-only baselines, reported separately for cold-start users and items; and "
-    "(4) an explanation generator and claim verifier, implemented and unit-tested, whose evaluation on "
-    "H&M items (RQ3) has not been run. The research questions are:",
+    "(4) an explanation generator and atomic-claim verifier, whose verifier we calibrate on H&M items "
+    "with catalogue-copied explanations; the LLM run of RQ3 is still pending. The research questions are:",
 ]
 
 RQS = [
@@ -240,8 +240,14 @@ BPR_AFTER = (
 
 FIG1_CAPTION = (
     "Fig. 1. End-to-end photo-to-shop architecture. Blue solid boxes mark the components with an offline "
-    "evaluation protocol (RQ1–RQ3; the RQ3 run is still missing); the dashed box marks the demo-only "
-    "cascade/switching and mixed presentation layer."
+    "evaluation protocol (RQ1–RQ3; for RQ3 only the verifier calibration has run); the dashed box marks "
+    "the demo-only cascade/switching and mixed presentation layer."
+)
+
+FIG2_CAPTION = (
+    "Fig. 2. Results at a glance. (a) RQ1 Recall@10 on 47,434 DeepFashion queries with 95% bootstrap "
+    "intervals; (b) RQ2 MAP@10 on the H&M validation week (orange: best model, blue: proposed VBPR); "
+    "(c) RQ3 verdicts of the claim verifier on catalogue-copied explanations, where every claim is true."
 )
 
 CASCADE = (
@@ -256,7 +262,9 @@ EXPLAIN = (
     "`graphical_appearance_name`, `department_name`, `detail_desc`), with no user-level claims, for 200 "
     "items sampled (seed 42) from test-week purchases. A rule-based verifier splits e_{i} into atomic "
     "claims [27], labels each supported, unsupported, or not checkable against A_{i}, and drops "
-    "unsupported ones [8]; at least 50 explanations are audited by hand."
+    "unsupported ones [8]; at least 50 explanations are audited by hand. Before the LLM run, the same "
+    "pipeline is run on validation-week items with a template generator that copies A_{i}, which turns "
+    "every unsupported verdict into a measurable verifier error (Section IV-C)."
 )
 
 BASELINES = (
@@ -287,7 +295,7 @@ SEARCH_ROWS = [
      "64, 64, 0.01, 0.01, 100"],
 ]
 
-N_TESTS_PASSING = 59  # pytest on branch zeynep, 20 Dec 2026
+N_TESTS_PASSING = 123  # pytest on v1.1-integration (v1.0 + RQ3 + demo UI), 21 Dec 2026; 1 skipped (implicit)
 
 
 def repro(r) -> str:

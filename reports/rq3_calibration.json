@@ -1,0 +1,83 @@
+{
+  "label": "calibration",
+  "provenance": {
+    "period": "validation",
+    "seed": 42,
+    "date_utc": "2026-12-21T14:03:16.300563+00:00",
+    "git_commit": "cf30345ddf9a6ac72b493e56835983e5123fcdb3",
+    "generator": {
+      "generator": "template",
+      "model_id": null,
+      "model_revision": null,
+      "dtype": null,
+      "quantisation": "none",
+      "temperature": 0.0,
+      "max_new_tokens": 0
+    },
+    "use_extra_fields": false,
+    "drop_not_checkable": false,
+    "model_config": {}
+  },
+  "counts": {
+    "items": 200,
+    "explanations": 200,
+    "claims": 687,
+    "kept_claims": 592,
+    "verdicts": {
+      "not_checkable": 113,
+      "supported": 479,
+      "unsupported": 95
+    },
+    "audited_explanations": 50,
+    "audited_claim_rows": 185
+  },
+  "verifier_judged": {
+    "label": "verifier-judged, circular",
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 0.6972343522561864,
+        "ci95": [
+          0.6597214958158996,
+          0.7370821015706616
+        ],
+        "n_explanations": 200
+      },
+      "excluding_not_checkable": {
+        "value": 0.8344947735191638,
+        "ci95": [
+          0.8003660555131143,
+          0.8663194444444444
+        ],
+        "n_explanations": 200
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 0.8091216216216216,
+        "ci95": [
+          0.7791064869962279,
+          0.8388791593695272
+        ],
+        "n_explanations": 192
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 192
+      }
+    }
+  },
+  "unsupported_reasons": {
+    "product_type value not supported by product_type_name": 77,
+    "pattern value not supported by graphical_appearance_name": 15,
+    "department value not supported by department_name": 2,
+    "negated detail claim conflicts with positive catalogue evidence": 1
+  },
+  "not_checkable_reasons": {
+    "no catalogue-verifiable attribute cue found": 97,
+    "subjective or prohibited attribute claim": 16
+  }
+}

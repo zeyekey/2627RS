@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="87.90mm" height="27.24mm" viewBox="0 0 87.900 27.241">
+<line x1="0" x2="87.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="87.900" height="3.806" fill="#dde3ec"/>
+<text x="1.000" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Crops</tspan></text>
+<text x="12.000" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">K</tspan></text>
+<text x="23.250" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">CLIP</tspan></text>
+<text x="41.750" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">FashionCLIP</tspan></text>
+<text x="60.000" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Only F / only C</tspan></text>
+<text x="72.500" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">OR</tspan></text>
+<text x="81.950" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">p</tspan><tspan font-weight="bold" font-size="1.605" dy="0.642">Holm</tspan><tspan dy="-0.642" font-size="2.293">​</tspan></text>
+<line x1="0" x2="87.900" y1="4.106" y2="4.106" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="1.000" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">gt</text>
+<text x="12.000" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">10</text>
+<text x="23.250" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.106 [.103, .109]</text>
+<text x="41.750" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.262 [.258, .266]</text>
+<text x="60.000" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">8,105 / 711</text>
+<text x="72.500" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">11.4</text>
+<text x="81.950" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<rect x="0" y="7.912" width="87.900" height="3.806" fill="#eef1f5"/>
+<text x="1.000" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"></text>
+<text x="12.000" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">20</text>
+<text x="23.250" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.132 [.128, .134]</text>
+<text x="41.750" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.317 [.312, .321]</text>
+<text x="60.000" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">9,651 / 871</text>
+<text x="72.500" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">11.1</text>
+<text x="81.950" y="10.572" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="1.000" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">det</text>
+<text x="12.000" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">10</text>
+<text x="23.250" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.082 [.080, .085]</text>
+<text x="41.750" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.198 [.194, .201]</text>
+<text x="60.000" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">6,086 / 609</text>
+<text x="72.500" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">10.0</text>
+<text x="81.950" y="14.378" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<rect x="0" y="15.523" width="87.900" height="3.806" fill="#eef1f5"/>
+<text x="1.000" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"></text>
+<text x="12.000" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">20</text>
+<text x="23.250" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.104 [.101, .107]</text>
+<text x="41.750" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.242 [.238, .246]</text>
+<text x="60.000" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">7,313 / 743</text>
+<text x="72.500" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">9.8</text>
+<text x="81.950" y="18.184" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<text x="1.000" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">det-both</text>
+<text x="12.000" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">10</text>
+<text x="23.250" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.089 [.087, .092]</text>
+<text x="41.750" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.197 [.193, .201]</text>
+<text x="60.000" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">5,689 / 590</text>
+<text x="72.500" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">9.6</text>
+<text x="81.950" y="21.990" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<rect x="0" y="23.135" width="87.900" height="3.806" fill="#eef1f5"/>
+<text x="1.000" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"></text>
+<text x="12.000" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">20</text>
+<text x="23.250" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.108 [.106, .111]</text>
+<text x="41.750" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">.239 [.235, .242]</text>
+<text x="60.000" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">6,915 / 734</text>
+<text x="72.500" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">9.4</text>
+<text x="81.950" y="25.795" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">&lt;.001</text>
+<line x1="0" x2="87.900" y1="26.941" y2="26.941" stroke="#1a1a1a" stroke-width="0.35"/>
+</svg>

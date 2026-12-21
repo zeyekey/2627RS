@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182.00mm" height="66.00mm" viewBox="0 0 182.000 66.000">
+<defs><marker id="ah" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1a1a1a"/></marker></defs>
+<text x="1.000" y="2.200" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.187" fill="#2f6db5" text-anchor="start"><tspan font-weight="bold">B · retrieval (RQ1)</tspan></text>
+<rect x="2.00" y="4.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="20.500" y="9.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Street photo </tspan><tspan font-weight="bold" font-style="italic">q</tspan></text>
+<text x="20.500" y="13.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">shopper&#x27;s visual query</text>
+<rect x="46.50" y="4.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="65.000" y="9.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Garment detector</tspan></text>
+<text x="65.000" y="13.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">Grounding DINO (frozen) → c<tspan font-size="1.636" dy="0.654">q</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<rect x="91.00" y="4.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="109.500" y="9.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Image encoder</tspan></text>
+<text x="109.500" y="13.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">CLIP / FashionCLIP, ViT-B/32, 512-d</text>
+<rect x="135.50" y="4.00" width="44.00" height="13.00" rx="1.2" fill="#eaf1fb" stroke="#2f6db5" stroke-width="0.45"/>
+<text x="157.500" y="8.277" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">FAISS IndexFlatIP</tspan></text>
+<text x="157.500" y="11.453" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">top-N = 100 candidates C<tspan font-size="1.636" dy="0.654">q</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<text x="157.500" y="14.628" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">DeepFashion Recall@K</text>
+<line x1="39.00" y1="10.50" x2="46.10" y2="10.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="83.50" y1="10.50" x2="90.60" y2="10.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="128.00" y1="10.50" x2="135.10" y2="10.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<text x="1.000" y="21.200" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.187" fill="#2f6db5" text-anchor="start"><tspan font-weight="bold">A · personalization (RQ2)</tspan></text>
+<rect x="2.00" y="22.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="20.500" y="27.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">H&amp;M log &amp; catalogue</tspan></text>
+<text x="20.500" y="31.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">transactions, images, A<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<rect x="46.50" y="22.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="65.000" y="27.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Frozen temporal split</tspan></text>
+<text x="65.000" y="31.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">train / val / test, split first</text>
+<rect x="91.00" y="22.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="109.500" y="27.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Baselines (20 trials)</tspan></text>
+<text x="109.500" y="31.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">Pop., Repurchase, ALS, BPR</text>
+<rect x="135.50" y="22.00" width="44.00" height="13.00" rx="1.2" fill="#eaf1fb" stroke="#2f6db5" stroke-width="0.45"/>
+<text x="157.500" y="26.277" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Visual ranker (VBPR)</tspan></text>
+<text x="157.500" y="29.453" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">x̂<tspan font-size="1.636" dy="0.654">u,i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan> = γ<tspan font-size="1.636" dy="0.654">u</tspan><tspan dy="-0.654" font-size="2.337">​</tspan><tspan font-size="1.636" dy="-0.888">⊤</tspan><tspan dy="0.888" font-size="2.337">​</tspan>γ<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan> + θ<tspan font-size="1.636" dy="0.654">u</tspan><tspan dy="-0.654" font-size="2.337">​</tspan><tspan font-size="1.636" dy="-0.888">⊤</tspan><tspan dy="0.888" font-size="2.337">​</tspan>E v<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<text x="157.500" y="32.628" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">H&amp;M MAP@K, Recall@K, K = 10, 20</text>
+<line x1="39.00" y1="28.50" x2="46.10" y2="28.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="83.50" y1="28.50" x2="90.60" y2="28.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="128.00" y1="28.50" x2="135.10" y2="28.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="118.75" y1="17.00" x2="139.50" y2="21.60" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<text x="126.210" y="20.400" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.117" fill="#333" text-anchor="start">item vectors <tspan font-style="italic">v</tspan><tspan font-size="1.482" dy="0.593">i</tspan><tspan dy="-0.593" font-size="2.117">​</tspan></text>
+<rect x="2" y="39.00" width="178" height="8.5" rx="1.2" fill="#fafafa" stroke="#5f6368" stroke-width="0.25" stroke-dasharray="1.2 0.8"/>
+<text x="91.000" y="42.400" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.399" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Presentation layer — demo only, not scored offline</tspan></text>
+<text x="91.000" y="45.800" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.187" fill="#333" text-anchor="middle">cascade: re-rank C<tspan font-size="1.531" dy="0.612">q</tspan><tspan dy="-0.612" font-size="2.187">​</tspan> by x̂<tspan font-size="1.531" dy="0.612">u,i</tspan><tspan dy="-0.612" font-size="2.187">​</tspan> → top-12 (cold users switch to visual order) + deduplicated “visually closest” top-12</text>
+<line x1="157.50" y1="17.00" x2="157.50" y2="21.60" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="157.50" y1="35.00" x2="157.50" y2="38.60" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<text x="1.000" y="51.400" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.187" fill="#2f6db5" text-anchor="start"><tspan font-weight="bold">C · explanation (RQ3)</tspan></text>
+<rect x="46.50" y="52.00" width="37.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="65.000" y="57.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">LLM explanation</tspan></text>
+<text x="65.000" y="61.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">catalogue fields A<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan> → e<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<rect x="91.00" y="52.00" width="37.00" height="13.00" rx="1.2" fill="#eaf1fb" stroke="#2f6db5" stroke-width="0.45"/>
+<text x="109.500" y="56.277" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Claim verifier</tspan></text>
+<text x="109.500" y="59.453" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">split C(e<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan>), check vs. A<tspan font-size="1.636" dy="0.654">i</tspan><tspan dy="-0.654" font-size="2.337">​</tspan></text>
+<text x="109.500" y="62.628" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">drop unsupported</text>
+<rect x="135.50" y="52.00" width="44.00" height="13.00" rx="1.2" fill="#ffffff" stroke="#1a1a1a" stroke-width="0.25"/>
+<text x="157.500" y="57.865" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.540" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Shown to shopper</tspan></text>
+<text x="157.500" y="61.040" font-family="'Times New Roman', 'Liberation Serif', Times, serif" font-size="2.337" fill="#333333" text-anchor="middle">two lists + verified text</text>
+<line x1="83.50" y1="58.50" x2="90.60" y2="58.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="128.00" y1="58.50" x2="135.10" y2="58.50" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+<line x1="65.00" y1="47.50" x2="65.00" y2="51.60" stroke="#1a1a1a" stroke-width="0.3" marker-end="url(#ah)"/>
+</svg>

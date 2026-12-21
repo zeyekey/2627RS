@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="36.73mm" viewBox="0 0 88.900 36.726">
+<line x1="0" x2="88.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="88.900" height="4.014" fill="#dde3ec"/>
+<text x="1.000" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Property</tspan></text>
+<text x="73.450" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Value</tspan></text>
+<line x1="0" x2="88.900" y1="4.314" y2="4.314" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="1.000" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Tx / user (mean / median / p99)†</text>
+<text x="73.450" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">23.33 / 9 / 187</text>
+<rect x="0" y="8.328" width="88.900" height="4.014" fill="#eef1f5"/>
+<text x="1.000" y="11.151" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Tx / item (mean / median / p99)†</text>
+<text x="73.450" y="11.151" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">304.06 / 65 / 3,185</text>
+<text x="1.000" y="15.165" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Top 1% items&#x27; share / items with &lt; 5 tx†</text>
+<text x="73.450" y="15.165" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">18.62% / 12.12%</text>
+<rect x="0" y="16.356" width="88.900" height="4.014" fill="#eef1f5"/>
+<text x="1.000" y="19.179" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Repeat (u, i) transaction share†</text>
+<text x="73.450" y="19.179" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">14.1%</text>
+<text x="1.000" y="23.193" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Catalogue items with 0 train purchases</text>
+<text x="73.450" y="23.193" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">2,575</text>
+<rect x="0" y="24.384" width="88.900" height="4.014" fill="#eef1f5"/>
+<text x="1.000" y="27.207" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Validation rows on items with 0 train tx</text>
+<text x="73.450" y="27.207" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">5.2%</text>
+<text x="1.000" y="31.221" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Validation users unseen in train</text>
+<text x="73.450" y="31.221" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">7.5% (5,395 of 72,019)</text>
+<rect x="0" y="32.412" width="88.900" height="4.014" fill="#eef1f5"/>
+<text x="1.000" y="35.234" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">8-week popularity MAP@12 (mean ± std)</text>
+<text x="73.450" y="35.234" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">0.00515 ± 0.00206</text>
+<line x1="0" x2="88.900" y1="36.426" y2="36.426" stroke="#1a1a1a" stroke-width="0.35"/>
+</svg>

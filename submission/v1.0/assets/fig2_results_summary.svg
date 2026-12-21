@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="182.00mm" height="42.00mm" viewBox="0 0 182.000 42.000">
+<line x1="12.0" y1="33.5" x2="12.0" y2="9.5" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="11.2" y1="33.50" x2="12.0" y2="33.50" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="12.0" y1="33.50" x2="64.0" y2="33.50" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="10.800" y="34.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.00</text>
+<line x1="11.2" y1="25.64" x2="12.0" y2="25.64" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="12.0" y1="25.64" x2="64.0" y2="25.64" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="10.800" y="26.442" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.10</text>
+<line x1="11.2" y1="17.78" x2="12.0" y2="17.78" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="12.0" y1="17.78" x2="64.0" y2="17.78" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="10.800" y="18.585" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.20</text>
+<line x1="11.2" y1="9.93" x2="12.0" y2="9.93" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="12.0" y1="9.93" x2="64.0" y2="9.93" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="10.800" y="10.727" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.30</text>
+<text x="3.5" y="21.50" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#5f6368" text-anchor="middle" transform="rotate(-90 3.5 21.50)">Recall@10</text>
+<rect x="15.12" y="25.18" width="5.20" height="8.32" fill="#d9822b"/>
+<line x1="17.72" x2="17.72" y1="25.39" y2="24.97" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="17.720" y="23.579" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.106</text>
+<rect x="20.84" y="12.93" width="5.20" height="20.57" fill="#2f6db5"/>
+<line x1="23.44" x2="23.44" y1="13.26" y2="12.63" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="23.440" y="11.329" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.262</text>
+<text x="20.493" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">gt boxes</text>
+<rect x="32.45" y="27.03" width="5.20" height="6.47" fill="#d9822b"/>
+<line x1="35.05" x2="35.05" y1="27.21" y2="26.83" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="35.053" y="25.425" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.082</text>
+<rect x="38.17" y="17.95" width="5.20" height="15.55" fill="#2f6db5"/>
+<line x1="40.77" x2="40.77" y1="18.23" y2="17.68" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="40.773" y="16.350" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.198</text>
+<text x="37.827" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">detector</text>
+<rect x="49.79" y="26.48" width="5.20" height="7.02" fill="#d9822b"/>
+<line x1="52.39" x2="52.39" y1="26.68" y2="26.28" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="52.387" y="24.875" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.089</text>
+<rect x="55.51" y="18.03" width="5.20" height="15.47" fill="#2f6db5"/>
+<line x1="58.11" x2="58.11" y1="18.33" y2="17.74" stroke="#1a1a1a" stroke-width="0.22"/>
+<text x="58.107" y="16.429" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">.197</text>
+<text x="55.160" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#1a1a1a" text-anchor="middle">det-both</text>
+<text x="2.000" y="3.500" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.399" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">(a) RQ1 retrieval, DeepFashion</tspan></text>
+<rect x="18.00" y="38.80" width="2.2" height="2.2" fill="#d9822b"/>
+<text x="21.000" y="40.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="start">CLIP</text>
+<rect x="36.00" y="38.80" width="2.2" height="2.2" fill="#2f6db5"/>
+<text x="39.000" y="40.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="start">FashionCLIP</text>
+<line x1="76.0" y1="33.5" x2="76.0" y2="9.5" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="75.2" y1="33.50" x2="76.0" y2="33.50" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="33.50" x2="128.0" y2="33.50" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="34.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.0</text>
+<line x1="75.2" y1="29.03" x2="76.0" y2="29.03" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="29.03" x2="128.0" y2="29.03" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="29.833" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">0.5</text>
+<line x1="75.2" y1="24.57" x2="76.0" y2="24.57" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="24.57" x2="128.0" y2="24.57" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="25.367" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">1.0</text>
+<line x1="75.2" y1="20.10" x2="76.0" y2="20.10" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="20.10" x2="128.0" y2="20.10" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="20.900" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">1.5</text>
+<line x1="75.2" y1="15.63" x2="76.0" y2="15.63" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="15.63" x2="128.0" y2="15.63" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="16.433" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">2.0</text>
+<line x1="75.2" y1="11.17" x2="76.0" y2="11.17" stroke="#1a1a1a" stroke-width="0.2"/>
+<line x1="76.0" y1="11.17" x2="128.0" y2="11.17" stroke="#e3e5e8" stroke-width="0.15"/>
+<text x="74.800" y="11.967" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#5f6368" text-anchor="end">2.5</text>
+<text x="67.5" y="21.50" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.117" fill="#5f6368" text-anchor="middle" transform="rotate(-90 67.5 21.50)">MAP@10 (×10⁻²)</text>
+<rect x="78.08" y="27.50" width="6.24" height="6.00" fill="#9aa0a6"/>
+<text x="81.200" y="26.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">0.67</text>
+<text x="81.200" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="middle">Popularity</text>
+<rect x="88.48" y="12.07" width="6.24" height="21.43" fill="#d9822b"/>
+<text x="91.600" y="10.871" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">2.40</text>
+<text x="91.600" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="middle">Repurch.</text>
+<rect x="98.88" y="25.45" width="6.24" height="8.05" fill="#9aa0a6"/>
+<text x="102.000" y="24.255" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">0.90</text>
+<text x="102.000" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="middle">ALS</text>
+<rect x="109.28" y="29.23" width="6.24" height="4.27" fill="#9aa0a6"/>
+<text x="112.400" y="28.033" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">0.48</text>
+<text x="112.400" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="middle">BPR</text>
+<rect x="119.68" y="29.52" width="6.24" height="3.98" fill="#2f6db5"/>
+<text x="122.800" y="28.318" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.905" fill="#1a1a1a" text-anchor="middle">0.45</text>
+<text x="122.800" y="36.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="middle">VBPR</text>
+<text x="66.000" y="3.500" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.399" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">(b) RQ2 ranking, H&amp;M validation week</tspan></text>
+<text x="102.000" y="40.700" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.976" fill="#5f6368" text-anchor="middle">mean over 5 seeds (std ≤ 0.02, not drawn)</text>
+<text x="134.000" y="3.500" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.399" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">(c) RQ3 claim verdicts</tspan></text>
+<text x="134.000" y="10.200" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.081" fill="#1a1a1a" text-anchor="start">verifier calibration (template)</text>
+<rect x="134.00" y="11.20" width="26.49" height="4.2" fill="#2f6db5"/>
+<text x="147.247" y="14.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.976" fill="#ffffff" text-anchor="middle"><tspan font-weight="bold">70%</tspan></text>
+<rect x="160.49" y="11.20" width="5.25" height="4.2" fill="#d9822b"/>
+<text x="163.122" y="14.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.976" fill="#ffffff" text-anchor="middle"><tspan font-weight="bold">14%</tspan></text>
+<rect x="165.75" y="11.20" width="6.25" height="4.2" fill="#9aa0a6"/>
+<text x="168.875" y="14.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="1.976" fill="#ffffff" text-anchor="middle"><tspan font-weight="bold">16%</tspan></text>
+<rect x="134.00" y="28.60" width="2.2" height="2.2" fill="#2f6db5"/>
+<text x="137.000" y="30.500" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="start">supported</text>
+<rect x="134.00" y="32.00" width="2.2" height="2.2" fill="#d9822b"/>
+<text x="137.000" y="33.900" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="start">unsupported</text>
+<rect x="134.00" y="35.40" width="2.2" height="2.2" fill="#9aa0a6"/>
+<text x="137.000" y="37.300" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.046" fill="#1a1a1a" text-anchor="start">not checkable</text>
+</svg>

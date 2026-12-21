@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="86.26mm" viewBox="0 0 88.900 86.263">
+<line x1="0" x2="88.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="88.900" height="3.806" fill="#dde3ec"/>
+<text x="1.000" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Item</tspan></text>
+<text x="18.000" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Setting</tspan></text>
+<line x1="0" x2="88.900" y1="4.106" y2="4.106" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="1.000" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RQ2 data and</text>
+<text x="1.000" y="12.178" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">leakage</text>
+<text x="18.000" y="6.766" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">H&amp;M validation week only; test-week rows dropped while reading. Full</text>
+<text x="18.000" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">ranking over 105,542 articles, repurchases allowed; 5,395 of 72,019 users</text>
+<text x="18.000" y="12.178" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">cold. An earlier exploratory script read the test week (disclosed since v0.2),</text>
+<text x="18.000" y="14.884" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">so it is not called a blind holdout.</text>
+<rect x="0" y="16.029" width="88.900" height="9.217" fill="#eef1f5"/>
+<text x="1.000" y="21.395" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Fit window</text>
+<text x="18.000" y="18.690" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Full train window (2018-09-20..2020-09-08, 31,292,772 rows) for every</text>
+<text x="18.000" y="21.395" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">model; last 84 days (2020-06-17..09-08: 3,958,282 rows, 520,319 users)</text>
+<text x="18.000" y="24.101" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">only as ablation (v).</text>
+<text x="1.000" y="30.613" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Tuning (items 2,</text>
+<text x="1.000" y="33.319" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">6, 7)</text>
+<text x="18.000" y="27.907" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Same budget of 20 trials (Table II) on seed 42, selection by validation</text>
+<text x="18.000" y="30.613" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">MAP@12; the winner is refit with seeds 42–46. Selecting and reporting on</text>
+<text x="18.000" y="33.319" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">the same week makes every score optimistic by the same procedure: fair,</text>
+<text x="18.000" y="36.024" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">but not unbiased.</text>
+<rect x="0" y="37.170" width="88.900" height="9.217" fill="#eef1f5"/>
+<text x="1.000" y="42.536" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">VBPR input</text>
+<text x="18.000" y="39.830" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Frozen FashionCLIP vectors of 105,100 catalogue images (whole image, 224</text>
+<text x="18.000" y="42.536" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">px, L2-normalized; computed once on a Kaggle T4 GPU); 442 items without</text>
+<text x="18.000" y="45.242" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">images get v<tspan font-size="1.605" dy="0.642">i</tspan><tspan dy="-0.642" font-size="2.293">​</tspan> = 0.</text>
+<text x="1.000" y="50.401" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Software,</text>
+<text x="1.000" y="53.106" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">hardware (item</text>
+<text x="1.000" y="55.812" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">8)</text>
+<text x="18.000" y="49.048" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Python 3.15.0, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.2, implicit 0.7.3</text>
+<text x="18.000" y="51.753" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">(CPU), PyTorch 2.14.1 (CUDA 12.6); Windows 11, Intel i7-12700H, 16 GB</text>
+<text x="18.000" y="54.459" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RAM, RTX 3050 Laptop GPU (4 GB). Fit and score per seed: VBPR 37 min,</text>
+<text x="18.000" y="57.165" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">ALS 79 s, BPR 19 min.</text>
+<rect x="0" y="58.310" width="88.900" height="9.217" fill="#eef1f5"/>
+<text x="1.000" y="63.677" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RQ1 detector</text>
+<text x="18.000" y="60.971" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Grounding DINO [15] (tiny); 12-word garment prompt; box threshold 0.35</text>
+<text x="18.000" y="63.677" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">(authors&#x27; demo); NMS at IoU 0.5; ≤ 3 boxes; whole image if no box; pair</text>
+<text x="18.000" y="66.382" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">score = max cosine over (query crop, shop crop).</text>
+<text x="1.000" y="72.894" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RQ1 conditions</text>
+<text x="18.000" y="70.188" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">gt: ground-truth boxes; det: detector boxes on queries, gallery as in gt;</text>
+<text x="18.000" y="72.894" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">det-both: detector boxes on both sides. Exact search (FAISS IndexFlatIP for</text>
+<text x="18.000" y="75.600" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">gt, NumPy otherwise).</text>
+<rect x="0" y="76.745" width="88.900" height="9.217" fill="#eef1f5"/>
+<text x="1.000" y="80.759" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RQ1</text>
+<text x="1.000" y="83.464" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">environment</text>
+<text x="18.000" y="79.406" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">RTX 4050 Laptop GPU (6 GB), half precision; Python 3.13.14, PyTorch</text>
+<text x="18.000" y="82.112" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">2.14.1, Transformers 5.26.0, FAISS 1.16.1; 1,000 paired bootstrap</text>
+<text x="18.000" y="84.817" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">resamples of queries (seed 42).</text>
+<line x1="0" x2="88.900" y1="85.963" y2="85.963" stroke="#1a1a1a" stroke-width="0.35"/>
+</svg>

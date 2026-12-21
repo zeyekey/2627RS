@@ -26,7 +26,7 @@ from report_docx import (  # noqa: E402
     Pt,
     add_runs,
     bullet,
-    caption_table,
+    caption_table as _caption_table,
     equation,
     figure_one_column_span,
     heading1,
@@ -37,13 +37,26 @@ from report_docx import (  # noqa: E402
     save,
     start_one_column,
     start_two_columns,
-    table,
+    svg_figure_span,
+    svg_table_block,
 )
+import report_svg  # noqa: E402
 
 ABL = _ROOT / "outputs" / "rq2_ablation"
 VAL = _ROOT / "outputs" / "rq2_validation"
 REP = _ROOT / "reports"
-FIG1 = _ROOT / "submission" / "v1.0" / "assets" / "fig1_architecture.png"
+RQ3_CAL = REP / "rq3_calibration.json"
+_CAPTION = ["0"]
+
+
+def caption_table(doc, number: str, title: str) -> None:  # noqa: F811 - remember the number for the SVG name
+    _CAPTION[0] = number
+    _caption_table(doc, number, title)
+
+
+def table(doc, rows, widths, **kw):
+    """Every table is drawn as SVG (see scripts/report_svg.py)."""
+    svg_table_block(doc, rows, widths, name=f"table_{_CAPTION[0]}", **kw)
 
 NAMES = {
     "popularity": "Popularity",
@@ -89,6 +102,7 @@ class Report:
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
+        self.rq3 = json.loads(RQ3_CAL.read_text(encoding="utf-8")) if RQ3_CAL.exists() else None
 
     # ----------------------------------------------------------- accessors
     def has(self, variant: str) -> bool:
@@ -228,7 +242,7 @@ class Report:
         run_in(doc, "Uncertainty and significance (items 7, 10)", T.uncertainty(self))
         heading2(doc, "E", "System Architecture and Proposed Model")
         para(doc, T.ARCH_INTRO)
-        figure_one_column_span(doc, FIG1, 150, T.FIG1_CAPTION)
+        svg_figure_span(doc, report_svg.fig_architecture(), 182, T.FIG1_CAPTION, "fig1_architecture")
         for title, text in T.ARCH:
             run_in(doc, title, text)
         equation(doc, T.VBPR_EQ, 4)
@@ -250,7 +264,7 @@ class Report:
         heading2(doc, "A", "Experimental Setup")
         para(doc, T.SETUP_INTRO)
         caption_table(doc, "III", "Experimental setup (H&M validation week; DeepFashion test split)")
-        table(doc, T.setup_rows(self), [15, 73.9], align=["l", "l"], size=7)
+        table(doc, T.setup_rows(self), [17, 71.9], align=["l", "l"], size=6.5)
         heading2(doc, "B", "Metrics")
         para(doc, T.metrics_text(self))
         equation(doc, T.GINI_EQ, 6)
@@ -278,6 +292,7 @@ class Report:
                 self.ms(v, "novelty@20", nd=2, scale=1.0),
             ])
         table(doc, rows, [27, 22, 22, 22, 20, 20, 25, 20], size=7, note=T.table5_note(self))
+        self.fig_summary(doc)
         start_two_columns(doc)
         heading2(doc, "C", "Results")
         para(doc, T.results_intro(self))
@@ -307,20 +322,49 @@ class Report:
               size=6.5, note=T.TABLE7_NOTE)
         for text in T.rq1_results(self):
             bullet(doc, text)
-        run_in(doc, "RQ3", T.RQ3_STATUS)
+        if self.rq3 is not None:
+            caption_table(doc, "VIII", "RQ3 verifier calibration on catalogue-copied explanations "
+                                       "(200 H&M validation-week articles, seed 42)")
+            table(doc, T.rq3_rows(self), [58, 30.9], align=["l", "c"], size=7, note=T.RQ3_NOTE)
+        run_in(doc, "RQ3", T.rq3_results(self))
         heading2(doc, "D", "Ablation (Protocol Item 8)")
         para(doc, T.ablation_intro(self))
-        caption_table(doc, "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
+        caption_table(doc, "IX", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
                                    "model, 95% bootstrap CI; Holm over all RQ2 tests)")
         table(doc, T.ablation_rows(self), [23, 11.5, 11, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
         para(doc, T.ablation_text(self))
         heading2(doc, "E", "Significance Tests and Effect Sizes (Protocol Item 10)")
         para(doc, T.significance_intro(self))
-        caption_table(doc, "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
+        caption_table(doc, "X", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
                                  "relative change, Cohen's d_{z}, Holm-adjusted p)")
         table(doc, T.significance_rows(self), [13, 23, 7.5, 7, 7.7, 23, 7.7], size=6,
               note=T.SIGNIFICANCE_NOTE)
         para(doc, T.significance_text(self))
+
+    def fig_summary(self, doc) -> None:
+        rq1 = {}
+        for crop, label in (("gt", "gt boxes"), ("det", "detector"), ("det_both", "det-both")):
+            r = self.r1(crop, 10)
+            rq1[label] = (r["C"], tuple(r["ciC"]), r["F"], tuple(r["ciF"]))
+        rq2 = {NAMES[v].replace(" (FashionCLIP)", "").replace("Repurchase+Pop", "Repurch."):
+               (100 * self.m(v), 100 * self.m(v, "MAP@10", "std"))
+               for v in ("popularity", "repurchase", "als", "bpr", "vbpr")}
+        rq3 = None
+        if self.rq3 is not None:
+            v = self.rq3["counts"]["verdicts"]
+            rq3 = {"rows": [("verifier calibration (template)", v["supported"], v["unsupported"],
+                             v["not_checkable"])]}
+        svg = report_svg.fig_summary(rq1, rq2, rq3)
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.first_line_indent = Pt(0)
+        p.paragraph_format.space_before = Pt(4)
+        p.paragraph_format.keep_with_next = True
+        from docx.enum.text import WD_LINE_SPACING
+        p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
+        from report_docx import add_svg
+        add_svg(p.add_run(), svg, 182, "fig2_results_summary")
+        para(doc, T.FIG2_CAPTION, indent=False, size=8, line=9.5, space_after=4)
 
     def section_discussion(self, doc) -> None:
         heading1(doc, "V", "Discussion")

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="32.33mm" viewBox="0 0 88.900 32.326">
+<line x1="0" x2="88.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="88.900" height="4.014" fill="#dde3ec"/>
+<text x="1.000" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Model</tspan></text>
+<text x="13.000" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Search space</tspan></text>
+<text x="67.500" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Grid</tspan></text>
+<text x="79.950" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Selected</tspan></text>
+<line x1="0" x2="88.900" y1="4.314" y2="4.314" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="1.000" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Pop. /</text>
+<text x="1.000" y="10.051" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Rep.</text>
+<text x="13.000" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">W ∈ {1–10, 12, 14, 15, 18, 21, 28, 30, 45, 60, 90}</text>
+<text x="13.000" y="10.051" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">days</text>
+<text x="67.500" y="8.594" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">20</text>
+<text x="79.950" y="8.594" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">W = 14 / 3</text>
+<rect x="0" y="11.242" width="88.900" height="6.928" fill="#eef1f5"/>
+<text x="1.000" y="15.522" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">ALS</text>
+<text x="13.000" y="14.065" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">k<tspan font-size="1.729" dy="0.691">c</tspan><tspan dy="-0.691" font-size="2.469">​</tspan> {32, 64, 128}, λ {0.01, 0.1, 1}, iter {10, 15, 20}, α</text>
+<text x="13.000" y="16.979" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">{20, 40}</text>
+<text x="67.500" y="15.522" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">54</text>
+<text x="79.950" y="15.522" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">128, 1, 10, 20</text>
+<text x="1.000" y="22.450" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">BPR</text>
+<text x="13.000" y="20.993" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">k<tspan font-size="1.729" dy="0.691">c</tspan><tspan dy="-0.691" font-size="2.469">​</tspan> {32, 64, 128}, λ {0.001, 0.01, 0.1}, iter {50, 100,</text>
+<text x="13.000" y="23.907" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">150}</text>
+<text x="67.500" y="22.450" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">27</text>
+<text x="79.950" y="22.450" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">128, 0.001, 150</text>
+<rect x="0" y="25.098" width="88.900" height="6.928" fill="#eef1f5"/>
+<text x="1.000" y="29.377" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">VBPR</text>
+<text x="13.000" y="27.921" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">k<tspan font-size="1.729" dy="0.691">c</tspan><tspan dy="-0.691" font-size="2.469">​</tspan> {32, 64}, k<tspan font-size="1.729" dy="0.691">v</tspan><tspan dy="-0.691" font-size="2.469">​</tspan> {32, 64}, λ {0.01, 0.1}, lr {0.01, 0.05},</text>
+<text x="13.000" y="30.834" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">epochs {50, 100}</text>
+<text x="67.500" y="29.377" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">32</text>
+<text x="79.950" y="27.921" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">64, 64, 0.01,</text>
+<text x="79.950" y="30.834" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">0.01, 100</text>
+<line x1="0" x2="88.900" y1="32.026" y2="32.026" stroke="#1a1a1a" stroke-width="0.35"/>
+</svg>

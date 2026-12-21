@@ -123,6 +123,34 @@ def _load_model_config(path: Path) -> dict[str, Any]:
     return config
 
 
+def _file_generator(path: Path, evidence_table: dict[int, ArticleEvidence]) -> tuple[Any, dict[str, Any], None]:
+    """Explanations written beforehand by an LLM outside this script, from the same prompt.
+
+    ``path`` is a TSV ``index<TAB>article_id<TAB>text`` or ``index<TAB>text`` aligned with
+    ``items.tsv``; each text is looked up by the prompt that ``build_prompt`` makes for its article."""
+    from src.explain.generator import build_prompt, prompt_sha256
+
+    items = Path(path).with_name("items.tsv")
+    order = [int(line.split("\t")[1]) for line in items.read_text(encoding="utf-8").splitlines() if line]
+    texts: dict[str, str] = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        idx, text = line.split("\t", 1)
+        article_id = order[int(idx)]
+        texts[build_prompt(evidence_table[article_id], _PROMPT_PATH)] = text.strip()
+
+    def client(prompt: str) -> str:
+        if prompt not in texts:
+            raise KeyError("no pre-written explanation for this prompt")
+        return texts[prompt]
+
+    generator = LLMGenerator(client=client, prompt_template_path=_PROMPT_PATH, model_name="external-llm",
+                             temperature=0.0, seed=0, max_tokens=0)
+    return generator, {"generator": "file", "explanations_file": str(path), "n_texts": len(texts),
+                       "prompt_sha256": prompt_sha256(_PROMPT_PATH)}, None
+
+
 def _build_generator(generator_name: str, model_config_path: Path) -> tuple[Any, dict[str, Any], Any | None]:
     if generator_name == "template":
         return TemplateGenerator(), {
@@ -302,10 +330,16 @@ def _run(
             unit=args.unit,
         )
         evidence_table = load_evidence_table(articles_path)
-        generator, generator_info, client = _build_generator(
-            args.generator,
-            Path(args.model_config),
-        )
+        if args.generator == "file":
+            if not args.explanations:
+                raise SystemExit("--generator file requires --explanations")
+            generator, generator_info, client = _file_generator(Path(args.explanations), evidence_table)
+            generator_info["model_id"] = args.generator_label
+        else:
+            generator, generator_info, client = _build_generator(
+                args.generator,
+                Path(args.model_config),
+            )
         actual_period = args.period
 
     verifier = RuleBasedVerifier(
@@ -401,7 +435,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--n", type=int, default=200)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--unit", choices=("article", "purchase"), default="article")
-    parser.add_argument("--generator", choices=("template", "hf"), default="template")
+    parser.add_argument("--generator", choices=("template", "hf", "file"), default="template")
+    parser.add_argument("--explanations", default=None, help="TSV of pre-written LLM explanations (--generator file)")
+    parser.add_argument("--generator-label", default=None, help="model name recorded for --generator file")
     parser.add_argument("--model-config", default=str(_MODEL_CONFIG_PATH))
     parser.add_argument("--audit-n", type=int, default=50)
     parser.add_argument("--note", default="", help="free-text protocol_note; copied verbatim to the local run log")

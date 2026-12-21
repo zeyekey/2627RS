@@ -216,12 +216,12 @@ def _arrow(x1, y1, x2, y2, *, dashed=False, color=INK):
 
 def fig_architecture() -> str:
     """Compact landscape redraw of the pipeline (Fig. 1)."""
-    W, H = 182.0, 66.0
+    W, H = 182.0, 59.0
     b = ['<defs><marker id="ah" viewBox="0 0 6 6" refX="5.5" refY="3" markerWidth="5" markerHeight="5" '
          f'orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="{INK}"/></marker></defs>']
-    bw, bh = 37.0, 13.0
+    bw, bh = 37.0, 11.5
     xs = [2.0, 46.5, 91.0, 135.5]
-    yA, yB = 3.0, 21.0
+    yA, yB = 3.0, 18.5
     # row A: retrieval (workstream B)
     b.append(rich(1.0, 2.2, "B · retrieval (RQ1)", 6.2, bold=True, fill=C_BLUE))
     b += _box(xs[0], yA + 1, bw, bh, "Street photo *q*", ["shopper's visual query"])
@@ -242,9 +242,9 @@ def fig_architecture() -> str:
         b.append(_arrow(xs[i] + bw, yB + 1 + bh / 2, xs[i + 1] - 0.4, yB + 1 + bh / 2))
     # item vectors from encoder into VBPR
     b.append(_arrow(xs[2] + bw * 0.75, yA + 1 + bh, xs[3] + 4, yB + 0.6))
-    b.append(rich(xs[2] + bw * 0.83 + 4.5, yA + bh + 4.4, "item vectors *v*_{i}", 6.0, family=SERIF, fill="#333"))
+    b.append(rich(xs[2] + bw * 0.71, yA + bh + 3.9, "item vectors *v*_{i}", 5.8, anchor="end", family=SERIF, fill="#333"))
     # demo layer
-    yD = 39.0
+    yD = 34.5
     b.append(f'<rect x="2" y="{yD:.2f}" width="178" height="8.5" rx="1.2" fill="#fafafa" stroke="{MUTED}" '
              'stroke-width="0.25" stroke-dasharray="1.2 0.8"/>')
     b.append(rich(91, yD + 3.4, "Presentation layer — demo only, not scored offline", 6.8, anchor="middle",
@@ -254,7 +254,7 @@ def fig_architecture() -> str:
     b.append(_arrow(xs[3] + 22, yA + 1 + bh, xs[3] + 22, yB + 0.6))
     b.append(_arrow(xs[3] + 22, yB + 1 + bh, xs[3] + 22, yD - 0.4))
     # row C: explanation (workstream C)
-    yC = 52.0
+    yC = 46.5
     b.append(rich(1.0, yC - 0.6, "C · explanation (RQ3)", 6.2, bold=True, fill=C_BLUE))
     b += _box(xs[1], yC, bw, bh, "LLM explanation", ["catalogue fields A_{i} → e_{i}"])
     b += _box(xs[2], yC, bw, bh, "Claim verifier", ["split C(e_{i}), check vs. A_{i}",
@@ -284,9 +284,9 @@ def fig_summary(rq1: dict, rq2: dict, rq3: dict | None) -> str:
     """Three panels: (a) RQ1 Recall@10 with 95% CI; (b) RQ2 MAP@10 ± std; (c) RQ3 verdict shares.
     rq1: {crop_label: (clip, (lo, hi), fclip, (lo, hi))}; rq2: {label: (mean, std)};
     rq3: {"rows": [(label, supported, unsupported, not_checkable)]} or None."""
-    W, H = 182.0, 42.0
+    W, H = 182.0, 39.0
     b = []
-    base, ph = 33.5, 24.0
+    base, ph = 30.5, 21.5
     # (a) RQ1
     x0 = 12.0
     vmax = max(v[3][1] for v in rq1.values()) * 1.15
@@ -332,24 +332,24 @@ def fig_summary(rq1: dict, rq2: dict, rq3: dict | None) -> str:
     b.append(rich(x0 - 6, 3.5, "(c) RQ3 claim verdicts", 6.8, bold=True))
     if rq3:
         rows = rq3["rows"]
-        bar_w = 38.0
-        y = 9.0
+        bar_w = 40.0
+        y = 7.0
         for lab, sup, uns, nc in rows:
             tot = sup + uns + nc
-            b.append(rich(x0 - 6, y + 1.2, lab, 5.9))
+            b.append(rich(x0 - 6, y + 1.2, lab, 5.7))
             xx = x0 - 6
             for v, col in ((sup, C_BLUE), (uns, C_ORNG), (nc, C_GREY)):
                 w = bar_w * v / tot
-                b.append(f'<rect x="{xx:.2f}" y="{y + 2.2:.2f}" width="{w:.2f}" height="4.2" fill="{col}"/>')
+                b.append(f'<rect x="{xx:.2f}" y="{y + 2.0:.2f}" width="{w:.2f}" height="3.6" fill="{col}"/>')
                 if w > 5:
-                    b.append(rich(xx + w / 2, y + 5.3, f"{100 * v / tot:.0f}%", 5.6, anchor="middle", fill="#ffffff",
+                    b.append(rich(xx + w / 2, y + 4.8, f"{100 * v / tot:.0f}%", 5.3, anchor="middle", fill="#ffffff",
                                   bold=True))
                 xx += w
-            y += 11.0
+            y += 8.6
         for k, (lab, col) in enumerate((("supported", C_BLUE), ("unsupported", C_ORNG), ("not checkable", C_GREY))):
-            ly = base - 3.0 + k * 3.4
-            b.append(f'<rect x="{x0 - 6:.2f}" y="{ly - 1.9:.2f}" width="2.2" height="2.2" fill="{col}"/>')
-            b.append(rich(x0 - 3, ly, lab, 5.8))
+            lx = x0 - 6 + k * 14.5
+            b.append(f'<rect x="{lx:.2f}" y="{base + 5.3:.2f}" width="2.2" height="2.2" fill="{col}"/>')
+            b.append(rich(lx + 3, base + 7.2, lab, 5.6))
     else:
         b.append(rich(x0 + 13, 24, "LLM run pending", 6.5, anchor="middle", fill=MUTED))
     return _svg(W, H, b)

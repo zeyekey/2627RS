@@ -1,0 +1,12 @@
+# Local run on the team laptop (RTX 3050 Laptop, 4 GB): Qwen3-4B in 4-bit so it fits in VRAM.
+# Same model, prompt, temperature and token budget as configs/rq3_model.yaml; only quantisation differs.
+model_id: Qwen/Qwen3-4B
+revision: null
+dtype: float16
+quantisation: 4bit  # none | 8bit | 4bit
+max_new_tokens: 160
+batch_size: 1
+device_map: auto
+enable_thinking: false
+temperature: 0.0
+seed: 42

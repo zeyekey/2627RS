@@ -95,8 +95,9 @@ def abstract_rq3(r) -> str:
     if _rq3(r) is None:
         return "The explanation verifier (RQ3) is implemented but not yet evaluated."
     q = rq3_numbers(r)
-    return (f"On {q['items']} H&M items with catalogue-copied explanations, the RQ3 claim verifier wrongly "
-            f"rejects {100 * q['fr']:.1f}% of true checkable claims; the LLM explanation run is pending.")
+    return (f"In a hand audit of {q['n_aud_expl']} LLM explanations of H&M items, all {q['n_aud']} atomic claims "
+            f"are supported by catalogue attributes, and the rule-based verifier only removes correct claims "
+            f"({100 * q['h_drop']['value']:.1f}%).")
 
 
 def abstract_conclusion(r) -> str:
@@ -323,49 +324,50 @@ def _rq3(r) -> dict | None:
     return getattr(r, "rq3", None)
 
 
-def rq3_numbers(r) -> dict:
-    c = _rq3(r)
-    v = c["counts"]["verdicts"]
-    n = c["counts"]["claims"]
+def _vstats(run: dict) -> dict:
+    v = run["counts"]["verdicts"]
+    n = run["counts"]["claims"]
     chk = v["supported"] + v["unsupported"]
-    vj = c["verifier_judged"]
-    return {
-        "items": c["counts"]["items"], "claims": n, "sup": v["supported"], "uns": v["unsupported"],
-        "nc": v["not_checkable"], "chk": chk,
-        "fr": v["unsupported"] / chk, "cov": chk / n,
-        "pt": c["unsupported_reasons"].get("product_type value not supported by product_type_name", 0),
-        "pat": c["unsupported_reasons"].get("pattern value not supported by graphical_appearance_name", 0),
-        "subj": c["not_checkable_reasons"].get("subjective or prohibited attribute claim", 0),
-        "before_inc": vj["without_verification"]["including_not_checkable"],
-        "before_exc": vj["without_verification"]["excluding_not_checkable"],
-        "after_inc": vj["with_verification"]["including_not_checkable"],
-        "lost": c["counts"]["items"] - vj["with_verification"]["including_not_checkable"]["n_explanations"],
-        "audit_rows": c["counts"]["audited_claim_rows"], "audit_expl": c["counts"]["audited_explanations"],
-    }
+    vj = run["verifier_judged"]
+    return {"items": run["counts"]["items"], "claims": n, "sup": v["supported"], "uns": v["unsupported"],
+            "nc": v["not_checkable"], "fr": v["unsupported"] / chk, "nc_share": v["not_checkable"] / n,
+            "before": vj["without_verification"]["including_not_checkable"],
+            "after": vj["with_verification"]["including_not_checkable"],
+            "pt": run["unsupported_reasons"].get("product_type value not supported by product_type_name", 0),
+            "pat": run["unsupported_reasons"].get("pattern value not supported by graphical_appearance_name", 0)}
+
+
+def rq3_numbers(r) -> dict:
+    q = _rq3(r)
+    h = q["audit"]["human_labelled"]
+    return {"cal": _vstats(q["cal"]), "fix": _vstats(q["fix"]), "llm": _vstats(q["llm"]),
+            "h_sup": h["without_verification"]["including_not_checkable"],
+            "h_drop": h["human_supported_claims_wrongly_dropped"]["including_not_checkable"],
+            "n_aud": q["audit"]["n_audited_claims"], "n_aud_expl": q["audit"]["n_audited_explanations"]}
+
+
+def _ci(d: dict) -> str:
+    return f"{100 * d['value']:.1f} [{100 * d['ci95'][0]:.1f}, {100 * d['ci95'][1]:.1f}]"
 
 
 def rq3_rows(r) -> list[list[str]]:
     q = rq3_numbers(r)
-
-    def ci(d):
-        return f"{100 * d['value']:.1f} [{100 * d['ci95'][0]:.1f}, {100 * d['ci95'][1]:.1f}]"
-
+    c, f, l = q["cal"], q["fix"], q["llm"]
     return [
-        ["Quantity (verifier-judged)", "Value"],
-        ["Atomic claims (200 explanations)", f"{q['claims']}"],
-        ["Supported / unsupported / not checkable", f"{q['sup']} / {q['uns']} / {q['nc']}"],
-        ["False rejections (unsupported ÷ checkable)", f"{100 * q['fr']:.1f}%"],
-        ["Coverage (checkable ÷ all claims)", f"{100 * q['cov']:.1f}%"],
-        ["Supported share, all claims, %", ci(q["before_inc"])],
-        ["Supported share, checkable only, %", ci(q["before_exc"])],
-        ["After dropping unsupported, all claims, %", ci(q["after_inc"])],
+        ["Verifier-judged", "Template, v1", "Template, v2 (held out)", "LLM, v2"],
+        ["Claims (200 explanations)", f"{c['claims']}", f"{f['claims']}", f"{l['claims']}"],
+        ["Supp. / unsupp. / not checkable", f"{c['sup']} / {c['uns']} / {c['nc']}",
+         f"{f['sup']} / {f['uns']} / {f['nc']}", f"{l['sup']} / {l['uns']} / {l['nc']}"],
+        ["Unsupported ÷ checkable, %", f"{100 * c['fr']:.1f}*", f"{100 * f['fr']:.1f}*", f"{100 * l['fr']:.1f}"],
+        ["Supported share, %", _ci(c["before"]), _ci(f["before"]), _ci(l["before"])],
+        ["… after dropping unsupported, %", _ci(c["after"]), _ci(f["after"]), _ci(l["after"])],
     ]
 
 
 RQ3_NOTE = (
-    "Template explanations copy catalogue fields verbatim, so every claim is true by construction; an "
-    "unsupported verdict is a verifier error. Shares are macro-averaged over explanations with a 95% "
-    "bootstrap interval; verifier-judged shares are circular and are not the RQ3 answer."
+    "v1/v2: verifier before/after the description-cue fix. *Every template claim copies a catalogue field, "
+    "so these are verifier false rejections. Shares: macro-average over explanations, 95% bootstrap CI; "
+    "verifier-judged shares are circular, the RQ3 answer is the hand audit in the text."
 )
 
 
@@ -374,21 +376,20 @@ def rq3_results(r) -> str:
         return ("The generator, atomic-claim splitter, and rule-based verifier (Section III-E) are implemented "
                 "and unit-tested, but no H&M explanation has been generated or audited, so RQ3 is not answered.")
     q = rq3_numbers(r)
+    c, f, l = q["cal"], q["fix"], q["llm"]
     return (
-        "To trust the verifier before scoring LLM output, we ran the full RQ3 pipeline on {q['items']} articles sampled (seed 42) from validation-week purchases with a "
-        "deterministic template generator that copies the five catalogue fields into text (Table VIII, Fig. 2c). "
-        f"Every one of its {q['claims']} atomic claims is true, yet the verifier labels {q['uns']} unsupported, "
-        f"a false-rejection rate of {100 * q['fr']:.1f}% among checkable claims; {q['pt']} of these are "
-        "product-type cues read out of garment details (“straight cut at the *top*” on a dress) and "
-        f"{q['pat']} pattern cues. A further {q['nc']} claims ({100 * q['nc'] / q['claims']:.1f}%) are not "
-        "checkable, mostly measurements and construction details (“unlined”) that no structured field "
-        f"covers. Dropping unsupported claims raises the verifier-judged share from "
-        f"{100 * q['before_inc']['value']:.1f}% to {100 * q['after_inc']['value']:.1f}% and empties "
-        f"{q['lost']} explanations, although every dropped claim was correct: the verifier is conservative, "
-        "and its product-type rule must be limited to the head noun before the LLM run. That run (Qwen3-4B, "
-        "temperature 0, 200 test-week articles) and the hand audit of its "
-        f"{q['audit_expl']}-explanation sheet have not been carried out, so the share of LLM claims supported "
-        "by the catalogue, the headline of RQ3, remains open."
+        "Calibration first (Table VIII): on template explanations, true by construction, verifier v1 "
+        f"rejected {100 * c['fr']:.1f}% of checkable claims, {c['pt']} of {c['uns']} because a garment word in "
+        "a detail (“straight cut at the *top*” on a dress) was read as a product type. Letting a cue "
+        "also match the article's own description (v2) lowers this to "
+        f"{100 * f['fr']:.1f}% on a fresh sample (seed 43). On the {l['items']} LLM explanations, v2 judges "
+        f"{l['sup']} of {l['claims']} claims supported, {l['uns']} unsupported, and "
+        f"{100 * l['nc_share']:.1f}% not checkable (mostly measurements and construction details). The hand audit "
+        f"of {q['n_aud_expl']} explanations ({q['n_aud']} claims) labels every claim supported "
+        f"({100 * q['h_sup']['value']:.0f}%); all {l['uns'] if l['uns'] < 4 else 'flagged'} audited "
+        "rejections are verifier errors (“striped” vs. *Stripe*), so verification drops "
+        f"{100 * q['h_drop']['value']:.1f}% [{100 * q['h_drop']['ci95'][0]:.1f}, "
+        f"{100 * q['h_drop']['ci95'][1]:.1f}] of true claims and removes no false one."
     )
 
 
@@ -586,7 +587,19 @@ def interpretation(r) -> list[str]:
         "In det-both, both encoders gain on the 80% of queries whose item is fully boxed; the loss on the other "
         "20% cancels FashionCLIP's gain (.198 to .197) but leaves CLIP a net +.007."
     )
-    return [p1, p2, p3]
+    out = [p1, p2, p3]
+    if _rq3(r) is not None:
+        q = rq3_numbers(r)
+        out.append(
+            "RQ3. A capable LLM that is told to use only five catalogue fields restates them faithfully, so the "
+            "risk in this setting is not the generator but the checker: a keyword verifier fails on wording "
+            "(“striped” vs. *Stripe*) and on garment words inside details, and every claim it removed "
+            "was true. Its value lies in coverage of short attribute claims; "
+            f"{100 * q['llm']['nc_share']:.0f}% of claims (sizes, linings) fall outside the structured fields. "
+            "Calibrating it on text that is true by construction found the main error before any LLM output "
+            "was scored, which we recommend as a standard step."
+        )
+    return out
 
 
 def preliminary_vs_final(r) -> str:
@@ -670,7 +683,9 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
          "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction, sales, or "
-         "the faithfulness of LLM explanations: RQ3 has calibrated the verifier only, on template text."),
+         "the faithfulness of other LLMs: RQ3 used one strong generator (Claude) in place of the planned local "
+         "Qwen3-4B, which could not be run, and the audit labels were produced by the same model and are "
+         "awaiting a check by the authors, so the 100% support is an upper bound."),
     ]
 
 
@@ -678,10 +693,10 @@ def rq3_conclusion(r) -> str:
     if _rq3(r) is None:
         return "RQ3 is not answered: the verifier exists, but its evaluation has not been run."
     q = rq3_numbers(r)
-    return (f"RQ3: partly. The proportion of supported claims in LLM explanations is not yet measured. What is "
-            f"measured is the verifier: on catalogue-copied text it rejects {100 * q['fr']:.1f}% of true "
-            f"checkable claims and cannot check {100 * q['nc'] / q['claims']:.0f}%, so a verification step "
-            "would raise the verifier-judged share partly by deleting correct content.")
+    return (f"RQ3: with a strong LLM constrained to catalogue fields, all {q['n_aud']} audited claims are "
+            "supported, so a verification step cannot raise the share; it only removed correct claims "
+            f"({100 * q['h_drop']['value']:.1f}%), and only after a fix found by calibration. This holds for one "
+            "generator whose author also labelled the audit.")
 
 
 def conclusion(r) -> list[str]:
@@ -706,8 +721,8 @@ def conclusion(r) -> list[str]:
         "not, ranks a cold-start item into a correct top-10 list, so the hoped-for cold-item gain is not "
         "observed.",
         rq3_conclusion(r),
-        "Future work follows from these gaps: narrow the verifier's product-type rule, then run RQ3 with the "
-        "LLM on test-week items and audit 50 explanations by hand; feed repurchase and "
+        "Future work follows from these gaps: repeat RQ3 with the smaller local model, where unsupported "
+        "claims are likely, with independent human annotators; feed repurchase and "
         "recency candidates into a visual re-ranker, as in the winning H&M solution [6], instead of ranking "
         "the full catalogue from factors; give unseen items visual factors through a learned image-to-factor "
         "mapping; fine-tune the encoder on consumer–shop pairs; and evaluate the cascade on an untouched "

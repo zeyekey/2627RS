@@ -434,9 +434,12 @@ def add_svg(run, svg: str, width_mm: float, name: str) -> None:
     SVG_ASSETS.mkdir(parents=True, exist_ok=True)
     svg_path = SVG_ASSETS / f"{name}.svg"
     svg_path.write_text(svg, encoding="utf-8")
-    png_path = SVG_ASSETS / "png_fallback" / f"{name}.png"
-    report_svg.to_png(svg, png_path)
-    run.add_picture(str(png_path), width=Mm(width_mm))
+    # Word requires a bitmap fallback next to an svgBlip; it lives only inside the .docx, never on disk,
+    # and the PDF export uses the SVG (no raster image in the PDF).
+    import io
+    import cairosvg
+    fallback = io.BytesIO(cairosvg.svg2png(bytestring=svg.encode("utf-8"), dpi=300))
+    run.add_picture(fallback, width=Mm(width_mm))
     doc_part = run.part
     _svg_counter[0] += 1
     part = Part(PackURI(f"/word/media/vector{_svg_counter[0]}.svg"), "image/svg+xml", svg.encode("utf-8"),

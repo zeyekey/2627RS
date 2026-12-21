@@ -1,25 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="32.71mm" viewBox="0 0 88.900 32.712">
+<svg xmlns="http://www.w3.org/2000/svg" width="88.90mm" height="34.26mm" viewBox="0 0 88.900 34.258">
 <line x1="0" x2="88.900" y1="0.3" y2="0.3" stroke="#1a1a1a" stroke-width="0.35"/>
-<rect x="0" y="0.300" width="88.900" height="4.014" fill="#dde3ec"/>
-<text x="1.000" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Quantity (verifier-judged)</tspan></text>
-<text x="73.450" y="3.123" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Value</tspan></text>
-<line x1="0" x2="88.900" y1="4.314" y2="4.314" stroke="#1a1a1a" stroke-width="0.18"/>
-<text x="1.000" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Atomic claims (200 explanations)</text>
-<text x="73.450" y="7.137" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">687</text>
-<rect x="0" y="8.328" width="88.900" height="4.014" fill="#eef1f5"/>
-<text x="1.000" y="11.151" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Supported / unsupported / not checkable</text>
-<text x="73.450" y="11.151" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">479 / 95 / 113</text>
-<text x="1.000" y="15.165" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">False rejections (unsupported ÷ checkable)</text>
-<text x="73.450" y="15.165" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">16.6%</text>
-<rect x="0" y="16.356" width="88.900" height="4.014" fill="#eef1f5"/>
-<text x="1.000" y="19.179" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Coverage (checkable ÷ all claims)</text>
-<text x="73.450" y="19.179" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">83.6%</text>
-<text x="1.000" y="23.193" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Supported share, all claims, %</text>
-<text x="73.450" y="23.193" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">69.7 [66.0, 73.7]</text>
-<rect x="0" y="24.384" width="88.900" height="4.014" fill="#eef1f5"/>
-<text x="1.000" y="27.207" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">Supported share, checkable only, %</text>
-<text x="73.450" y="27.207" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">83.4 [80.0, 86.6]</text>
-<text x="1.000" y="31.221" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="start">After dropping unsupported, all claims, %</text>
-<text x="73.450" y="31.221" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.469" fill="#1a1a1a" text-anchor="middle">80.9 [77.9, 83.9]</text>
-<line x1="0" x2="88.900" y1="32.412" y2="32.412" stroke="#1a1a1a" stroke-width="0.35"/>
+<rect x="0" y="0.300" width="88.900" height="6.512" fill="#dde3ec"/>
+<text x="1.000" y="4.313" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start"><tspan font-weight="bold">Verifier-judged</tspan></text>
+<text x="36.400" y="4.313" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Template, v1</tspan></text>
+<text x="57.400" y="2.961" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">Template, v2 (held</tspan></text>
+<text x="57.400" y="5.666" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">out)</tspan></text>
+<text x="78.400" y="4.313" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle"><tspan font-weight="bold">LLM, v2</tspan></text>
+<line x1="0" x2="88.900" y1="6.812" y2="6.812" stroke="#1a1a1a" stroke-width="0.18"/>
+<text x="1.000" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Claims (200 explanations)</text>
+<text x="36.400" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">687</text>
+<text x="57.400" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">661</text>
+<text x="78.400" y="9.472" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">551</text>
+<rect x="0" y="10.617" width="88.900" height="6.512" fill="#eef1f5"/>
+<text x="1.000" y="13.278" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Supp. / unsupp. / not</text>
+<text x="1.000" y="15.984" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">checkable</text>
+<text x="36.400" y="14.631" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">479 / 95 / 113</text>
+<text x="57.400" y="14.631" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">563 / 11 / 87</text>
+<text x="78.400" y="14.631" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">462 / 19 / 70</text>
+<text x="1.000" y="19.790" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Unsupported ÷</text>
+<text x="1.000" y="22.495" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">checkable, %</text>
+<text x="36.400" y="21.142" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">16.6*</text>
+<text x="57.400" y="21.142" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">1.9*</text>
+<text x="78.400" y="21.142" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">4.0</text>
+<rect x="0" y="23.641" width="88.900" height="3.806" fill="#eef1f5"/>
+<text x="1.000" y="26.301" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">Supported share, %</text>
+<text x="36.400" y="26.301" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">69.7 [66.0, 73.7]</text>
+<text x="57.400" y="26.301" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">85.2 [82.7, 87.7]</text>
+<text x="78.400" y="26.301" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">83.8 [80.6, 87.1]</text>
+<text x="1.000" y="30.107" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">… after dropping</text>
+<text x="1.000" y="32.813" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="start">unsupported, %</text>
+<text x="36.400" y="31.460" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">80.9 [77.9, 83.9]</text>
+<text x="57.400" y="31.460" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">86.6 [84.2, 89.0]</text>
+<text x="78.400" y="31.460" font-family="Calibri, Carlito, 'Liberation Sans', Arial, sans-serif" font-size="2.293" fill="#1a1a1a" text-anchor="middle">86.8 [83.8, 89.8]</text>
+<line x1="0" x2="88.900" y1="33.958" y2="33.958" stroke="#1a1a1a" stroke-width="0.35"/>
 </svg>

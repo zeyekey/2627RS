@@ -306,6 +306,10 @@ def _category_status(
         return "unsupported", present_fields, f"negated {category} claim conflicts with positive catalogue evidence"
 
     known_in_evidence = _evidence_terms(evidence_values, category, synonyms)
+    if category != "detail" and evidence.detail_desc:
+        # A cue the article's own description states (“straight cut at the top” on a dress) restates
+        # catalogue text; it does not contradict the structured field (fix after the v1.0 calibration run).
+        known_in_evidence |= _terms_in_text(evidence.detail_desc, category, synonyms)
     contradicted = sorted(term for term in candidates if term not in known_in_evidence)
     if contradicted:
         return "unsupported", present_fields, f"{category} value not supported by {', '.join(present_fields)}"

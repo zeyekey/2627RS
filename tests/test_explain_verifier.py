@@ -124,3 +124,15 @@ def test_fit_neutral_construction_fact_can_match_detail_description() -> None:
     result = RuleBasedVerifier().verify(_claim("It has two pockets"), evidence)
 
     assert result.verdict == "supported"
+
+
+def test_cue_stated_in_own_description_is_supported() -> None:
+    evidence = _evidence(detail_desc="Fitted dress. Straight cut at the top and a zip at the back.")
+    verdict = RuleBasedVerifier().verify(_claim("Straight cut at the top"), evidence)
+    assert verdict.verdict == "supported"
+
+
+def test_product_type_absent_from_type_and_description_stays_unsupported() -> None:
+    evidence = _evidence(detail_desc="Fitted dress with a zip at the back.")
+    verdict = RuleBasedVerifier().verify(_claim("A cotton jacket"), evidence)
+    assert verdict.verdict == "unsupported"

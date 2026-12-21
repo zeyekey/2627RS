@@ -47,6 +47,8 @@ VAL = _ROOT / "outputs" / "rq2_validation"
 REP = _ROOT / "reports"
 RQ3_CAL = REP / "rq3_calibration.json"
 _CAPTION = ["0"]
+import os  # noqa: E402
+FIG2_AT = os.environ.get("FIG2_AT", "none")  # Fig. 2 dropped: it pushed the report past eight pages
 
 
 def caption_table(doc, number: str, title: str) -> None:  # noqa: F811 - remember the number for the SVG name
@@ -102,7 +104,10 @@ class Report:
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
-        self.rq3 = json.loads(RQ3_CAL.read_text(encoding="utf-8")) if RQ3_CAL.exists() else None
+        files = {"cal": "rq3_calibration", "fix": "rq3_calibration_heldout", "llm": "rq3_llm", "audit": "rq3_audit"}
+        paths = {k: REP / f"{v}.json" for k, v in files.items()}
+        self.rq3 = ({k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
+                    if all(p.exists() for p in paths.values()) else None)
 
     # ----------------------------------------------------------- accessors
     def has(self, variant: str) -> bool:
@@ -264,7 +269,7 @@ class Report:
         heading2(doc, "A", "Experimental Setup")
         para(doc, T.SETUP_INTRO)
         caption_table(doc, "III", "Experimental setup (H&M validation week; DeepFashion test split)")
-        table(doc, T.setup_rows(self), [17, 71.9], align=["l", "l"], size=6.5)
+        table(doc, T.setup_rows(self), [16, 72.9], align=["l", "l"], size=6.2)
         heading2(doc, "B", "Metrics")
         para(doc, T.metrics_text(self))
         equation(doc, T.GINI_EQ, 6)
@@ -292,8 +297,13 @@ class Report:
                 self.ms(v, "novelty@20", nd=2, scale=1.0),
             ])
         table(doc, rows, [27, 22, 22, 22, 20, 20, 25, 20], size=7, note=T.table5_note(self))
-        self.fig_summary(doc)
+        if FIG2_AT == "after_tables":
+            self.fig_summary(doc)
         start_two_columns(doc)
+        if FIG2_AT == "results_start":
+            start_one_column(doc)
+            self.fig_summary(doc)
+            start_two_columns(doc)
         heading2(doc, "C", "Results")
         para(doc, T.results_intro(self))
         for text in T.rq2_results(self):
@@ -323,9 +333,9 @@ class Report:
         for text in T.rq1_results(self):
             bullet(doc, text)
         if self.rq3 is not None:
-            caption_table(doc, "VIII", "RQ3 verifier calibration on catalogue-copied explanations "
-                                       "(200 H&M validation-week articles, seed 42)")
-            table(doc, T.rq3_rows(self), [58, 30.9], align=["l", "c"], size=7, note=T.RQ3_NOTE)
+            caption_table(doc, "VIII", "RQ3 claim verdicts on 200 H&M validation-week articles per run "
+                                       "(template = catalogue copy; LLM = Claude)")
+            table(doc, T.rq3_rows(self), [25.9, 21, 21, 21], size=6.5, note=T.RQ3_NOTE)
         run_in(doc, "RQ3", T.rq3_results(self))
         heading2(doc, "D", "Ablation (Protocol Item 8)")
         para(doc, T.ablation_intro(self))
@@ -351,9 +361,12 @@ class Report:
                for v in ("popularity", "repurchase", "als", "bpr", "vbpr")}
         rq3 = None
         if self.rq3 is not None:
-            v = self.rq3["counts"]["verdicts"]
-            rq3 = {"rows": [("verifier calibration (template)", v["supported"], v["unsupported"],
-                             v["not_checkable"])]}
+            rows = []
+            for key, lab in (("cal", "template, verifier v1"), ("fix", "template, verifier v2"),
+                             ("llm", "LLM (Claude), verifier v2")):
+                v = self.rq3[key]["counts"]["verdicts"]
+                rows.append((lab, v["supported"], v["unsupported"], v["not_checkable"]))
+            rq3 = {"rows": rows}
         svg = report_svg.fig_summary(rq1, rq2, rq3)
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -367,6 +380,10 @@ class Report:
         para(doc, T.FIG2_CAPTION, indent=False, size=8, line=9.5, space_after=4)
 
     def section_discussion(self, doc) -> None:
+        if FIG2_AT == "before_discussion":
+            start_one_column(doc)
+            self.fig_summary(doc)
+            start_two_columns(doc)
         heading1(doc, "V", "Discussion")
         heading2(doc, "A", "Interpretation")
         for text in T.interpretation(self):

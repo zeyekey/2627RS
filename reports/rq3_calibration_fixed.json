@@ -1,0 +1,81 @@
+{
+  "label": "calibration_after_fix",
+  "provenance": {
+    "period": "validation",
+    "seed": 42,
+    "date_utc": "2026-12-21T14:13:06.659106+00:00",
+    "git_commit": "0c7ec2a2b08679ea9f78be71c40b1e6aa2943e7d",
+    "generator": {
+      "generator": "template",
+      "model_id": null,
+      "model_revision": null,
+      "dtype": null,
+      "quantisation": "none",
+      "temperature": 0.0,
+      "max_new_tokens": 0
+    },
+    "use_extra_fields": false,
+    "drop_not_checkable": false,
+    "model_config": {}
+  },
+  "counts": {
+    "items": 200,
+    "explanations": 200,
+    "claims": 687,
+    "kept_claims": 674,
+    "verdicts": {
+      "not_checkable": 113,
+      "supported": 561,
+      "unsupported": 13
+    },
+    "audited_explanations": 50,
+    "audited_claim_rows": 185
+  },
+  "verifier_judged": {
+    "label": "verifier-judged, circular",
+    "without_verification": {
+      "including_not_checkable": {
+        "value": 0.8165938864628821,
+        "ci95": [
+          0.7890917769912112,
+          0.8463935253909621
+        ],
+        "n_explanations": 200
+      },
+      "excluding_not_checkable": {
+        "value": 0.9773519163763066,
+        "ci95": [
+          0.9649730032764425,
+          0.988313856427379
+        ],
+        "n_explanations": 200
+      }
+    },
+    "with_verification": {
+      "including_not_checkable": {
+        "value": 0.8323442136498517,
+        "ci95": [
+          0.8037615161001789,
+          0.8609991741234447
+        ],
+        "n_explanations": 199
+      },
+      "excluding_not_checkable": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "n_explanations": 199
+      }
+    }
+  },
+  "unsupported_reasons": {
+    "product_type value not supported by product_type_name": 12,
+    "negated detail claim conflicts with positive catalogue evidence": 1
+  },
+  "not_checkable_reasons": {
+    "no catalogue-verifiable attribute cue found": 97,
+    "subjective or prohibited attribute claim": 16
+  }
+}

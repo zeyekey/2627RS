@@ -11,8 +11,8 @@ from __future__ import annotations
 import math
 
 TITLE = (
-    "Snap and Match: Evaluating Fashion-Specific Retrieval and Visually-Aware Personalization "
-    "for Open Photo-to-Shop Recommendation"
+    "Evaluating Fashion-Specific Retrieval and Visually-Aware Personalization "
+    "for Photo-to-Shop Recommendation"
 )
 
 AUTHORS = [

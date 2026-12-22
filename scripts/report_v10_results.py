@@ -80,7 +80,7 @@ def abstract(r, g10: dict, d10: dict) -> str:
     ors = [t["odds_ratio"] for t in r.R1]
     return (
         "Shoppers often see a garment in a photograph and cannot find it, or anything like it, in a shop "
-        "they use. We build an open photo-to-shop recommender that detects the garments in a photo, "
+        "they use. We build a reproducible photo-to-shop recommender on public data that detects the garments in a photo, "
         "retrieves catalogue products with a vision–language encoder, and re-ranks them with the shopper's "
         "purchase history and item images. No public dataset links street photographs to retail customers, "
         "so each step is evaluated on its own public data under a leakage-free protocol: consumer-to-shop "

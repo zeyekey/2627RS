@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import hashlib
 from io import BytesIO
 from pathlib import Path
+import tempfile
 from typing import Any
 
 import numpy as np
@@ -39,8 +41,9 @@ def colour_features(image: Image.Image) -> np.ndarray:
 class Catalogue:
     """Keep catalogue metadata in memory and read images only when needed."""
 
-    def __init__(self, data: Path):
+    def __init__(self, data: Path, cache_file: Path | None = None):
         self.data = data
+        self.cache_file = cache_file
         columns = {"article_id", "prod_name", *ATTRIBUTE_COLUMNS}
         frame = pd.read_csv(data / "articles.csv", usecols=lambda col: col in columns,
                             dtype={"article_id": str}, encoding="utf-8")
@@ -100,12 +103,27 @@ class Catalogue:
     def preview_search(self, image: Image.Image, k: int, progress=None) -> list[dict[str, Any]]:
         """Search the deterministic local image sample using colour histograms."""
         if self._preview is None:
+            fingerprint = self._preview_fingerprint() if self.cache_file else None
+            if self.cache_file and self.cache_file.is_file():
+                try:
+                    with np.load(self.cache_file, allow_pickle=False) as saved:
+                        keys = saved["keys"].tolist()
+                        vectors = saved["vectors"]
+                        if (str(saved["fingerprint"].item()) == fingerprint and keys
+                                and set(keys).issubset(self.pool)
+                                and vectors.shape == (len(keys), 192)
+                                and np.all(np.isfinite(vectors))):
+                            self._preview = keys, vectors
+                except (OSError, ValueError, KeyError, EOFError):
+                    pass
+        if self._preview is None:
             keys, vectors = [], []
             for n, key in enumerate(self.pool):
                 if progress and n % 50 == 0:
                     progress(f"Building the colour preview index: {n}/{len(self.pool)} images.")
                 try:
                     with Image.open(self.image_path(key)) as source:
+                        source.draft("RGB", (96, 96))
                         vectors.append(colour_features(source))
                         keys.append(key)
                 except (OSError, ValueError):
@@ -113,6 +131,8 @@ class Catalogue:
             if not vectors:
                 raise ValueError("No readable catalogue images found")
             self._preview = keys, np.stack(vectors)
+            if self.cache_file:
+                self._save_preview(fingerprint, *self._preview)
         keys, vectors = self._preview
         scores = vectors @ colour_features(image)
         order = np.argsort(-scores, kind="stable")[:k]
@@ -120,6 +140,29 @@ class Catalogue:
             {"article_id": keys[int(i)], "visual_score": float(scores[i]), "rank": rank}
             for rank, i in enumerate(order, 1)
         ]
+
+    def _preview_fingerprint(self) -> str:
+        digest = hashlib.sha256(b"colour-preview-v2")
+        digest.update(str(self.data.resolve()).encode("utf-8"))
+        for key in self.pool:
+            try:
+                stat = self.image_path(key).stat()
+                digest.update(f"{key}:{stat.st_size}:{stat.st_mtime_ns}".encode("ascii"))
+            except OSError:
+                digest.update(key.encode("ascii"))
+        return digest.hexdigest()
+
+    def _save_preview(self, fingerprint: str, keys: list[str], vectors: np.ndarray) -> None:
+        """Write an atomic local cache under the ignored outputs directory."""
+        try:
+            self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=self.cache_file.parent, suffix=".npz", delete=False) as tmp:
+                temp_path = Path(tmp.name)
+                np.savez(tmp, fingerprint=np.asarray(fingerprint), keys=np.asarray(keys), vectors=vectors)
+            temp_path.replace(self.cache_file)
+        except OSError:
+            if "temp_path" in locals():
+                temp_path.unlink(missing_ok=True)
 
     def evidence(self, key: str) -> ArticleEvidence:
         key = article_key(key)

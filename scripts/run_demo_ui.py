@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -19,6 +20,12 @@ from typing import Callable
 from urllib.parse import urlsplit
 import uuid
 import webbrowser
+
+# Limit numerical thread pools before NumPy or Torch is imported.
+CPU_THREADS = max(1, min(4, int(os.environ.get("PHOTO_SHOP_THREADS", "2"))))
+for _variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                  "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ[_variable] = str(CPU_THREADS)
 
 from PIL import Image, ImageOps
 
@@ -34,6 +41,21 @@ MAX_BODY = 12 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 
 
+class LocalDemoServer(ThreadingHTTPServer):
+    """Prevent multiple Windows demo servers from sharing the same port."""
+
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+class JobCancelled(Exception):
+    """Raised at a safe checkpoint when a user cancels a job."""
+
+
 class Jobs:
     """Run one expensive operation at a time and retain a small status history."""
 
@@ -41,6 +63,7 @@ class Jobs:
         self.lock = threading.Lock()
         self.records: dict[str, dict] = {}
         self.active: str | None = None
+        self.cancel_event = threading.Event()
 
     def start(self, action: Callable) -> str:
         with self.lock:
@@ -48,20 +71,28 @@ class Jobs:
                 raise ValueError("Another operation is running. Please wait for it to finish.")
             job_id = uuid.uuid4().hex
             self.active = job_id
+            self.cancel_event.clear()
             self.records[job_id] = {"state": "running", "message": "Starting", "result": None}
             if len(self.records) > 12:
                 oldest = next(iter(self.records))
                 del self.records[oldest]
 
         def progress(message: str):
+            if self.cancel_event.is_set():
+                raise JobCancelled()
             with self.lock:
                 self.records[job_id]["message"] = message
 
         def run():
             try:
                 result = action(progress)
+                if self.cancel_event.is_set():
+                    raise JobCancelled()
                 with self.lock:
                     self.records[job_id].update(state="done", message="Completed", result=result)
+            except JobCancelled:
+                with self.lock:
+                    self.records[job_id].update(state="cancelled", message="Stopped", result=None)
             except Exception as exc:
                 with self.lock:
                     self.records[job_id].update(state="error", message=str(exc), result=None)
@@ -71,6 +102,14 @@ class Jobs:
 
         threading.Thread(target=run, daemon=True).start()
         return job_id
+
+    def cancel(self, job_id: str) -> bool:
+        with self.lock:
+            if self.active != job_id:
+                return False
+            self.cancel_event.set()
+            self.records[job_id]["message"] = "Stopping at the next safe checkpoint."
+            return True
 
     def get(self, job_id: str) -> dict:
         with self.lock:
@@ -109,9 +148,23 @@ def validation_check(kind: str, data: Path, progress: Callable) -> dict:
     with subprocess.Popen([sys.executable, "-u", *commands[kind]], cwd=ROOT, env=env,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True, encoding="utf-8", errors="replace") as process:
-        for line in process.stdout:
-            lines.append(line.rstrip())
-        code = process.wait()
+        try:
+            while True:
+                try:
+                    output, _ = process.communicate(timeout=1)
+                    lines.extend(output.splitlines())
+                    break
+                except subprocess.TimeoutExpired:
+                    progress("Running " + kind + ". Data checks can take several minutes.")
+        except JobCancelled:
+            process.terminate()
+            try:
+                process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.communicate()
+            raise
+        code = process.returncode
     return {"kind": kind, "exit_code": code, "log": "\n".join(lines),
             "summaries": saved_checks() if code == 0 else {}}
 
@@ -253,6 +306,9 @@ def handler_for(service: DemoService, jobs: Jobs):
                     if kind not in {"pytest", "rq2", "rq3"}:
                         raise ValueError("Unknown check")
                     job_id = jobs.start(lambda progress: validation_check(kind, service.data, progress))
+                elif path == "/api/cancel":
+                    self.send_json(200, {"cancelled": jobs.cancel(str(body.get("job_id", "")))})
+                    return
                 else:
                     self.send_json(404, {"error": "Not found"})
                     return
@@ -270,6 +326,9 @@ def main():
     parser.add_argument("--vectors", type=Path, default=os.environ.get("PHOTO_SHOP_VECTORS"))
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--prepare-preview", action="store_true", help="build the local preview cache and exit")
+    parser.add_argument("--enable-llm", action="store_true", help="Compatibility flag. Language models are available by default.")
+    parser.add_argument("--allow-cpu-llm", action="store_true", help="Compatibility flag. CPU inference is available by default.")
     args = parser.parse_args()
     vectors = args.vectors
     if vectors is None:
@@ -278,8 +337,14 @@ def main():
             if (candidate / "fashionclip_vectors_fp16.npy").is_file():
                 vectors = candidate
                 break
-    service = DemoService(args.data.resolve(), Path(vectors).resolve() if vectors else None, ROOT)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(service, Jobs()))
+    service = DemoService(args.data.resolve(), Path(vectors).resolve() if vectors else None, ROOT,
+                          cache_file=ROOT / "outputs" / "demo_ui" / "cache" / "colour_preview.npz",
+                          enable_llm=True)
+    if args.prepare_preview:
+        service.catalogue.preview_search(Image.new("RGB", (64, 64), "white"), 1, print)
+        print("Local preview cache ready.")
+        return
+    server = LocalDemoServer(("127.0.0.1", args.port), handler_for(service, Jobs()))
     url = f"http://127.0.0.1:{server.server_address[1]}"
     print("Photo-to-Shop local demo: " + url, flush=True)
     print("Press Ctrl+C to stop.", flush=True)

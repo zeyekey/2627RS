@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
-const state = { source: null, photo: null, objectUrl: null, busy: false, status: null };
+const state = { source: null, photo: null, objectUrl: null, busy: false, status: null, job: null };
 const labels = {
   visual: "Visual only", history_1: "Returning shopper A",
   history_2: "Returning shopper B", cold: "New shopper"
@@ -56,19 +56,39 @@ function chooseSample(item, button) {
 }
 
 async function upload(file) {
-  if (!file) return;
+  if (!file || state.busy) return;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
     status("searchStatus", "Choose a JPG, PNG or WebP below 8 MB.", true);
     return;
   }
-  const data = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1]);
-    reader.onerror = () => reject(new Error("Could not read the image."));
-    reader.readAsDataURL(file);
-  });
+  status("searchStatus", "Preparing a smaller local preview…");
+  setBusy(true);
+  let blob, data;
+  try {
+    const bitmap = await createImageBitmap(file);
+    try {
+      if (bitmap.width * bitmap.height > 25000000) throw new Error("Choose an image below 25 megapixels.");
+      const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      if (!blob) throw new Error("Could not resize the image.");
+    } finally {
+      bitmap.close();
+    }
+    data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = () => reject(new Error("Could not read the image."));
+      reader.readAsDataURL(blob);
+    });
+  } finally {
+    setBusy(false);
+  }
   if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
-  state.objectUrl = URL.createObjectURL(file);
+  state.objectUrl = URL.createObjectURL(blob);
   state.photo = data;
   state.source = null;
   $("photoPreview").src = state.objectUrl;
@@ -86,11 +106,14 @@ function updateOptions() {
   const fashion = $("visual").value !== "preview";
   $("visualHint").textContent = fashion
     ? ($("visual").value === "fashionclip_sample"
-      ? "Builds real FashionCLIP embeddings for up to 600 local images. First use may download weights and take time."
-      : "Uses the full FashionCLIP index and may download model weights on first use.")
+      ? "Builds real FashionCLIP embeddings for 32 images. First use can be slow on CPU."
+      : "Uses the local FashionCLIP index in small memory blocks. First use downloads model weights and can be slow on CPU.")
     : "Fast offline colour matching over up to 600 local catalogue images. This is a preview, not RQ1 evaluation.";
   $("detect").disabled = !fashion;
   const visualOnly = $("profile").value === "visual";
+  $("profileHint").textContent = visualOnly
+    ? "Visual-only mode avoids reading the transactions file."
+    : "First use scans the large transactions file in small blocks. You can stop the operation.";
   $("ranking").disabled = visualOnly;
   $("weightField").hidden = visualOnly || $("ranking").value !== "weighted";
   $("weightValue").textContent = Number($("weight").value).toFixed(2);
@@ -103,11 +126,20 @@ async function runJob(path, body, statusId) {
   const started = Date.now();
   try {
     const { job_id } = await api(path, body);
+    state.job = job_id;
+    document.querySelectorAll(".cancel-job").forEach((button) => {
+      button.hidden = !button.dataset.forStatus || button.dataset.forStatus !== statusId;
+      button.disabled = false;
+    });
     while (true) {
       const job = await api("/api/jobs/" + job_id);
       const seconds = Math.floor((Date.now() - started) / 1000);
       status(statusId, job.state === "running" ? job.message + " · " + seconds + "s" : job.message);
       if (job.state === "error") throw new Error(job.message);
+      if (job.state === "cancelled") {
+        status(statusId, "Operation stopped.");
+        return null;
+      }
       if (job.state === "done") return job.result;
       await new Promise((resolve) => setTimeout(resolve, 900));
     }
@@ -115,6 +147,8 @@ async function runJob(path, body, statusId) {
     status(statusId, error.message, true);
     return null;
   } finally {
+    state.job = null;
+    document.querySelectorAll(".cancel-job").forEach((button) => { button.hidden = true; });
     setBusy(false);
   }
 }
@@ -214,6 +248,20 @@ function renderSummaries(summaries) {
 }
 
 async function init() {
+  const cancelButtons = document.querySelectorAll(".cancel-job");
+  cancelButtons[0].dataset.forStatus = "searchStatus";
+  cancelButtons[1].dataset.forStatus = "checkStatus";
+  cancelButtons.forEach((button) => button.addEventListener("click", async () => {
+    if (!state.job) return;
+    button.disabled = true;
+    try {
+      await api("/api/cancel", { job_id: state.job });
+      status(button.dataset.forStatus, "Stopping at the next safe checkpoint…");
+    } catch (error) {
+      status(button.dataset.forStatus, error.message, true);
+      button.disabled = false;
+    }
+  }));
   document.querySelectorAll(".nav").forEach((button) => button.addEventListener("click", () => {
     const tab = button.dataset.tab;
     $("shop").hidden = tab !== "shop";
@@ -246,6 +294,9 @@ async function init() {
     if (result) renderResults(result);
   });
   document.querySelectorAll(".run-check").forEach((button) => button.addEventListener("click", async () => {
+    if (button.dataset.kind !== "pytest" && !window.confirm(
+      "This validation check reads the large H&M transactions file and can take several minutes. Continue?"
+    )) return;
     $("checkLog").hidden = true;
     const result = await runJob("/api/check", { kind: button.dataset.kind }, "checkStatus");
     if (result) {
@@ -257,6 +308,10 @@ async function init() {
   }));
   try {
     state.status = await api("/api/status");
+    $("hf").disabled = !state.status.llm_enabled;
+    if (state.status.llm_enabled) {
+      $("modelHint").textContent = "The configured model loads on first use and may download large weights. CPU generation can take a long time.";
+    }
     renderResources(state.status);
     renderReports(state.status.reports);
     renderSummaries(state.status.summaries);

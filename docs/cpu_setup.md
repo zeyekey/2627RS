@@ -59,7 +59,7 @@ This happens once. A slow first run is the download, not the code.
 | What | Default place | Override |
 | --- | --- | --- |
 | H&M `articles.csv`, `transactions_train.csv` | `data\hm\` | `--data`, or `set HM_DATA=D:\irs_proje` for `11_senaryolar.bat` |
-| H&M vectors (team Drive, `2627RS_hm_vectors`) | `data\hm_vectors\` with `manifest.json` inside | `--vectors`, `set VECTORS=...`, or `PHOTO_SHOP_VECTORS` for the UI |
+| H&M vectors (team Drive, `2627RS_hm_vectors`) | `data\hm_vectors\`, the folder that holds `fashionclip_vectors_fp16.npy` | `--vectors`, `set VECTORS=...`, or `PHOTO_SHOP_VECTORS` for the UI |
 | Your photos | `data\fotolar\` | `--photo` |
 
 `data/` and `outputs/` are ignored by git: H&M files, vectors, photos and outputs

@@ -23,7 +23,7 @@ set EXTRA=
 if /i "%MODEL%"=="repurchase" set EXTRA=--light
 if /i "%MODEL%"=="popularity" set EXTRA=--light
 if /i "%MODEL%"=="vbpr" set EXTRA=--vectors %VECTORS%
-if /i "%MODEL%"=="vbpr" if not exist "%VECTORS%\manifest.json" goto :vektor_yok
+if /i "%MODEL%"=="vbpr" if not exist "%VECTORS%\fashionclip_vectors_fp16.npy" goto :vektor_yok
 if defined PARAMS set EXTRA=%EXTRA% --params-from "%PARAMS%"
 call .venv\Scripts\activate.bat
 set PYTHONUNBUFFERED=1
@@ -59,7 +59,7 @@ echo %PATTERN% bulunamadi. Once 7_foto_aday.bat ile aday listesini olustur.
 pause
 exit /b 1
 :vektor_yok
-echo VBPR icin %VECTORS%\manifest.json gerekli. Takim Drive'indaki hm_vectors klasorunu data\hm_vectors olarak koy
+echo VBPR icin %VECTORS%\fashionclip_vectors_fp16.npy gerekli. Takim Drive'indaki hm_vectors klasorunu data\hm_vectors olarak koy
 echo ya da: set VECTORS=klasorun\yolu
 pause
 exit /b 1

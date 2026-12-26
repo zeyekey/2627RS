@@ -312,13 +312,13 @@ class Report:
         para(doc, T.ablation_intro(self))
         caption_table(doc, "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
                                    "model, 95% bootstrap CI; Holm over all RQ2 tests)")
-        table(doc, T.ablation_rows(self), [23, 11.5, 11, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
+        table(doc, T.ablation_rows(self), [25.5, 11.5, 8.5, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
         para(doc, T.ablation_text(self))
         heading2(doc, "E", "Significance Tests and Effect Sizes (Protocol Item 10)")
         para(doc, T.significance_intro(self))
         caption_table(doc, "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
                                  "relative change, Cohen's d_{z}, Holm-adjusted p)")
-        table(doc, T.significance_rows(self), [13, 23, 7.5, 7, 7.7, 23, 7.7], size=6,
+        table(doc, T.significance_rows(self), [14.5, 23, 6.7, 6.5, 7.7, 22.8, 7.7], size=6,
               note=T.SIGNIFICANCE_NOTE)
         para(doc, T.significance_text(self))
 

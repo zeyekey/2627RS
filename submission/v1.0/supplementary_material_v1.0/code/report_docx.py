@@ -203,7 +203,7 @@ def _border(cell, edge: str, size: int = 4) -> None:
     borders.append(el)
 
 
-TABLE_FONT = "Calibri"  # sans-serif table text (instructor feedback on readability)
+TABLE_FONT = FONT  # tables use the body font (instructor feedback, 22 Dec: one font throughout)
 BAND_FILL = "EBEBEB"  # grey band on every second body row, so wrapped rows stay distinguishable
 
 
@@ -220,7 +220,7 @@ def table(doc, rows: list[list[str]], widths_mm: list[float], *, size: float = 7
           align: list[str] | None = None, note: str | None = None, bold_cells: set[tuple[int, int]] | None = None,
           band: bool = True):
     """Booktabs-like table: rules above and below the header and at the bottom; grey bands on
-    every second body row and sans-serif text (v0.3 review feedback)."""
+    every second body row (v0.3 review feedback); text in the body font."""
     n_cols = len(widths_mm)
     t = doc.add_table(rows=len(rows), cols=n_cols)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER

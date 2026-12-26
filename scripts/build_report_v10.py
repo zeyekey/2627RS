@@ -75,9 +75,13 @@ def pfmt(p: float | None) -> str:
 
 
 class Report:
-    def __init__(self, data: dict, draft: bool) -> None:
+    def __init__(self, data: dict, draft: bool, scenario: dict | None = None,
+                 scenario_caption: str | None = None, scenario_at: str = "discussion") -> None:
         self.d = data
         self.draft = draft
+        self.scenario = scenario
+        self.scenario_caption = scenario_caption
+        self.scenario_at = scenario_at
         rq2 = data["sig"].get("rq2", {})
         self.S = rq2.get("summary", {})
         self.T = rq2.get("tests", [])
@@ -235,7 +239,8 @@ class Report:
         para(doc, T.VBPR_AFTER, indent=False)
         equation(doc, T.BPR_OBJ, 5)
         para(doc, T.BPR_AFTER, indent=False)
-        run_in(doc, "Cascade and switching hybrid (demonstration only)", T.CASCADE)
+        run_in(doc, "Cascade and switching hybrid (demonstration only)",
+               T.CASCADE + (" " + T.SCENARIO_POINTER if self.scenario is not None else ""))
         run_in(doc, "Explanation and verification (C, RQ3)", T.EXPLAIN)
         heading2(doc, "F", "Baselines and Fair Tuning (Protocol Items 2, 6)")
         para(doc, T.BASELINES)
@@ -321,6 +326,34 @@ class Report:
         table(doc, T.significance_rows(self), [14.5, 23, 6.7, 6.5, 7.7, 22.8, 7.7], size=6,
               note=T.SIGNIFICANCE_NOTE)
         para(doc, T.significance_text(self))
+        if self.scenario is not None and self.scenario_at == "results":
+            self.section_example(doc)
+
+    def section_example(self, doc) -> None:
+        """Optional Table X: one example output of the demonstration cascade.
+
+        Input: the JSON that ``scripts/demo_scenarios.py table`` writes (product type and colour per
+        rank, no customer or article id). Without ``--scenario-table`` the report has no Table X.
+        """
+        s = self.scenario
+        if s.get("schema") != "demo_scenarios_table/v1":
+            raise ValueError("--scenario-table must be a demo_scenarios_table/v1 file")
+        model = NAMES.get(str(s.get("model")), str(s.get("model")))
+        caption_table(doc, "X", self.scenario_caption or
+                      f"Example output of the demonstration cascade for one street photo, re-ranked by {model}: "
+                      "an illustration, not an evaluated result")
+        headers = ["#"] + list(s["headers"][1:])
+        rows = [headers] + [[str(r["rank"])] + list(r["cells"]) for r in s["rows"]]
+        n = len(headers) - 1
+        widths = [4.0] + [round((88.9 - 4.0) / n, 2)] * n
+        widths[-1] = round(88.9 - sum(widths[:-1]), 2)
+        profiles = s.get("profiles_brief", s.get("profiles", []))
+        note = "; ".join([s["marker"], *profiles])
+        table(doc, rows, widths, size=6, note=note + ".")
+        for row in doc.tables[-1].rows[:-1]:          # keep Table X in one column
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
 
     def section_discussion(self, doc) -> None:
         heading1(doc, "V", "Discussion")
@@ -335,6 +368,8 @@ class Report:
         heading2(doc, "D", "Limitations and Threats to Validity")
         for title, text in T.limitations(self):
             run_in(doc, title, text)
+        if self.scenario is not None and self.scenario_at == "discussion":
+            self.section_example(doc)
 
     def section_conclusion(self, doc) -> None:
         heading1(doc, "VI", "Conclusion")
@@ -371,8 +406,14 @@ def main() -> None:
     ap.add_argument("--out", default="submission/v1.0/I2RS_2627F_TermProject_b_v1.0.docx")
     ap.add_argument("--significance", default=str(ABL / "significance.json"))
     ap.add_argument("--draft", action="store_true", help="allow missing RQ2 variants (shown as —)")
+    ap.add_argument("--scenario-table", help="optional Table X: JSON from scripts/demo_scenarios.py table")
+    ap.add_argument("--scenario-caption", help="caption for Table X (default names the personal-score model)")
+    ap.add_argument("--scenario-at", choices=["results", "discussion"], default="discussion",
+                    help="where Table X goes: end of Section V (default) or end of Section IV")
     args = ap.parse_args()
-    report = Report(load(Path(args.significance)), draft=args.draft)
+    scenario = json.loads(Path(args.scenario_table).read_text(encoding="utf-8")) if args.scenario_table else None
+    report = Report(load(Path(args.significance)), draft=args.draft, scenario=scenario,
+                    scenario_caption=args.scenario_caption, scenario_at=args.scenario_at)
     report.build(Path(args.out))
     print(f"written: {args.out}")
 

@@ -360,4 +360,9 @@ REFERENCES = [
     "B. Frederickson, “implicit: Fast Python collaborative filtering for implicit datasets,” software, v0.7.3. [Online]. Available: https://github.com/benfred/implicit",
 ]
 
+SCENARIO_POINTER = (
+    "Table X gives one example output, with one shopper per profile template chosen from fit-window "
+    "purchases only."
+)
+
 from report_v10_results import *  # noqa: E402,F403

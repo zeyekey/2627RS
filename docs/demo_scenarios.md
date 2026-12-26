@@ -17,8 +17,11 @@ demonstration of the cascade, not an evaluated result.
    | `dress_buyer` | at least 10 purchases, at least 50% Dress |
    | `repeat_buyer` | at least 10 purchases, at least 30% repeated purchases |
 
-   Within a template: highest share, then most purchases, then smallest id. The
-   choice is deterministic, so every teammate gets the same users.
+   Within a template the script picks a typical match, not the most extreme one:
+   the purchase count closest to the median of the matching customers, then the
+   highest share, then the smallest id. (Taking the highest share picked bulk
+   buyers, e.g. 100 purchases of one article.) The choice is deterministic, so
+   every teammate gets the same users.
 2. `scripts/hybrid_demo.py` (workstream A, unchanged) ranks one photo's 100 visual
    candidates for those users.
 3. `scripts/demo_scenarios.py table` writes `.md`, `.csv` and `.json`: one column

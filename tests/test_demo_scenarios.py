@@ -81,6 +81,14 @@ def test_profiles_hold_no_customer_id(frame):
     assert profiles["trousers_buyer"]["days_since_last_purchase"] == 38
 
 
+def test_a_typical_match_is_chosen_not_the_most_extreme():
+    rows = pd.DataFrame(_rows("bulk", [1] * 100) + _rows("mid_a", [1] * 8 + [3] * 4)
+                        + _rows("mid_b", [2] * 9 + [5] * 3) + _rows("low", [1] * 10))
+    users, profiles, _ = select_users(rows, ARTICLES, TEMPLATES[1:2], train_end=TRAIN_END)
+    # trouser buyers: n = 100, 12, 12, 10 -> median 12; mid_b has the higher share (0.75 vs 0.67)
+    assert users["trousers_buyer"] == "mid_b" and profiles["trousers_buyer"]["n_purchases"] == 12
+
+
 def test_ties_break_toward_the_smallest_id():
     rows = pd.DataFrame(_rows("z_late", [1] * 10) + _rows("a_early", [2] * 10))
     users, _, _ = select_users(rows, ARTICLES, TEMPLATES[1:2], train_end=TRAIN_END)

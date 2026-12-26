@@ -26,7 +26,7 @@ from report_docx import (  # noqa: E402
     Pt,
     add_runs,
     bullet,
-    caption_table as _caption_table,
+    caption_table,
     equation,
     figure_one_column_span,
     heading1,
@@ -37,29 +37,13 @@ from report_docx import (  # noqa: E402
     save,
     start_one_column,
     start_two_columns,
-    svg_figure_span,
-    svg_table_block,
+    table,
 )
-import report_svg  # noqa: E402
 
 ABL = _ROOT / "outputs" / "rq2_ablation"
 VAL = _ROOT / "outputs" / "rq2_validation"
 REP = _ROOT / "reports"
-RQ3_CAL = REP / "rq3_calibration.json"
-_CAPTION = ["0"]
-import os  # noqa: E402
-RQ3_TABLE = os.environ.get("RQ3_TABLE", "0") == "1"
-FIG2_AT = os.environ.get("FIG2_AT", "none")  # Fig. 2 dropped: it pushed the report past eight pages
-
-
-def caption_table(doc, number: str, title: str) -> None:  # noqa: F811 - remember the number for the SVG name
-    _CAPTION[0] = number
-    _caption_table(doc, number, title)
-
-
-def table(doc, rows, widths, **kw):
-    """Every table is drawn as SVG (see scripts/report_svg.py)."""
-    svg_table_block(doc, rows, widths, name=f"table_{_CAPTION[0]}", **kw)
+FIG1 = _ROOT / "submission" / "v1.0" / "assets" / "fig1_architecture.png"
 
 NAMES = {
     "popularity": "Popularity",
@@ -91,9 +75,13 @@ def pfmt(p: float | None) -> str:
 
 
 class Report:
-    def __init__(self, data: dict, draft: bool) -> None:
+    def __init__(self, data: dict, draft: bool, scenario: dict | None = None,
+                 scenario_caption: str | None = None, scenario_at: str = "discussion") -> None:
         self.d = data
         self.draft = draft
+        self.scenario = scenario
+        self.scenario_caption = scenario_caption
+        self.scenario_at = scenario_at
         rq2 = data["sig"].get("rq2", {})
         self.S = rq2.get("summary", {})
         self.T = rq2.get("tests", [])
@@ -105,10 +93,6 @@ class Report:
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
-        files = {"cal": "rq3_calibration", "fix": "rq3_calibration_heldout", "llm": "rq3_llm", "audit": "rq3_audit"}
-        paths = {k: REP / f"{v}.json" for k, v in files.items()}
-        self.rq3 = ({k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
-                    if all(p.exists() for p in paths.values()) else None)
 
     # ----------------------------------------------------------- accessors
     def has(self, variant: str) -> bool:
@@ -248,14 +232,15 @@ class Report:
         run_in(doc, "Uncertainty and significance (items 7, 10)", T.uncertainty(self))
         heading2(doc, "E", "System Architecture and Proposed Model")
         para(doc, T.ARCH_INTRO)
-        svg_figure_span(doc, report_svg.fig_architecture(), 182, T.FIG1_CAPTION, "fig1_architecture")
+        figure_one_column_span(doc, FIG1, 150, T.FIG1_CAPTION)
         for title, text in T.ARCH:
             run_in(doc, title, text)
         equation(doc, T.VBPR_EQ, 4)
         para(doc, T.VBPR_AFTER, indent=False)
         equation(doc, T.BPR_OBJ, 5)
         para(doc, T.BPR_AFTER, indent=False)
-        run_in(doc, "Cascade and switching hybrid (demonstration only)", T.CASCADE)
+        run_in(doc, "Cascade and switching hybrid (demonstration only)",
+               T.CASCADE + (" " + T.SCENARIO_POINTER if self.scenario is not None else ""))
         run_in(doc, "Explanation and verification (C, RQ3)", T.EXPLAIN)
         heading2(doc, "F", "Baselines and Fair Tuning (Protocol Items 2, 6)")
         para(doc, T.BASELINES)
@@ -270,7 +255,7 @@ class Report:
         heading2(doc, "A", "Experimental Setup")
         para(doc, T.SETUP_INTRO)
         caption_table(doc, "III", "Experimental setup (H&M validation week; DeepFashion test split)")
-        table(doc, T.setup_rows(self), [16, 72.9], align=["l", "l"], size=6.2)
+        table(doc, T.setup_rows(self), [15, 73.9], align=["l", "l"], size=7)
         heading2(doc, "B", "Metrics")
         para(doc, T.metrics_text(self))
         equation(doc, T.GINI_EQ, 6)
@@ -298,13 +283,7 @@ class Report:
                 self.ms(v, "novelty@20", nd=2, scale=1.0),
             ])
         table(doc, rows, [27, 22, 22, 22, 20, 20, 25, 20], size=7, note=T.table5_note(self))
-        if FIG2_AT == "after_tables":
-            self.fig_summary(doc)
         start_two_columns(doc)
-        if FIG2_AT == "results_start":
-            start_one_column(doc)
-            self.fig_summary(doc)
-            start_two_columns(doc)
         heading2(doc, "C", "Results")
         para(doc, T.results_intro(self))
         for text in T.rq2_results(self):
@@ -333,58 +312,50 @@ class Report:
               size=6.5, note=T.TABLE7_NOTE)
         for text in T.rq1_results(self):
             bullet(doc, text)
-        if self.rq3 is not None and RQ3_TABLE:
-            caption_table(doc, "VIII", "RQ3 claim verdicts on 200 H&M validation-week articles per run "
-                                       "(template = catalogue copy; LLM = Claude)")
-            table(doc, T.rq3_rows(self), [25.9, 21, 21, 21], size=6.5, note=T.RQ3_NOTE)
-        run_in(doc, "RQ3", T.rq3_results(self))
+        run_in(doc, "RQ3", T.RQ3_STATUS)
         heading2(doc, "D", "Ablation (Protocol Item 8)")
         para(doc, T.ablation_intro(self))
-        caption_table(doc, "IX" if RQ3_TABLE else "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
+        caption_table(doc, "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
                                    "model, 95% bootstrap CI; Holm over all RQ2 tests)")
-        table(doc, T.ablation_rows(self), [23, 11.5, 11, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
+        table(doc, T.ablation_rows(self), [25.5, 11.5, 8.5, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
         para(doc, T.ablation_text(self))
         heading2(doc, "E", "Significance Tests and Effect Sizes (Protocol Item 10)")
         para(doc, T.significance_intro(self))
-        caption_table(doc, "X" if RQ3_TABLE else "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
+        caption_table(doc, "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
                                  "relative change, Cohen's d_{z}, Holm-adjusted p)")
-        table(doc, T.significance_rows(self), [13, 23, 7.5, 7, 7.7, 23, 7.7], size=6,
+        table(doc, T.significance_rows(self), [14.5, 23, 6.7, 6.5, 7.7, 22.8, 7.7], size=6,
               note=T.SIGNIFICANCE_NOTE)
         para(doc, T.significance_text(self))
+        if self.scenario is not None and self.scenario_at == "results":
+            self.section_example(doc)
 
-    def fig_summary(self, doc) -> None:
-        rq1 = {}
-        for crop, label in (("gt", "gt boxes"), ("det", "detector"), ("det_both", "det-both")):
-            r = self.r1(crop, 10)
-            rq1[label] = (r["C"], tuple(r["ciC"]), r["F"], tuple(r["ciF"]))
-        rq2 = {NAMES[v].replace(" (FashionCLIP)", "").replace("Repurchase+Pop", "Repurch."):
-               (100 * self.m(v), 100 * self.m(v, "MAP@10", "std"))
-               for v in ("popularity", "repurchase", "als", "bpr", "vbpr")}
-        rq3 = None
-        if self.rq3 is not None:
-            rows = []
-            for key, lab in (("cal", "template, verifier v1"), ("fix", "template, verifier v2"),
-                             ("llm", "LLM (Claude), verifier v2")):
-                v = self.rq3[key]["counts"]["verdicts"]
-                rows.append((lab, v["supported"], v["unsupported"], v["not_checkable"]))
-            rq3 = {"rows": rows}
-        svg = report_svg.fig_summary(rq1, rq2, rq3)
-        p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.first_line_indent = Pt(0)
-        p.paragraph_format.space_before = Pt(4)
-        p.paragraph_format.keep_with_next = True
-        from docx.enum.text import WD_LINE_SPACING
-        p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
-        from report_docx import add_svg
-        add_svg(p.add_run(), svg, 182, "fig2_results_summary")
-        para(doc, T.FIG2_CAPTION, indent=False, size=8, line=9.5, space_after=4)
+    def section_example(self, doc) -> None:
+        """Optional Table X: one example output of the demonstration cascade.
+
+        Input: the JSON that ``scripts/demo_scenarios.py table`` writes (product type and colour per
+        rank, no customer or article id). Without ``--scenario-table`` the report has no Table X.
+        """
+        s = self.scenario
+        if s.get("schema") != "demo_scenarios_table/v1":
+            raise ValueError("--scenario-table must be a demo_scenarios_table/v1 file")
+        model = NAMES.get(str(s.get("model")), str(s.get("model")))
+        caption_table(doc, "X", self.scenario_caption or
+                      f"Example output of the demonstration cascade for one street photo, re-ranked by {model}: "
+                      "an illustration, not an evaluated result")
+        headers = ["#"] + list(s["headers"][1:])
+        rows = [headers] + [[str(r["rank"])] + list(r["cells"]) for r in s["rows"]]
+        n = len(headers) - 1
+        widths = [4.0] + [round((88.9 - 4.0) / n, 2)] * n
+        widths[-1] = round(88.9 - sum(widths[:-1]), 2)
+        profiles = s.get("profiles_brief", s.get("profiles", []))
+        note = "; ".join([s["marker"], *profiles])
+        table(doc, rows, widths, size=6, note=note + ".")
+        for row in doc.tables[-1].rows[:-1]:          # keep Table X in one column
+            for cell in row.cells:
+                for paragraph in cell.paragraphs:
+                    paragraph.paragraph_format.keep_with_next = True
 
     def section_discussion(self, doc) -> None:
-        if FIG2_AT == "before_discussion":
-            start_one_column(doc)
-            self.fig_summary(doc)
-            start_two_columns(doc)
         heading1(doc, "V", "Discussion")
         heading2(doc, "A", "Interpretation")
         for text in T.interpretation(self):
@@ -397,6 +368,8 @@ class Report:
         heading2(doc, "D", "Limitations and Threats to Validity")
         for title, text in T.limitations(self):
             run_in(doc, title, text)
+        if self.scenario is not None and self.scenario_at == "discussion":
+            self.section_example(doc)
 
     def section_conclusion(self, doc) -> None:
         heading1(doc, "VI", "Conclusion")
@@ -433,8 +406,14 @@ def main() -> None:
     ap.add_argument("--out", default="submission/v1.0/I2RS_2627F_TermProject_b_v1.0.docx")
     ap.add_argument("--significance", default=str(ABL / "significance.json"))
     ap.add_argument("--draft", action="store_true", help="allow missing RQ2 variants (shown as —)")
+    ap.add_argument("--scenario-table", help="optional Table X: JSON from scripts/demo_scenarios.py table")
+    ap.add_argument("--scenario-caption", help="caption for Table X (default names the personal-score model)")
+    ap.add_argument("--scenario-at", choices=["results", "discussion"], default="discussion",
+                    help="where Table X goes: end of Section V (default) or end of Section IV")
     args = ap.parse_args()
-    report = Report(load(Path(args.significance)), draft=args.draft)
+    scenario = json.loads(Path(args.scenario_table).read_text(encoding="utf-8")) if args.scenario_table else None
+    report = Report(load(Path(args.significance)), draft=args.draft, scenario=scenario,
+                    scenario_caption=args.scenario_caption, scenario_at=args.scenario_at)
     report.build(Path(args.out))
     print(f"written: {args.out}")
 

@@ -203,7 +203,7 @@ def _border(cell, edge: str, size: int = 4) -> None:
     borders.append(el)
 
 
-TABLE_FONT = "Calibri"  # sans-serif table text (instructor feedback on readability)
+TABLE_FONT = FONT  # tables use the body font (instructor feedback, 22 Dec: one font throughout)
 BAND_FILL = "EBEBEB"  # grey band on every second body row, so wrapped rows stay distinguishable
 
 
@@ -220,7 +220,7 @@ def table(doc, rows: list[list[str]], widths_mm: list[float], *, size: float = 7
           align: list[str] | None = None, note: str | None = None, bold_cells: set[tuple[int, int]] | None = None,
           band: bool = True):
     """Booktabs-like table: rules above and below the header and at the bottom; grey bands on
-    every second body row and sans-serif text (v0.3 review feedback)."""
+    every second body row (v0.3 review feedback); text in the body font."""
     n_cols = len(widths_mm)
     t = doc.add_table(rows=len(rows), cols=n_cols)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -413,91 +413,3 @@ __all__ = [
     "start_two_columns",
     "table",
 ]
-
-
-# ------------------------------------------------------------------ SVG
-# Tables and figures are embedded as real SVG (Office 2016+ ``asvg:svgBlip``) with a PNG fallback.
-SVG_ASSETS = Path(__file__).resolve().parents[1] / "submission" / "v1.0" / "assets"
-_SVG_EXT_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
-_SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
-_svg_counter = [0]
-
-
-def add_svg(run, svg: str, width_mm: float, name: str) -> None:
-    """Insert ``svg`` into ``run`` at ``width_mm``; also writes ``assets/<name>.svg``."""
-    from docx.opc.constants import RELATIONSHIP_TYPE as RT
-    from docx.opc.packuri import PackURI
-    from docx.opc.part import Part
-
-    import report_svg
-
-    SVG_ASSETS.mkdir(parents=True, exist_ok=True)
-    svg_path = SVG_ASSETS / f"{name}.svg"
-    svg_path.write_text(svg, encoding="utf-8")
-    # Word requires a bitmap fallback next to an svgBlip; it lives only inside the .docx, never on disk,
-    # and the PDF export uses the SVG (no raster image in the PDF).
-    import io
-    import cairosvg
-    fallback = io.BytesIO(cairosvg.svg2png(bytestring=svg.encode("utf-8"), dpi=300))
-    run.add_picture(fallback, width=Mm(width_mm))
-    doc_part = run.part
-    _svg_counter[0] += 1
-    part = Part(PackURI(f"/word/media/vector{_svg_counter[0]}.svg"), "image/svg+xml", svg.encode("utf-8"),
-                doc_part.package)
-    rid = doc_part.relate_to(part, RT.IMAGE)
-    blip = run._r.findall(".//" + qn("a:blip"))[-1]
-    ext_lst = OxmlElement("a:extLst")
-    ext = OxmlElement("a:ext")
-    ext.set("uri", _SVG_EXT_URI)
-    svg_blip = blip.makeelement(f"{{{_SVG_NS}}}svgBlip", nsmap={"asvg": _SVG_NS})
-    svg_blip.set(qn("r:embed"), rid)
-    ext.append(svg_blip)
-    ext_lst.append(ext)
-    blip.append(ext_lst)
-
-
-def svg_table_block(doc, rows: list[list[str]], widths_mm: list[float], *, size: float = 7.0,
-                    header_rows: int = 1, align: list[str] | None = None, note: str | None = None,
-                    bold_cells: set[tuple[int, int]] | None = None, band: bool = True, name: str = "table",
-                    group_rule_rows: set[int] | None = None):
-    """Same contract as ``table`` but drawn as one SVG picture."""
-    import report_svg
-
-    svg, w, _ = report_svg.svg_table(rows, widths_mm, size=size, header_rows=header_rows, align=align,
-                                     bold_cells=bold_cells, band=band, group_rule_rows=group_rule_rows)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.first_line_indent = Pt(0)
-    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
-    p.paragraph_format.keep_with_next = bool(note)
-    add_svg(p.add_run(), svg, w, name)
-    if note:
-        q = para(doc, note, indent=False, size=6.5, line=7.8, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
-        q.paragraph_format.space_before = Pt(1)
-        q.paragraph_format.space_after = Pt(4)
-    else:
-        p.paragraph_format.space_after = Pt(4)
-
-
-def svg_figure_span(doc, svg: str, width_mm: float, caption: str, name: str) -> None:
-    """Page-wide SVG figure in a one-column continuous section."""
-    sec = doc.add_section(WD_SECTION.CONTINUOUS)
-    _set_cols(sec, 1)
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.first_line_indent = Pt(0)
-    p.paragraph_format.space_before = Pt(3)
-    p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
-    p.paragraph_format.keep_with_next = True
-    add_svg(p.add_run(), svg, width_mm, name)
-    cap = doc.add_paragraph()
-    cap.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    cap.paragraph_format.first_line_indent = Pt(0)
-    cap.paragraph_format.line_spacing = Pt(9.5)
-    cap.paragraph_format.space_after = Pt(4)
-    add_runs(cap, caption, size=8)
-    sec2 = doc.add_section(WD_SECTION.CONTINUOUS)
-    _set_cols(sec2, 2)
-
-
-__all__ += ["add_svg", "svg_table_block", "svg_figure_span"]

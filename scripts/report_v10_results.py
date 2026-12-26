@@ -21,6 +21,11 @@ def _x(v: float, nd: int = 3) -> str:
     return "—" if v is None or math.isnan(v) else f"{100 * v:.{nd}f}"
 
 
+def _r(v: float) -> str:
+    """Recall share without the leading zero (.262), the style of Tables VI-VII."""
+    return "—" if v is None or math.isnan(v) else f"{v:.3f}".replace("0.", ".", 1)
+
+
 def _f(v: float, nd: int = 4) -> str:
     return "—" if v is None or math.isnan(v) else f"{v:.{nd}f}"
 
@@ -75,29 +80,20 @@ def abstract(r, g10: dict, d10: dict) -> str:
     ors = [t["odds_ratio"] for t in r.R1]
     return (
         "Shoppers often see a garment in a photograph and cannot find it, or anything like it, in a shop "
-        "they use. We build an open photo-to-shop recommender that detects the garments in a photo, "
+        "they use. We build a reproducible photo-to-shop recommender on public data that detects the garments in a photo, "
         "retrieves catalogue products with a vision–language encoder, and re-ranks them with the shopper's "
         "purchase history and item images. No public dataset links street photographs to retail customers, "
         "so each step is evaluated on its own public data under a leakage-free protocol: consumer-to-shop "
         "retrieval on DeepFashion (47,434 test queries) and personalization on the H&M validation week "
         f"({r.n_users:,} users, full ranking over 105,542 articles, five seeds), with one-at-a-time "
         "ablations, Holm-corrected tests, and effect sizes. FashionCLIP retrieves the exact item more often "
-        f"than CLIP (Recall@10 {g10['F']:.3f} vs. {g10['C']:.3f} with ground-truth boxes, {d10['F']:.3f} vs. "
-        f"{d10['C']:.3f} with detector crops; McNemar odds ratios {min(ors):.1f}–{max(ors):.1f}, "
+        f"than CLIP (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} with ground-truth boxes, {_r(d10['F'])} vs. "
+        f"{_r(d10['C'])} with detector crops; McNemar odds ratios {min(ors):.1f}–{max(ors):.1f}, "
         f"p < .001). On H&M, a repurchase heuristic (MAP@10 = {_f(rep)}) outperforms ALS "
         f"({_f(r.m('als'))}), BPR ({_f(r.m('bpr'))}), and FashionCLIP-based VBPR ({_f(r.m('vbpr'))}); "
         f"{visual_phrase(r)}, and no model places a cold-start item in a correct top-10 list. "
-        f"{abstract_conclusion(r)} {abstract_rq3(r)}"
+        f"{abstract_conclusion(r)} The explanation verifier (RQ3) is implemented but not yet evaluated."
     )
-
-
-def abstract_rq3(r) -> str:
-    if _rq3(r) is None:
-        return "The explanation verifier (RQ3) is implemented but not yet evaluated."
-    q = rq3_numbers(r)
-    return (f"In a hand audit of {q['n_aud_expl']} LLM explanations of H&M items, all {q['n_aud']} atomic claims "
-            f"are supported by catalogue attributes, and the rule-based verifier only removes correct claims "
-            f"({100 * q['h_drop']['value']:.1f}%).")
 
 
 def abstract_conclusion(r) -> str:
@@ -320,75 +316,11 @@ def rq1_results(r) -> list[str]:
     return out
 
 
-def _rq3(r) -> dict | None:
-    return getattr(r, "rq3", None)
-
-
-def _vstats(run: dict) -> dict:
-    v = run["counts"]["verdicts"]
-    n = run["counts"]["claims"]
-    chk = v["supported"] + v["unsupported"]
-    vj = run["verifier_judged"]
-    return {"items": run["counts"]["items"], "claims": n, "sup": v["supported"], "uns": v["unsupported"],
-            "nc": v["not_checkable"], "fr": v["unsupported"] / chk, "nc_share": v["not_checkable"] / n,
-            "before": vj["without_verification"]["including_not_checkable"],
-            "after": vj["with_verification"]["including_not_checkable"],
-            "pt": run["unsupported_reasons"].get("product_type value not supported by product_type_name", 0),
-            "pat": run["unsupported_reasons"].get("pattern value not supported by graphical_appearance_name", 0)}
-
-
-def rq3_numbers(r) -> dict:
-    q = _rq3(r)
-    h = q["audit"]["human_labelled"]
-    return {"cal": _vstats(q["cal"]), "fix": _vstats(q["fix"]), "llm": _vstats(q["llm"]),
-            "h_sup": h["without_verification"]["including_not_checkable"],
-            "h_drop": h["human_supported_claims_wrongly_dropped"]["including_not_checkable"],
-            "n_aud": q["audit"]["n_audited_claims"], "n_aud_expl": q["audit"]["n_audited_explanations"]}
-
-
-def _ci(d: dict) -> str:
-    return f"{100 * d['value']:.1f} [{100 * d['ci95'][0]:.1f}, {100 * d['ci95'][1]:.1f}]"
-
-
-def rq3_rows(r) -> list[list[str]]:
-    q = rq3_numbers(r)
-    c, f, l = q["cal"], q["fix"], q["llm"]
-    return [
-        ["Verifier-judged", "Template, v1", "Template, v2 (held out)", "LLM, v2"],
-        ["Claims (200 explanations)", f"{c['claims']}", f"{f['claims']}", f"{l['claims']}"],
-        ["Supp. / unsupp. / not checkable", f"{c['sup']} / {c['uns']} / {c['nc']}",
-         f"{f['sup']} / {f['uns']} / {f['nc']}", f"{l['sup']} / {l['uns']} / {l['nc']}"],
-        ["Unsupported ÷ checkable, %", f"{100 * c['fr']:.1f}*", f"{100 * f['fr']:.1f}*", f"{100 * l['fr']:.1f}"],
-        ["Supported share, %", _ci(c["before"]), _ci(f["before"]), _ci(l["before"])],
-        ["… after dropping unsupported, %", _ci(c["after"]), _ci(f["after"]), _ci(l["after"])],
-    ]
-
-
-RQ3_NOTE = (
-    "v1/v2: verifier before/after the description-cue fix. *Every template claim copies a catalogue field, "
-    "so these are verifier false rejections. Shares: macro-average over explanations, 95% bootstrap CI; "
-    "verifier-judged shares are circular, the RQ3 answer is the hand audit in the text."
+RQ3_STATUS = (
+    "The generator, atomic-claim splitter, and rule-based verifier (Section III-E) are implemented and pass "
+    "unit tests on synthetic items, but no explanation of an H&M item has yet been generated or audited, so "
+    "RQ3 is not answered in this report."
 )
-
-
-def rq3_results(r) -> str:
-    if _rq3(r) is None:
-        return ("The generator, atomic-claim splitter, and rule-based verifier (Section III-E) are implemented "
-                "and unit-tested, but no H&M explanation has been generated or audited, so RQ3 is not answered.")
-    q = rq3_numbers(r)
-    c, f, l = q["cal"], q["fix"], q["llm"]
-    return (
-        f"On template explanations, true by construction, verifier v1 rejected {100 * c['fr']:.1f}% of "
-        f"checkable claims ({c['pt']} of {c['uns']}: a garment word in a detail, \u201cstraight cut at the "
-        "*top*\u201d, read as a product type). Letting a cue match the article's own description (v2) cuts this "
-        f"to {100 * f['fr']:.1f}% on a fresh sample (seed 43). On the {l['items']} LLM explanations, v2 judges "
-        f"{l['sup']} / {l['uns']} / {l['nc']} of {l['claims']} claims supported / unsupported / not checkable "
-        f"(verifier-judged share {_ci(l['before'])}%). The hand audit of {q['n_aud_expl']} explanations "
-        f"({q['n_aud']} claims) labels all claims supported; every audited rejection was a verifier error "
-        "(\u201cstriped\u201d vs. *Stripe*), so verification drops "
-        f"{100 * q['h_drop']['value']:.1f}% [{100 * q['h_drop']['ci95'][0]:.1f}, "
-        f"{100 * q['h_drop']['ci95'][1]:.1f}] of true claims and no false one."
-    )
 
 
 # --------------------------------------------------------------------- ablation
@@ -522,13 +454,18 @@ def interpretation(r) -> list[str]:
         f"{_ratio(rep_w, best_w)}× that of {LABEL[best]}. The factor models smooth over a user's exact past "
         "items, and on the full window they may also average over two years of taste; "
         + ("the 84-day refit raises ALS by "
-           f"{_pct(win['relative_change'])}, so recency matters more than history length. "
+           f"{_pct(win['relative_change'])}, so recency matters more than history length; this fits the fast "
+           "seasonal turnover of a fashion catalogue, where two-year-old purchases may add noise. "
            if (not math.isnan(win["diff"])) and win["diff"] > 0 and _sig(win) else
            "the 84-day refit does not improve ALS significantly, so history length is not the main cause. ")
         + ("Removing already-bought items costs VBPR "
            f"{_pct(rep_t['relative_change'])} of its MAP@10: repeats carry a large part of what it gets right."
            if (not math.isnan(rep_t["diff"])) and rep_t["diff"] < 0 else
            "Removing already-bought items does not hurt VBPR, so it gains little from repeats.")
+        # Alara Tas's v1.0 interpretation notes, numbers checked against significance.json and
+        # rq2_validation/baseline_results.json (course rule: interpretation is written by the team).
+        + " Even 14-day Popularity beats VBPR on all four accuracy metrics (Holm p < .001), and VBPR's only "
+        "edge over BPR is recall (Recall@20 +0.326×10^{−2}, Holm p < .001; MAP@10 p = .633)."
     )
     if math.isnan(vis["diff"]):
         p2 = "The visual ablation is pending."
@@ -557,6 +494,11 @@ def interpretation(r) -> list[str]:
             f" For a sample of {r.vdiag['n_users']:,} users the spread over items of the visual score is "
             f"{mant}×10^{{{int(exp)}}} times that of the collaborative score."
         )
+        p2 += (
+            f" The learned visual weights stay near zero (mean user visual-factor norm "
+            f"{r.vdiag['norm_user_visual_mean']:.3f} vs. {r.vdiag['norm_user_factors_mean']:.3f} collaborative; "
+            f"projection E norm {r.vdiag['norm_projection']:.4f})."
+        )
     p2 += (
         " This supports \u201cno measurable gain here\u201d, not \u201cfrozen FashionCLIP vectors carry no "
         "signal\u201d: the visual branch starts from small random weights, its initialization, learning rate, "
@@ -572,12 +514,13 @@ def interpretation(r) -> list[str]:
     low_share = (low["n_queries"] * (low["fashionclip"]["recall_at_10"]
                                      - drop["det"]["IoU < 0.5"]["fashionclip"]["recall_at_10"])
                  / (r.d["rq1"]["gt"]["n_queries"] * (f_gt - f_det)))
-    # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A), kept verbatim
-    # (course rule: interpretation is written by the team, not generated).
+    # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A); at her request two
+    # numbers were aligned with the result files (2.4-2.5x, 70.5%). Course rule: interpretation is written
+    # by the team, not generated.
     p3 = (
         "RQ1. Fine-tuned on fashion catalogues, FashionCLIP focuses on garment attributes rather than the "
-        "scene, so it leads by about 2.4× with or without a detector box and, when wrong, more often reaches "
-        "the right top category (75.7% vs 70.6%). Recall stays low (.262) because of the zero-shot "
+        "scene, so it leads by about 2.4–2.5× with or without a detector box and, when wrong, more often reaches "
+        "the right top category (75.7% vs 70.5%). Recall stays low (.262) because of the zero-shot "
         "consumer–studio domain gap and ViT-B/32's loss of fine detail at 224×224: the models capture the "
         "garment type (71–76%) but struggle to tell similar items apart. Of the drop with detector crops "
         "(.262 to .198), 43% comes from poor boxes (IoU < 0.5), only 15% of the queries, and from partly boxed "
@@ -585,19 +528,20 @@ def interpretation(r) -> list[str]:
         "In det-both, both encoders gain on the 80% of queries whose item is fully boxed; the loss on the other "
         "20% cancels FashionCLIP's gain (.198 to .197) but leaves CLIP a net +.007."
     )
-    out = [p1, p2, p3]
-    if _rq3(r) is not None:
-        q = rq3_numbers(r)
-        out.append(
-            "RQ3. A capable LLM that is told to use only five catalogue fields restates them faithfully, so the "
-            "risk in this setting is not the generator but the checker: a keyword verifier fails on wording "
-            "(“striped” vs. *Stripe*) and on garment words inside details, and every claim it removed "
-            "was true. Its value lies in coverage of short attribute claims; "
-            f"{100 * q['llm']['nc_share']:.0f}% of claims (sizes, linings) fall outside the structured fields. "
-            "Calibrating it on text that is true by construction found the main error before any LLM output "
-            "was scored, which we recommend as a standard step."
-        )
-    return out
+    # Second RQ1 paragraph: Alara Tas's v1.0 interpretation notes; numbers checked against
+    # reports/rq1_analysis_*.json and reports/rq1_diagnostics.json.
+    p4 = (
+        "The lead is not carried by a few items: resampling items instead of queries widens the "
+        "gt Recall@10 interval of the difference only from [.152, .160] to [.150, .162]. At K = 10 FashionCLIP finds "
+        "85.8% of the queries CLIP finds and 8,105 more (711 only CLIP), yet both miss 72.3% of the queries "
+        "with gt crops (79.1% in det-both), so the consumer–studio gap remains the main bottleneck. "
+        "FashionCLIP is strongest on CLOTHING (.373) and weakest on TROUSERS (.162); on full-body items CLIP "
+        "stays at .075 (FashionCLIP .263), perhaps because of more background and pose. Recall@10 rises with "
+        "the shop images per item (.234 with one, .341 with three), but 76.0% of the test items have only one, "
+        "which may limit matching another view. A badly placed box hurts more than none: best-box IoU < 0.5 queries fall "
+        "from .225 to .046, no-box queries, searched whole, only from .223 to .194."
+    )
+    return [p1, p2, p3, p4]
 
 
 def preliminary_vs_final(r) -> str:
@@ -636,8 +580,8 @@ def beyond_and_mnar(r) -> list[str]:
     rep_t = r.test("vbpr_no_repeat", "vbpr", "MAP@10")
     p1 = (
         f"Popularity shows the same 20 articles to everyone (coverage@20 = {_x(cov['popularity'], 2)}%, Gini@20 "
-        f"= {_f(gini['popularity'])}). Repurchase reaches {_x(cov['repurchase'], 1)}% coverage with the lowest "
-        f"Gini ({_f(gini['repurchase'])}) only because each user's history differs: diversity across users, "
+        f"= {_f(gini['popularity'])}). Repurchase reaches {_x(cov['repurchase'], 1)}% coverage with a low "
+        f"Gini ({_f(gini['repurchase'])}; only BPR's {_f(gini['bpr'])} is lower) only because each user's history differs: diversity across users, "
         f"not discovery. Among the learned models, VBPR covers {_x(cov['vbpr'], 1)}% of the catalogue (ALS "
         f"{_x(cov['als'], 1)}%, BPR {_x(cov['bpr'], 1)}%) with novelty {_f(nov['vbpr'], 2)} bits (ALS "
         f"{_f(nov['als'], 2)}, BPR {_f(nov['bpr'], 2)}). For shoppers, Repurchase is accurate but offers nothing "
@@ -646,7 +590,10 @@ def beyond_and_mnar(r) -> list[str]:
         # RQ1 hub sentence: Alara Tas's own text from the submitted v0.3 report (V-C), kept verbatim
         "For RQ1, look-alike “average” items, especially trousers, become hubs through each encoder's space "
         "(only 22 of 113 hubs shared), so the same items are shown often while part of the gallery is never "
-        "shown (12.6% for CLIP, 6.1% for FashionCLIP)."
+        "shown (12.6% for CLIP, 6.1% for FashionCLIP). "
+        # Alara Tas's v1.0 note (rq1_analysis_gt/det_both.json, top1pct_images_share_of_slots)
+        "Cropping both sides lowers this concentration: the top 1% of images hold 17.7% of top-10 slots in "
+        "det-both for FashionCLIP (gt 25.1%) and 20.1% for CLIP (24.9%)."
     )
     p2 = (
         "Missing data revisited (item 11). We assumed that an unobserved pair is unknown, not negative, and "
@@ -681,18 +628,8 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
          "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction, sales, or "
-         "other LLMs: RQ3 used one strong generator (Claude), which also proposed the audit labels, so its "
-         "100% support is an upper bound."),
+         "explanation faithfulness (RQ3 not run)."),
     ]
-
-
-def rq3_conclusion(r) -> str:
-    if _rq3(r) is None:
-        return "RQ3 is not answered: the verifier exists, but its evaluation has not been run."
-    q = rq3_numbers(r)
-    return (f"RQ3: all {q['n_aud']} audited claims of a catalogue-restricted LLM are supported, so verification "
-            f"cannot raise the share; it only removed true claims ({100 * q['h_drop']['value']:.1f}%), for one "
-            "generator that also proposed the labels.")
 
 
 def conclusion(r) -> list[str]:
@@ -709,16 +646,14 @@ def conclusion(r) -> list[str]:
                    "under-trained visual branch, not only uninformative features)")
     return [
         f"RQ1: yes. A fashion-specific encoder retrieves the exact product from a consumer photo more often "
-        f"than a general one under the same detector and index (Recall@10 {g10['F']:.3f} vs. {g10['C']:.3f} "
-        f"with ground-truth boxes, {d10['F']:.3f} vs. {d10['C']:.3f} with detector crops; Holm-corrected "
+        f"than a general one under the same detector and index (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} "
+        f"with ground-truth boxes, {_r(d10['F'])} vs. {_r(d10['C'])} with detector crops; Holm-corrected "
         "McNemar p < .001), though absolute recall stays low.",
         f"RQ2: no, not against the strongest baseline. On the H&M validation week, {vis_txt}, but every learned "
         f"model, the best being {LABEL[best]}, stays far below a repurchase heuristic, and no model, visual or "
         "not, ranks a cold-start item into a correct top-10 list, so the hoped-for cold-item gain is not "
-        "observed.",
-        rq3_conclusion(r),
-        "Future work follows from these gaps: repeat RQ3 with the smaller local model, where unsupported "
-        "claims are likely, with independent human annotators; feed repurchase and "
+        "observed. RQ3 is not answered: the verifier exists, but its evaluation has not been run.",
+        "Future work follows from these gaps: run RQ3 on H&M items with a human audit; feed repurchase and "
         "recency candidates into a visual re-ranker, as in the winning H&M solution [6], instead of ranking "
         "the full catalogue from factors; give unseen items visual factors through a learned image-to-factor "
         "mapping; fine-tune the encoder on consumer–shop pairs; and evaluate the cascade on an untouched "

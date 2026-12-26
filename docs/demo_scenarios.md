@@ -26,34 +26,34 @@ demonstration of the cascade, not an evaluated result.
    `*` when the shopper bought that article in the fit window, and one line per
    profile (purchase count, top types and colours with shares).
 
-## Run it (Windows, no GPU needed)
+## Run it (Windows)
 
-Put the H&M files in `data\hm` (or set `HM_DATA`), run `7_foto_aday.bat` once for
-the photos, then double-click `11_senaryolar.bat`. To change the defaults, open
-`cmd` in the repository folder first:
+Put the H&M files where the script finds them (`data\hm`, `data`, or the folder above the
+repository) or set `HM_DATA`. Run `7_foto_aday.bat` once for the photos, then double-click
+`11_senaryolar.bat`. To change the defaults, open `cmd` in the repository folder first:
 
-    set HM_DATA=D:\irs_proje
+    set HM_DATA=C:\path\to\h-and-m-personalized-fashion-recommendations
     set CAND=outputs\candidates\foto2_fashionclip.json
-    set MODEL=vbpr
-    set VECTORS=D:\irs_proje\hm_vectors
+    set VECTORS=data\2627RS_hm_vectors
     11_senaryolar.bat
 
-- `MODEL=repurchase` (default) uses `--light`: only the chosen users' history and
-  the last 30 days are read, so it runs on any laptop in a few minutes.
-- `MODEL=vbpr` (or `als`, `bpr`) fits on the whole fit window. On a CPU this
-  takes long; run one photo (`CAND`) and pass the tuned settings with
-  `PARAMS=...\baseline_results.json`.
+- `MODEL=vbpr` (default) matches the report: the cascade re-ranks by the VBPR score. It fits on the
+  whole fit window with the selected settings in `configs/demo_tuned_params.json` (copied from the
+  v1.0 supplementary `baseline_results.json`). With an NVIDIA GPU this takes minutes; on a CPU it
+  can take hours. It needs the vector folder.
+- `MODEL=repurchase` uses `--light`: only the chosen users' history and the last 30 days are read,
+  no GPU and no vectors, a few minutes. Use it for a quick check.
 
 The same steps by hand:
 
     python scripts/demo_scenarios.py select --data D:/irs_proje --out-dir outputs/scenarios
     python scripts/hybrid_demo.py --data D:/irs_proje --candidates outputs/candidates/foto2_fashionclip.json ^
-        --demo-users outputs/scenarios/scenario_users.json --model repurchase --light ^
-        --out outputs/scenarios/foto2_cascade_repurchase.json
+        --demo-users outputs/scenarios/scenario_users.json --model vbpr --vectors data/hm_vectors ^
+        --params-from configs/demo_tuned_params.json --out outputs/scenarios/foto2_cascade_vbpr.json
     python scripts/demo_scenarios.py table --candidates outputs/candidates/foto2_fashionclip.json ^
-        --cascade outputs/scenarios/foto2_cascade_repurchase.json ^
+        --cascade outputs/scenarios/foto2_cascade_vbpr.json ^
         --profiles outputs/scenarios/scenario_profiles.json --articles D:/irs_proje/articles.csv ^
-        --out outputs/scenarios/foto2_table_repurchase
+        --out outputs/scenarios/foto2_table_vbpr
 
 ## What may leave the laptop
 

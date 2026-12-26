@@ -34,7 +34,10 @@ if /i "%MODEL%"=="popularity" set EXTRA=--light
 if /i "%MODEL%"=="vbpr" set EXTRA=--vectors %VECTORS%
 if /i "%MODEL%"=="vbpr" if not exist "%VECTORS%\fashionclip_vectors_fp16.npy" goto :vektor_yok
 if exist "%PARAMS%" set EXTRA=%EXTRA% --params-from "%PARAMS%"
-call .venv\Scripts\activate.bat
+if not defined VENV set VENV=.venv
+if not exist "%VENV%\Scripts\activate.bat" goto :venv_yok
+call "%VENV%\Scripts\activate.bat"
+python -c "import scipy, yaml" 2>nul || pip install scipy PyYAML >> logs\11_senaryolar_pip.log 2>&1
 set PYTHONUNBUFFERED=1
 set LOG=logs\11_senaryolar.log
 echo Basladi: %date% %time% model=%MODEL% > %LOG%
@@ -70,6 +73,10 @@ exit /b 1
 :vektor_yok
 echo VBPR icin %VECTORS%\fashionclip_vectors_fp16.npy gerekli. Takim Drive'indaki hm_vectors klasorunu data\hm_vectors olarak koy
 echo ya da: set VECTORS=klasorun\yolu   Vektorsuz hizli deneme: set MODEL=repurchase
+pause
+exit /b 1
+:venv_yok
+echo %VENV%\Scripts\activate.bat yok. Once 1_kurulum.bat calistir ya da baska klasordeki ortami ver: set VENV=..\2627RS_rq1\.venv
 pause
 exit /b 1
 :hata

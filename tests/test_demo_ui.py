@@ -17,6 +17,7 @@ import pytest
 from scripts.run_demo_ui import Jobs, decode_photo, saved_checks
 from src.demo_ui.catalogue import Catalogue, article_key, colour_features
 from src.demo_ui.service import VECTOR_FILES, DemoService, find_vectors, is_vector_folder
+from src.demo_ui.vector_index import MemoryMappedIndex, file_sha256
 from src.explain.evidence import ATTRIBUTE_COLUMNS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,6 +100,19 @@ def test_invalid_options_rejected(demo_data):
         service.search(Image.new("RGB", (10, 10)), {"visual": "unknown"}, lambda _: None)
 
 
+def test_language_model_available_by_default_without_loading_weights(demo_data, monkeypatch):
+    import src.explain.generator as generator
+    import src.explain.hf_client as hf_client
+
+    sentinel = object()
+    monkeypatch.setattr(hf_client, "load_hf_client", lambda config: sentinel)
+    monkeypatch.setattr(generator, "LLMGenerator", lambda **kwargs: kwargs["client"])
+    service = DemoService(demo_data, None, ROOT)
+    assert service.status()["llm_enabled"] is True
+    assert service._generator is None
+    assert service._explanation_generator(True, lambda _: None) is sentinel
+
+
 def test_fashionclip_sample_wires_real_search_with_fake_encoder(demo_data, monkeypatch):
     class FakeEncoder:
         name = "fashionclip"
@@ -144,20 +158,110 @@ def _vector_folder(folder: Path, files=VECTOR_FILES) -> Path:
     return folder
 
 
-def test_vectors_need_the_manifest_and_are_found_under_any_name(tmp_path):
+def test_vectors_need_all_three_files_and_are_found_under_any_name(tmp_path):
     root = tmp_path / "repo"
     (root / "data").mkdir(parents=True)
     assert find_vectors(root) is None
-    partial = _vector_folder(root / "data" / "2627RS_hm_vectors", VECTOR_FILES[:3])
+    partial = _vector_folder(root / "data" / "2627RS_hm_vectors", VECTOR_FILES[:2])
     assert not is_vector_folder(partial) and find_vectors(root) is None
-    (partial / "manifest.json").write_text("{}", encoding="utf-8")
-    assert find_vectors(root) == partial
+    (partial / VECTOR_FILES[2]).write_bytes(b"x")
+    assert find_vectors(root) == partial          # manifest.json is optional
     preferred = _vector_folder(root / "data" / "hm_vectors")
     assert find_vectors(root) == preferred
 
 
-def test_status_reports_vectors_only_with_manifest(demo_data, tmp_path):
-    folder = _vector_folder(tmp_path / "vec", VECTOR_FILES[:3])
+def test_status_reports_vectors_only_when_complete(demo_data, tmp_path):
+    folder = _vector_folder(tmp_path / "vec", VECTOR_FILES[:2])
     assert DemoService(demo_data, folder, ROOT).status()["vectors"] is False
-    (folder / "manifest.json").write_text("{}", encoding="utf-8")
+    (folder / VECTOR_FILES[2]).write_bytes(b"x")
     assert DemoService(demo_data, folder, ROOT).status()["vectors"] is True
+
+
+def test_memory_mapped_search_matches_dense(tmp_path):
+    import json
+
+    rng = np.random.default_rng(8)
+    vectors = rng.normal(size=(17, 8)).astype(np.float32)
+    vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
+    vectors = vectors.astype(np.float16)
+    mask = np.ones(17, dtype=bool)
+    mask[[2, 9]] = False
+    vectors[~mask] = 0
+    np.save(tmp_path / "article_ids.npy", np.arange(100, 117, dtype=np.int64))
+    np.save(tmp_path / "has_image.npy", mask)
+    np.save(tmp_path / "fashionclip_vectors_fp16.npy", vectors)
+    names = ("article_ids.npy", "has_image.npy", "fashionclip_vectors_fp16.npy")
+    (tmp_path / "manifest.json").write_text(json.dumps({
+        "sha256": {name: file_sha256(tmp_path / name) for name in names}
+    }), encoding="utf-8")
+    index = MemoryMappedIndex(tmp_path, block_size=4)
+    query = rng.normal(size=(2, 8)).astype(np.float32)
+    query /= np.linalg.norm(query, axis=1, keepdims=True)
+    scores, rows, crops = index.search(query, 5)
+    dense = vectors.astype(np.float32)
+    dense[mask] /= np.linalg.norm(dense[mask], axis=1, keepdims=True)
+    similarity = query @ dense.T
+    similarity[:, ~mask] = -np.inf
+    expected = np.argsort(-similarity.max(axis=0), kind="stable")[:5]
+    assert np.array_equal(rows, expected)
+    assert np.allclose(scores, similarity[:, rows].max(axis=0), atol=1e-6)
+    assert np.array_equal(crops, similarity[:, rows].argmax(axis=0))
+
+
+def test_full_catalogue_wires_memory_mapped_index(demo_data, tmp_path, monkeypatch):
+    class FakeEncoder:
+        name = "fashionclip"
+        model_id = "fake-encoder"
+
+        def __init__(self, name):
+            assert name == self.name
+
+        def embed_images(self, images, batch_size=16):
+            return np.stack([colour_features(image) for image in images])
+
+    module = ModuleType("src.retrieval.embed")
+    module.FrozenImageEncoder = FakeEncoder
+    monkeypatch.setitem(sys.modules, "src.retrieval.embed", module)
+    vectors = tmp_path / "vectors"
+    vectors.mkdir()
+    keys = sorted(Catalogue(demo_data).pool)
+    np.save(vectors / "article_ids.npy", np.array(keys, dtype=np.int64))
+    np.save(vectors / "has_image.npy", np.ones(len(keys), dtype=bool))
+    features = []
+    for key in keys:
+        with Image.open(Catalogue(demo_data).image_path(key)) as image:
+            features.append(colour_features(image))
+    np.save(vectors / "fashionclip_vectors_fp16.npy", np.stack(features).astype(np.float16))
+    service = DemoService(demo_data, vectors, ROOT)
+    result = service.search(Image.new("RGB", (80, 100), "red"),
+                            {"visual": "fashionclip", "detect": False}, lambda _: None)
+    assert result["items"][0]["id"] == "0100000001"
+    assert isinstance(service._index, MemoryMappedIndex)
+
+
+def test_preview_cache_reused(demo_data, tmp_path):
+    cache = tmp_path / "cache" / "preview.npz"
+    first = Catalogue(demo_data, cache)
+    image = Image.new("RGB", (80, 100), "red")
+    expected = first.preview_search(image, 2)
+    assert cache.is_file()
+    second = Catalogue(demo_data, cache)
+    assert second.preview_search(image, 2) == expected
+
+
+def test_job_cancellation_at_checkpoint():
+    import time
+
+    jobs = Jobs()
+    gate = threading.Event()
+    def action(progress):
+        gate.wait(5)
+        progress("Checkpoint")
+        return "unexpected"
+    job_id = jobs.start(action)
+    assert jobs.cancel(job_id)
+    gate.set()
+    deadline = time.monotonic() + 5
+    while jobs.get(job_id)["state"] == "running" and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert jobs.get(job_id)["state"] == "cancelled"

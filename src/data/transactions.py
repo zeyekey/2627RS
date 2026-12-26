@@ -9,6 +9,7 @@ from __future__ import annotations
 import gc
 from datetime import date, datetime
 from pathlib import Path
+from collections.abc import Callable
 
 import numpy as np
 import pandas as pd
@@ -107,6 +108,7 @@ def load_demo_frame(
     *,
     recent_days: int = 30,
     chunksize: int = 1_000_000,
+    progress: Callable[[str], None] | None = None,
 ) -> pd.DataFrame:
     """Small train frame for popularity / repurchase demos.
 
@@ -126,7 +128,9 @@ def load_demo_frame(
         parse_dates=["t_dat"],
         chunksize=chunksize,
     )
-    for chunk in reader:
+    for number, chunk in enumerate(reader, 1):
+        if progress:
+            progress(f"Reading purchase history in small blocks · block {number}.")
         in_train = chunk["t_dat"] <= train_end
         mine = chunk["customer_id"].isin(wanted)
         recent = chunk["t_dat"] >= recent_start

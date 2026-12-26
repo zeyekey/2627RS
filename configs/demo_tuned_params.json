@@ -1,0 +1,41 @@
+{
+  "note": "Selected hyperparameters of the RQ2 models (validation week), copied from the v1.0 supplementary material (rq2_validation/baseline_results.json) so that scripts/hybrid_demo.py --params-from works without that file. No customer data.",
+  "source": "branch v1.0: submission/v1.0/supplementary_material_v1.0/rq2_validation/baseline_results.json",
+  "models": {
+    "popularity": {
+      "best_params": {
+        "window_days": 14
+      }
+    },
+    "repurchase": {
+      "best_params": {
+        "window_days": 3
+      }
+    },
+    "als": {
+      "best_params": {
+        "factors": 128,
+        "regularization": 1.0,
+        "iterations": 10,
+        "alpha": 20.0
+      }
+    },
+    "bpr": {
+      "best_params": {
+        "factors": 128,
+        "regularization": 0.001,
+        "iterations": 150,
+        "alpha": 1.0
+      }
+    },
+    "vbpr": {
+      "best_params": {
+        "factors": 64,
+        "visual_rank": 64,
+        "lr": 0.01,
+        "regularization": 0.01,
+        "iterations": 100
+      }
+    }
+  }
+}

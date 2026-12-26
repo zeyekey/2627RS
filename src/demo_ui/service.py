@@ -18,11 +18,14 @@ from src.models.hybrid import cascade_rerank, weighted_rerank
 Progress = Callable[[str], None]
 
 
-VECTOR_FILES = ("fashionclip_vectors_fp16.npy", "article_ids.npy", "has_image.npy", "manifest.json")
+VECTOR_FILES = ("fashionclip_vectors_fp16.npy", "article_ids.npy", "has_image.npy")
 
 
 def is_vector_folder(folder: Path) -> bool:
-    """The H&M vector folder needs the FashionCLIP file, ids, image mask and manifest (SHA-256 check)."""
+    """The H&M vector folder needs the FashionCLIP file, ids and image mask.
+
+    ``manifest.json`` is optional: when it is there, the index checks the SHA-256 of each file.
+    """
     return all((Path(folder) / name).is_file() for name in VECTOR_FILES)
 
 
@@ -50,8 +53,11 @@ def find_vectors(root: Path) -> Path | None:
 class DemoService:
     """Lazily load expensive models; keep all user data on this computer."""
 
-    def __init__(self, data: Path, vectors: Path | None, root: Path):
+    def __init__(self, data: Path, vectors: Path | None, root: Path, *,
+                 cache_file: Path | None = None, enable_llm: bool = True):
         self.data, self.vectors, self.root = data, vectors, root
+        self.cache_file = cache_file
+        self.enable_llm = enable_llm
         self._catalogue = None
         self._profiles = None
         self._personal = None
@@ -61,7 +67,7 @@ class DemoService:
     @property
     def catalogue(self) -> Catalogue:
         if self._catalogue is None:
-            self._catalogue = Catalogue(self.data)
+            self._catalogue = Catalogue(self.data, self.cache_file)
         return self._catalogue
 
     def status(self) -> dict[str, Any]:
@@ -70,6 +76,7 @@ class DemoService:
             "images": (self.data / "images").is_dir(),
             "transactions": (self.data / "transactions_train.csv").is_file(),
             "visual_dependencies": bool(find_spec("torch") and find_spec("transformers")),
+            "llm_enabled": self.enable_llm,
             "vectors": bool(self.vectors and is_vector_folder(self.vectors)),
             "data_path": str(self.data),
         }
@@ -106,7 +113,8 @@ class DemoService:
             split = load_split_config(self.root / "configs" / "split_config.json")
             progress("Loading pre-validation purchase history. This can take a few minutes.")
             frame = load_demo_frame(self.data / "transactions_train.csv", split,
-                                    list(profiles.values()), recent_days=7)
+                                    list(profiles.values()), recent_days=7,
+                                    chunksize=100_000, progress=progress)
             self._personal = RepurchaseRecommender(window_days=7).fit(frame)
         return self._personal
 
@@ -119,17 +127,18 @@ class DemoService:
             raise ValueError("FashionCLIP vectors are missing. Set --vectors to the hm_vectors folder.")
         if not sample and self._index is None:
             progress("Loading catalogue vectors and FashionCLIP. First use may download model weights.")
-            self._index = CatalogueIndex.load(self.vectors, "fashionclip")
+            from src.demo_ui.vector_index import MemoryMappedIndex
+            self._index = MemoryMappedIndex(self.vectors)
         if self._encoder is None:
             progress("Loading FashionCLIP. First use may download model weights.")
             self._encoder = FrozenImageEncoder("fashionclip")
         if sample and self._sample_index is None:
             import numpy as np
             keys, vectors = [], []
-            pool = sorted(self.catalogue.pool)
-            for start in range(0, len(pool), 16):
+            pool = sorted(self.catalogue.pool[:32])
+            for start in range(0, len(pool), 4):
                 batch_keys, images = [], []
-                for key in pool[start:start + 16]:
+                for key in pool[start:start + 4]:
                     try:
                         with Image.open(self.catalogue.image_path(key)) as source:
                             images.append(source.convert("RGB"))
@@ -137,9 +146,9 @@ class DemoService:
                     except OSError:
                         continue
                 if images:
-                    vectors.append(self._encoder.embed_images(images, batch_size=16))
+                    vectors.append(self._encoder.embed_images(images, batch_size=4))
                     keys.extend(int(key) for key in batch_keys)
-                progress(f"Building the FashionCLIP sample index: {min(start + 16, len(pool))}/{len(pool)}.")
+                progress(f"Building the FashionCLIP sample index: {min(start + 4, len(pool))}/{len(pool)}.")
             if not vectors:
                 raise ValueError("No readable catalogue images found.")
             self._sample_index = CatalogueIndex(
@@ -160,12 +169,14 @@ class DemoService:
     def _explanation_generator(self, use_hf: bool, progress: Progress):
         if not use_hf:
             return TemplateGenerator()
+        if not self.enable_llm:
+            raise ValueError("Language-model generation is disabled.")
         if self._generator is None:
             import yaml
             from src.explain.generator import LLMGenerator
             from src.explain.hf_client import load_hf_client
 
-            progress("Loading the configured language model. This may need a large download and GPU memory.")
+            progress("Loading the configured language model. CPU generation may take a long time.")
             config = yaml.safe_load((self.root / "configs" / "rq3_model.yaml").read_text(encoding="utf-8"))
             client = load_hf_client(config)
             self._generator = LLMGenerator(
@@ -225,7 +236,11 @@ class DemoService:
         generator = self._explanation_generator(bool(options.get("hf", False)), progress)
         keys = [article_key(row["article_id"]) for row in ranked]
         evidence = {int(key): catalogue.evidence(key) for key in keys}
-        explanations = explain_items([int(key) for key in keys], evidence, generator, RuleBasedVerifier())
+        explanations = []
+        verifier = RuleBasedVerifier()
+        for number, key in enumerate(keys, 1):
+            progress(f"Checking explanation {number}/{len(keys)}.")
+            explanations.extend(explain_items([int(key)], evidence, generator, verifier))
         items = []
         for row, key, explanation in zip(ranked, keys, explanations):
             claims = {claim["claim_id"]: claim["text"] for claim in explanation["claims"]}

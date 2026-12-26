@@ -64,6 +64,7 @@
           <label class="field">Shopper profile
             <select id="profile"><option value="visual">Visual only</option></select>
           </label>
+          <p id="profileHint" class="hint">Visual-only mode avoids reading the transactions file.</p>
           <label class="field">Ranking strategy
             <select id="ranking">
               <option value="cascade">Personal re-ranking</option>
@@ -73,11 +74,12 @@
           <label id="weightField" class="field" hidden>Visual weight <span id="weightValue">0.50</span>
             <input type="range" id="weight" min="0" max="1" step="0.05" value="0.5">
           </label>
-          <label class="checkline"><input id="detect" type="checkbox" checked> Detect garments in FashionCLIP mode</label>
+          <label class="checkline"><input id="detect" type="checkbox"> Detect garments in FashionCLIP mode (slower)</label>
           <label class="checkline"><input id="hf" type="checkbox"> Use configured language model for explanations</label>
-          <p class="hint">The language model may download large weights and needs sufficient memory. Default explanations use templates.</p>
+          <p id="modelHint" class="hint">Templates are the default. The configured model loads when selected and may download large weights. CPU generation can be slow.</p>
           <button id="search" class="primary">Run recommendation <span>→</span></button>
           <div id="searchStatus" class="status" role="status" aria-live="polite"></div>
+          <button class="outline cancel-job" hidden>Stop operation</button>
         </section>
       </div>
 
@@ -100,6 +102,7 @@
         <article class="panel check-card"><span class="step">03</span><h2>RQ3 validation</h2><p>Generate 30 template explanations using validation purchases. The test period is excluded.</p><button class="outline run-check" data-kind="rq3">Run validation check →</button></article>
       </div>
       <div id="checkStatus" class="status" role="status" aria-live="polite"></div>
+      <button class="outline cancel-job" hidden>Stop operation</button>
       <div id="checkSummaries" class="summary-grid"></div>
       <pre id="checkLog" hidden></pre>
       <section class="panel report-panel">

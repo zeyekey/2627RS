@@ -14,13 +14,20 @@ images/ in the original H&M layout. Do not commit these files. Set a different
 directory with --data PATH. Use --port 8502 if the default port is busy.
 The interface binds to 127.0.0.1 only.
 
+The lightweight default limits numerical libraries to two CPU threads. Set
+PHOTO_SHOP_THREADS to a value from 1 to 4 before launch to change this limit.
+The preview index is cached under outputs/demo_ui/cache/. To prepare it ahead
+of time, run the following command.
+
+    .\.venv\Scripts\python.exe scripts/run_demo_ui.py --data D:\irs_proje --prepare-preview
+
 ## Shopping demo
 
 1. Choose a catalogue sample or upload a JPG, PNG or WebP below 8 MB.
 2. Select a visual retrieval mode.
    - Local colour preview searches a deterministic sample of up to 600 images
      using colour histograms. It works offline and is not an RQ1 score.
-   - FashionCLIP local image sample builds actual embeddings for those images.
+   - FashionCLIP local image sample builds actual embeddings for 32 images.
      It needs the RQ1 dependencies, model weights and time on first use.
    - FashionCLIP full catalogue needs the team's private hm_vectors folder.
      Pass --vectors D:\path\to\hm_vectors if it is not detected automatically.
@@ -30,8 +37,15 @@ The interface binds to 127.0.0.1 only.
 4. Run the recommendation. Expand a card's claim checks to see the unverified
    draft and verdict counts. The card shows a short selection of supported
    claims. The default generator is a template.
-5. Optional language-model generation uses configs/rq3_model.yaml. It can
-   download model weights and needs sufficient memory. Enable it explicitly.
+5. Optional language-model generation uses configs/rq3_model.yaml. Select
+   the language-model checkbox to use it. The model loads on the first
+   recommendation run with the checkbox selected. It can download large
+   weights and needs sufficient memory. CPU inference can be very slow.
+   The older --enable-llm and --allow-cpu-llm flags remain accepted.
+
+Garment detection is off by default. Enable it only when needed. Stop an
+operation with the Stop operation button. Cancellation takes effect at the
+next safe checkpoint and cannot interrupt a model download or inference step.
 
 Install the base dependencies with python -m pip install -r requirements.txt.
 For FashionCLIP install PyTorch appropriate for your hardware and

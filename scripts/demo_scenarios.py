@@ -220,6 +220,17 @@ def profile_line(profile: Mapping[str, Any]) -> str:
     )
 
 
+def profile_brief(profile: Mapping[str, Any]) -> str:
+    """Short form for a table note: purchases and the share the template selects on."""
+    name = profile.get("short", profile["label"])
+    if profile["n_purchases"] == 0:
+        return f"{name}: no purchase"
+    if profile.get("rule") == "repeat":
+        return f"{name}: {profile['n_purchases']} purchases, {round(100 * profile['repeat_share'])}% repeats"
+    top = profile["top_product_types"][0]
+    return f"{name}: {profile['n_purchases']} purchases, {round(100 * top['share'])}% {top['value'].lower()}"
+
+
 # ----------------------------------------------------------------------------- table
 
 
@@ -298,6 +309,7 @@ def build_table(
         "rows": rows,
         "profiles": [profile_line(profiles[role]) for role in merged_cold]
         + [profile_line(profiles[c["role"]]) for c in columns[1:]],
+        "profiles_brief": [profile_brief(profiles[c["role"]]) for c in columns[1:]],
         "marker": "* = the shopper bought this article in the fit window",
         "missing_roles": missing,
     }

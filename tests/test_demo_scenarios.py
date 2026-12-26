@@ -147,6 +147,10 @@ def test_profile_line_reads_well(frame):
     _users, profiles, _ = select_users(frame, ARTICLES, TEMPLATES, train_end=TRAIN_END)
     assert profile_line(profiles["new_shopper"]) == "New shopper (no history): no purchase in the fit window."
     assert profile_line(profiles["dress_buyer"]).startswith("Mostly dresses: 10 purchases (4 distinct articles)")
+    from scripts.demo_scenarios import profile_brief
+    assert profile_brief(profiles["dress_buyer"]) == "Mostly dresses: 10 purchases, 60% dress"
+    assert profile_brief(profiles["repeat_buyer"]) == "Repeat buyer: 12 purchases, 83% repeats"
+    assert profile_brief(profiles["new_shopper"]) == "New shopper: no purchase"
 
 
 def test_select_cli_end_to_end(frame, tmp_path, monkeypatch):

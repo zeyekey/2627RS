@@ -1,0 +1,40 @@
+{
+  "note": "Template profiles for the demonstration cascade. Users are chosen from fit-window purchases only (t_dat <= train_end); validation and test rows are never read.",
+  "selection": "Among the customers who match a template, the one with the highest share, then the most purchases, then the smallest id.",
+  "templates": [
+    {
+      "role": "new_shopper",
+      "rule": "cold",
+      "label": "New shopper (no purchase history)",
+      "short": "New shopper"
+    },
+    {
+      "role": "trousers_buyer",
+      "rule": "dominant",
+      "column": "product_type_name",
+      "value": "Trousers",
+      "min_share": 0.5,
+      "min_purchases": 10,
+      "label": "Returning shopper, mostly trousers",
+      "short": "Trousers buyer"
+    },
+    {
+      "role": "dress_buyer",
+      "rule": "dominant",
+      "column": "product_type_name",
+      "value": "Dress",
+      "min_share": 0.5,
+      "min_purchases": 10,
+      "label": "Returning shopper, mostly dresses",
+      "short": "Dress buyer"
+    },
+    {
+      "role": "repeat_buyer",
+      "rule": "repeat",
+      "min_repeat_share": 0.3,
+      "min_purchases": 10,
+      "label": "Returning shopper who often buys the same item again",
+      "short": "Repeat buyer"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "note": "Template profiles for the demonstration cascade. Users are chosen from fit-window purchases only (t_dat <= train_end); validation and test rows are never read.",
-  "selection": "Among the customers who match a template, a typical one: the purchase count closest to the median of the matching customers, then the highest share, then the smallest id.",
+  "selection": "Among the customers who match a template, a typical one: the purchase count closest to the median of the matching customers, then the share closest to their median share, then the smallest id.",
   "templates": [
     {
       "role": "new_shopper",

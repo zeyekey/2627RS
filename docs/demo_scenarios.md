@@ -19,8 +19,8 @@ demonstration of the cascade, not an evaluated result.
 
    Within a template the script picks a typical match, not the most extreme one:
    the purchase count closest to the median of the matching customers, then the
-   highest share, then the smallest id. (Taking the highest share picked bulk
-   buyers, e.g. 100 purchases of one article.) The choice is deterministic, so
+   share closest to their median share, then the smallest id. (Taking the highest
+   share picked bulk buyers, e.g. 100 purchases of one article.) The choice is deterministic, so
    every teammate gets the same users.
 2. `scripts/hybrid_demo.py` (workstream A, unchanged) ranks one photo's 100 visual
    candidates for those users.

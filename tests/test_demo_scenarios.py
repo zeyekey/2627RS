@@ -63,13 +63,13 @@ def test_select_uses_fit_window_only(frame):
     users, profiles, unmatched = select_users(frame, ARTICLES, TEMPLATES, train_end=TRAIN_END)
     assert users == {
         "new_shopper": COLD_ID,
-        "trousers_buyer": "cust_b",   # share 1.0 beats cust_a's 0.67
+        "trousers_buyer": "cust_a",   # n 12 and 10 tie on distance to the median; shares tie too; id
         "dress_buyer": "cust_c",      # cust_e only bought after train_end
-        "repeat_buyer": "cust_d",
+        "repeat_buyer": "cust_a",     # share 0.67 is nearest the pool's median share (0.73)
     }
     assert unmatched == []
     assert profiles["dress_buyer"]["n_purchases"] == 10   # the 30 test-week rows are not counted
-    assert profiles["repeat_buyer"]["repeat_share"] == pytest.approx(0.833)
+    assert profiles["repeat_buyer"]["repeat_share"] == pytest.approx(0.667)
     assert profiles["new_shopper"]["n_purchases"] == 0
 
 
@@ -77,7 +77,7 @@ def test_profiles_hold_no_customer_id(frame):
     _users, profiles, _ = select_users(frame, ARTICLES, TEMPLATES, train_end=TRAIN_END)
     text = json.dumps(profiles)
     assert "cust_" not in text
-    assert profiles["trousers_buyer"]["top_product_types"][0] == {"value": "Trousers", "share": 1.0}
+    assert profiles["trousers_buyer"]["top_product_types"][0] == {"value": "Trousers", "share": 0.667}
     assert profiles["trousers_buyer"]["days_since_last_purchase"] == 38
 
 
@@ -85,7 +85,7 @@ def test_a_typical_match_is_chosen_not_the_most_extreme():
     rows = pd.DataFrame(_rows("bulk", [1] * 100) + _rows("mid_a", [1] * 8 + [3] * 4)
                         + _rows("mid_b", [2] * 9 + [5] * 3) + _rows("low", [1] * 10))
     users, profiles, _ = select_users(rows, ARTICLES, TEMPLATES[1:2], train_end=TRAIN_END)
-    # trouser buyers: n = 100, 12, 12, 10 -> median 12; mid_b has the higher share (0.75 vs 0.67)
+    # trouser buyers: n = 100, 12, 12, 10 -> median 12; shares 1, .67, .75, 1 -> median .875: mid_b
     assert users["trousers_buyer"] == "mid_b" and profiles["trousers_buyer"]["n_purchases"] == 12
 
 
@@ -157,7 +157,7 @@ def test_profile_line_reads_well(frame):
     assert profile_line(profiles["dress_buyer"]).startswith("Mostly dresses: 10 purchases (4 distinct articles)")
     from scripts.demo_scenarios import profile_brief
     assert profile_brief(profiles["dress_buyer"]) == "Mostly dresses: 10 purchases, 60% dress"
-    assert profile_brief(profiles["repeat_buyer"]) == "Repeat buyer: 12 purchases, 83% repeats"
+    assert profile_brief(profiles["repeat_buyer"]) == "Repeat buyer: 12 purchases, 67% repeats"
     assert profile_brief(profiles["new_shopper"]) == "New shopper: no purchase"
 
 
@@ -171,6 +171,6 @@ def test_select_cli_end_to_end(frame, tmp_path, monkeypatch):
     main(["select", "--data", str(data), "--out-dir", str(out), "--chunksize", "7"])
     users = json.loads((out / "scenario_users.json").read_text(encoding="utf-8"))
     profiles = json.loads((out / "scenario_profiles.json").read_text(encoding="utf-8"))
-    assert users["dress_buyer"] == "cust_c" and users["trousers_buyer"] == "cust_b"
+    assert users["dress_buyer"] == "cust_c" and users["trousers_buyer"] == "cust_a"
     assert profiles["profiles"]["dress_buyer"]["n_purchases"] == 10
     assert "cust_" not in json.dumps(profiles)

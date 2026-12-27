@@ -128,8 +128,8 @@ DATASETS = [
     "and 0.39% lack `detail_desc`. No k-core filter is applied, so low-activity users and new items stay.",
     "**DeepFashion consumer-to-shop** [3] (signed non-commercial agreement; consumer photos stay local). "
     "Its item-disjoint test split has 47,434 consumer queries, 11,312 shop gallery images, and 8,471 items "
-    "(6,439 with one shop image). DeepFashion2 [4] and STL-Fashion [10] were backups for RQ1; Exact "
-    "Street2Shop [2] is related work only (its image host returns 404).",
+    "(6,439 with one shop image). DeepFashion2 [4] and STL-Fashion [10] were RQ1 backups; Exact "
+    "Street2Shop [2] is related work only (image host returns 404).",
 ]
 
 EDA = (
@@ -202,8 +202,8 @@ def uncertainty(r) -> str:
         f"users, and all RQ2 tests ({n_comp} comparisons × 4 metrics = {n_tests}) are Holm-corrected "
         "together. Where both models are stochastic, a paired t-test over the five seed means is a check. "
         "Effect sizes are the relative change and Cohen's d_{z} (mean over standard deviation of the "
-        "per-user differences). For RQ1, the exact McNemar test on the discordant queries is Holm-corrected "
-        "over its six tests, with the discordant odds ratio as effect size."
+        "per-user differences). For RQ1, the exact McNemar test on discordant queries is Holm-corrected "
+        "over its six tests, with their odds ratio as effect size."
     )
 
 ARCH_INTRO = (
@@ -263,10 +263,10 @@ BASELINES = (
     "Following [30], all models share `fit(train)` / `recommend(user_ids, k)`: Popularity (top-K of the last "
     "W days), Repurchase (the user's distinct past purchases by recency over the full fit history, padded "
     "with W-day popularity), implicit ALS [17] (c_{u,i} = 1 + αr_{u,i}), BPR [18] (learning rate 0.01, "
-    "library `implicit` [33]), and VBPR. All allow repeated items and, in v1.0, are fitted on the full "
+    "library `implicit` [33]), and VBPR. All allow repeated items and are fitted on the full "
     "train window. Every model receives the same budget of 20 validation trials (Table II): Popularity and "
-    "Repurchase evaluate all 20 windows, larger grids sample 20 combinations with seed 42, and the winner "
-    "by validation MAP@12 is refit with seeds 42–46."
+    "Repurchase evaluate all 20 windows, larger grids sample 20 combinations with seed 42, and the "
+    "validation-MAP@12 winner is refit with seeds 42–46."
 )
 
 EDA_NOTE = "†Full log including the test week; all other rows use train/validation only."
@@ -359,10 +359,5 @@ REFERENCES = [
     "Z. Meng, R. McCreadie, C. Macdonald, and I. Ounis, “Exploring data splitting strategies for the evaluation of recommendation models,” in Proc. 14th ACM Conf. Recommender Syst. (RecSys), 2020.",
     "B. Frederickson, “implicit: Fast Python collaborative filtering for implicit datasets,” software, v0.7.3. [Online]. Available: https://github.com/benfred/implicit",
 ]
-
-SCENARIO_POINTER = (
-    "Table X gives one example output, with one shopper per profile template chosen from fit-window "
-    "purchases only."
-)
 
 from report_v10_results import *  # noqa: E402,F403

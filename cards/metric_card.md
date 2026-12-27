@@ -12,7 +12,7 @@ Code: `code/src/eval/metrics.py`, `code/scripts/rq2_eval.py`. Hand-computed exam
 | Cold-article slice | Only articles never sold in the fit window count as relevant | Value of the image term | Few customers and very low values; read with the coverage |
 | Coverage@K | Share of the 105,542 articles shown to at least one customer | Beyond accuracy | High coverage alone is not quality |
 | Gini@K, Novelty@K | Concentration of the recommendations over articles; mean negative log2 popularity of the shown articles | Beyond accuracy (v1.0 runs) | Not tests of customer satisfaction |
-| Claim support | Share of the claims in a text that the rule-based verifier matches with a catalogue attribute; also unsupported and not checkable | RQ3 | The verifier only knows the attribute fields and the synonym list. The agreement with labels is provisional until the authors review them |
+| Claim support | Share of the claims in a text that the rule-based verifier matches with a catalogue attribute; also unsupported and not checkable | RQ3 | The verifier only knows the attribute fields and the synonym list. The labels it is compared with were proposed by Claude, which also wrote the texts, and reviewed by the authors, so they are not an independent audit |
 
 **Uncertainty.** RQ2: values per customer are averaged over seeds 42–46, compared with a paired t-test over customers, Holm-corrected within one result file, with a 95% interval from 1,000 paired bootstrap resamples and Cohen's d_z. With about 70,000 customers even tiny differences are significant, so the size of the difference decides. RQ1: exact McNemar test with Holm correction.
 

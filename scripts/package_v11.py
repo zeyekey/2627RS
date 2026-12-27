@@ -52,8 +52,9 @@ RUNS = {
                             O / "rq3" / "val_llm" / "audit_filled.csv", O / "rq3" / "val_llm" / "claims.csv",
                             O / "rq3" / "val_llm" / "rq3_run.json"]
                            + [O / "rq3" / "claude_gen" / n for n in ("claude_explanations.tsv", "items.tsv")],
-        "RQ3 on 200 articles bought in the validation week. Texts and proposed labels come from Claude; the status of each "
-        "label is written in audit_filled.csv."),
+        "RQ3 on 200 articles bought in the validation week. Texts and proposed labels come from Claude. The notes "
+        "column of audit_filled.csv says 'pending author review' on every row: that mark dates from the proposal, "
+        "the authors reviewed the labels afterwards."),
     "2612211400-rq3-calibration": (sorted(R.glob("rq3_calibration*.json")),
         "Verifier calibration on template texts (seeds 42 and 43), before and after the description-cue fix."),
 }

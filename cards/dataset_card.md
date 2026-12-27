@@ -30,5 +30,5 @@
 | | |
 |---|---|
 | Catalogue vectors | 105,100 H&M images encoded once with frozen CLIP and FashionCLIP (512 values, float16). Rebuilt with `code/notebooks/hm_item_vectors_kaggle.ipynb` |
-| RQ3 texts | 200 short descriptions of catalogue articles, written by Claude from `configs/rq3_prompt.txt`; 147 claims of 50 texts carry proposed labels (see the status column in `audit_filled.csv`) |
+| RQ3 texts | 200 short descriptions of catalogue articles, written by Claude from `configs/rq3_prompt.txt`; 147 claims of 50 texts carry audit labels, proposed by Claude and reviewed by the authors (the notes in `audit_filled.csv` date from the proposal) |
 | Street photos | Team members' own photos, used only for the demonstration, not distributed |

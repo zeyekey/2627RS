@@ -7,7 +7,7 @@ Personal identifiers beyond the public author block are omitted. This log covers
 | Tool | Period | Use |
 |---|---|---|
 | Grok Build (AI coding assistant) | 17–21 December 2026 | Validation-only H&M transaction loader, GPU mini-batch VBPR implementation and 20-trial × 5-seed validation campaign, cold-user switching cascade demo, RQ2 one-at-a-time ablation runner, RQ1/RQ2 Holm-corrected significance and effect-size script, Word IEEE-layout v1.0 report generator, v1.0 revision log, and supplementary package script |
-| Claude (Anthropic) | 14–27 December 2026 | RQ1 retrieval, detector and diagnostic code; H&M catalogue image-embedding notebook; `photo_to_candidates` helpers and candidate viewer; RQ3 verifier fix, explanations and proposed audit labels; demonstration scenarios; branch merges; report generator, tables and text edits; revision and AI logs |
+| Claude (Anthropic) | 14–27 December 2026 | RQ1 retrieval, detector and diagnostic code; H&M catalogue image-embedding notebook; `photo_to_candidates` helpers and candidate viewer; RQ3 verifier fix, explanations and proposed audit labels; demonstration scenarios; branch merges; report generator, tables and text edits; repair of VBPR and the v1.1 RQ2 tuning, runs and tests; demo with the evaluated model; revision and AI logs |
 
 ## 2. Sessions
 
@@ -27,6 +27,7 @@ Personal identifiers beyond the public author block are omitted. This log covers
 | C11 (Claude) | Merge of Alara's report into the v1.1 line (26 December) | `v1.1-integration` | — |
 | C12 (Claude) | v1.1 report draft (27 December): RQ3 passages rewritten as provisional, introduction, limitations, conclusion and AI statement updated, text shortened to eight pages, typed RQ1 and RQ2 numbers checked against the result files, revision and AI logs drafted | `submission/v1.1/`, `scripts/build_report_v10.py`, `scripts/report_v10_*.py` | Abstract, I, III-E, IV-C, V, VI, AI statement |
 | C13 (Claude) | RQ2 part of v1.1 (27 December): script for the report numbers from the saved runs, method text and tables for two fit windows and two views, reference file | `scripts/rq2_report_v11.py`, `scripts/report_v11_rq2.py`, `scripts/export_references_bib.py`, `submission/v1.1/references.bib` | III-D to III-F, IV, V-B, V-D; Tables II, IV, V, VIII, IX |
+| C14 (Claude) | RQ2 re-run for v1.1 (27 December): found that the image term of the v1.0 VBPR was switched off by the optimiser and repaired it; view of articles new to the customer; new VBPR trials, five-seed runs and paired tests on two fit windows, run on a team laptop and on Kaggle; demo connected to the evaluated VBPR and its screenshots; cards and package script | `src/models/vbpr.py`, `scripts/run_rq2_v11.py`, `scripts/rq2_eval.py`, `scripts/rq2_significance_v11.py`, `configs/vbpr_v11_grid.json`, `src/demo_ui/service.py`, `scripts/package_v11.py`, `cards/` | III-D to III-F, IV, V-B; all v1.1 RQ2 numbers |
 
 ## 3. Limits
 

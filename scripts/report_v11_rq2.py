@@ -391,6 +391,11 @@ def limits(q: Rq2) -> str:
 # Discussion of RQ2. The wording follows the final numbers; tests/test_report_v11_rq2.py checks the directions it states.
 
 
+# ALS against Popularity on new articles, 84 days: from outputs/rq2_v11_84d/significance.json (own Holm family of 28
+# tests, MAP@12 and Recall@20; not part of reports/rq2_v11.json). MAP@12: +0.221e-2, p = 1.2e-16.
+ALS_POP_NEW_RECALL20_P = ".07"
+
+
 def interpretation(q: Rq2) -> list[str]:
     """V-A, RQ2."""
     def two(fn) -> str:
@@ -401,8 +406,8 @@ def interpretation(q: Rq2) -> list[str]:
         "fashion demand moves with the season. Over all purchases, repeating the user's latest articles still beats "
         f"every learned model, and VBPR loses {two(lambda w: pct(q.t(w, 'vbpr_no_repeat', 'vbpr')).lstrip(MINUS))} of its MAP@10 "
         "(84 days / full) when it may not repeat articles. For new articles, the aim of the project, only ALS on 84 days is "
-        f"well above Popularity ({num(q.m('84d', 'als', view='new'))} against {num(q.m('84d', 'popularity', view='new'))}×10^{{−2}}, a pair we did not "
-        "test); VBPR is level with it in MAP@10 on 84 days and far below it on the full window.",
+        f"well above Popularity ({num(q.m('84d', 'als', view='new'))} against {num(q.m('84d', 'popularity', view='new'))}×10^{{−2}}; the "
+        f"lead is significant at MAP@12, p < .001, but not at Recall@20, p = {ALS_POP_NEW_RECALL20_P}, in a separate test family); VBPR is level with it in MAP@10 on 84 days and far below it on the full window.",
         "The image term helps in one window only. On the full window VBPR is better with it "
         f"({_visual(q, 'full', 'all')} MAP@10, {_visual(q, 'full', 'new')} on new articles); on 84 days it is worse over all purchases "
         f"({_visual(q, '84d', 'all')}) and not measurably different on new articles in MAP@10. One reading is that images support "
@@ -433,5 +438,5 @@ def conclusion(q: Rq2) -> str:
         "only on the full window. There the FashionCLIP term raises the MAP@10 of VBPR by "
         f"{_visual(q, 'full', 'all').lstrip('+')}; on 84 days, where every learned model is better, it lowers it by "
         f"{_visual(q, '84d', 'all').lstrip(MINUS)}. VBPR stays below ALS in both windows. Repeating past purchases is best over all "
-        "purchases, and ALS fitted on 84 days is best for new articles."
+        "purchases, and ALS fitted on 84 days has the highest MAP@10 for new articles."
     )

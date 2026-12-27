@@ -34,7 +34,7 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | D2 | III-D, Tables IV, VIII, IX | Second view: only articles new to the user, next to all purchases. | The project recommends products the shopper does not own. |
 | D3 | III-F, Table II, V-D | New VBPR search space with 20 trials per window. A pilot of 11 settings on the 84-day window, most scored at three epoch counts, set its ranges; this is stated as an advantage of VBPR over the other models. Trials that diverged are counted in the note of Table II; V-D says that the selected settings of both windows lie at the edge of the search space. BPR on 84 days uses the full window's setting, which scored higher there than the winner of its own search. | The repaired update needs other learning rates; the search effort must be reported openly. |
 | D4 | IV-C, Table V | Cold items are reported with Recall@20 (v1.0: Recall@10); novelty uses the purchase counts of the full train window for both windows. | Cold-item hits are rare; one count table keeps the windows comparable. |
-| D5 | III-D | All RQ2 tests, both windows and views, form one Holm family. | One family for all claims on RQ2. |
+| D5 | III-D | All tests of `reports/rq2_v11.json`, both windows and views, form one Holm family. V-A also cites ALS against Popularity on new articles from the separate test file of the 84-day run and says so. | One family for all claims on RQ2. |
 | D6 | V-B | "Did the preliminary reading hold?" now compares v1.1 with v1.0 instead of v1.0 with v0.3. | The reading that changed is the one of v1.0. |
 
 ## Other changes

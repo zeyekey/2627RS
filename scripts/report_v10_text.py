@@ -36,14 +36,13 @@ INTRO = [
     "reason why an item is shown. A recent survey treats explainability as a recommendation objective in "
     "its own right [7], yet text-based explainable recommenders score highly on text similarity while "
     "stating few facts supported by the underlying evidence [8].",
-    "We build an open photo-to-shop recommender with three components: (i) garment detection and visual "
+    "We build a reproducible photo-to-shop recommender with three components: (i) garment detection and visual "
     "retrieval from a photograph; (ii) personalized re-ranking of the retrieved items from the shopper's "
     "purchase history and item images; and (iii) a natural-language explanation for each item, checked "
-    "against its catalogue attributes. It uses public data: the H&M Personalized Fashion Recommendations "
+    "against its catalogue attributes. It uses public data: the H&M "
     "dataset [9] as catalogue and interaction log, and the DeepFashion consumer-to-shop benchmark [3] for "
     "retrieval. No public dataset links a street photograph to an H&M customer, so retrieval and "
-    "personalization are evaluated on separate data, each against tuned simple baselines under a "
-    "time-based, leakage-free protocol; the cascade hybrid that joins them is shown only in a "
+    "personalization are evaluated on separate data, and the cascade hybrid that joins them is shown only in a "
     "demonstration. The focus is the careful evaluation of established components (Section II), not a new "
     "model for any single step; pretrained detectors and encoders are used without fine-tuning, and "
     "complementary-item suggestion [10] is left to future work.",
@@ -53,8 +52,8 @@ INTRO = [
     "retrieval, with and without a garment detector; (3) a measurement, with ablation and corrected "
     "significance tests, of what frozen image features add to an implicit-feedback ranker on H&M, against "
     "popularity, repurchase, and ID-only baselines, reported separately for cold-start users and items; and "
-    "(4) an explanation generator and claim verifier, implemented and unit-tested, whose evaluation on "
-    "H&M items (RQ3) has not been run. The research questions are:",
+    "(4) a catalogue-grounded explanation generator with an atomic-claim verifier, calibrated on text that is "
+    "true by construction and applied to LLM explanations of 200 H&M items. The research questions are:",
 ]
 
 RQS = [
@@ -69,9 +68,7 @@ RQS = [
 ]
 
 ROADMAP = (
-    "Section II reviews related work; Section III gives the data, protocol, and methods; Section IV the "
-    "setup, results, ablation, and significance tests; Section V the discussion and limitations; "
-    "Section VI concludes."
+    "Sections II–VI cover related work, data and methods, results, discussion, and conclusions."
 )
 
 RELATED = [
@@ -133,8 +130,8 @@ DATASETS = [
 ]
 
 EDA = (
-    "Table I lists the statistics. Split-dependent statistics use only the training and validation windows; the rows marked † come from "
-    "the full log, which includes the test week (0.76% of rows), and no model was tuned on them. The long "
+    "Table I lists the statistics; no model was tuned on the rows marked †, whose log includes the test week "
+    "(0.76% of rows). The long "
     "tail motivates recency-tuned popularity; repeat purchases motivate a repurchase baseline and allowing "
     "repeated items; the cold-start share motivates k = 1, visual features, and separate cold slices; "
     "missing images require explicit zero-vector fallbacks."
@@ -159,7 +156,7 @@ PROTOCOL = [
      "(255,241 rows), and test 2020-09-16–22 (240,311 rows)."),
     ("Leakage-free order (item 3)",
      "Splitting comes first; indices, counts, cold-start labels, popularity windows, and hyperparameters use "
-     "train only. All v1.0 runs drop the test-week rows while reading the file, so no model code can see "
+     "train only. All RQ2 runs drop the test-week rows while reading the file, so no model code can see "
      "them; an earlier exploratory script did read them (disclosed since v0.2), so the test week is not "
      "called a blind holdout and no test score is reported."),
     ("Cold start",
@@ -240,7 +237,7 @@ BPR_AFTER = (
 
 FIG1_CAPTION = (
     "Fig. 1. End-to-end photo-to-shop architecture. Blue solid boxes mark the components with an offline "
-    "evaluation protocol (RQ1–RQ3; the RQ3 run is still missing); the dashed box marks the demo-only "
+    "evaluation protocol (RQ1–RQ3); the dashed box marks the demo-only "
     "cascade/switching and mixed presentation layer."
 )
 
@@ -252,11 +249,13 @@ CASCADE = (
 )
 
 EXPLAIN = (
-    "An LLM generates e_{i} strictly from catalogue fields (`product_type_name`, `colour_group_name`, "
-    "`graphical_appearance_name`, `department_name`, `detail_desc`), with no user-level claims, for 200 "
-    "items sampled (seed 42) from test-week purchases. A rule-based verifier splits e_{i} into atomic "
-    "claims [27], labels each supported, unsupported, or not checkable against A_{i}, and drops "
-    "unsupported ones [8]; at least 50 explanations are audited by hand."
+    "An LLM (Claude Opus 5.5; the planned Qwen3-4B could not be run) writes e_{i} from five catalogue fields "
+    "(`product_type_name`, `colour_group_name`, `graphical_appearance_name`, `department_name`, "
+    "`detail_desc`) with a fixed prompt, for 200 articles sampled (seed 42) from validation-week purchases. "
+    "A rule-based verifier splits e_{i} into atomic claims [27], labels each supported, unsupported, or not "
+    "checkable against A_{i}, and drops unsupported ones [8]. It is first calibrated on template texts that "
+    "copy A_{i}, where every unsupported verdict is a verifier error; then all claims of 50 LLM "
+    "explanations are labelled against A_{i}."
 )
 
 BASELINES = (
@@ -272,9 +271,7 @@ BASELINES = (
 EDA_NOTE = "†Full log including the test week; all other rows use train/validation only."
 
 SEARCH_NOTE = (
-    "Grid = number of combinations; every model gets 20 trials (all 20 windows, or 20 combinations sampled "
-    "with seed 42), selected by validation MAP@12 on the full train window. Selected values follow the "
-    "order of the search space."
+    "Grid = number of combinations. Selected values follow the order of the search space."
 )
 
 SEARCH_ROWS = [
@@ -287,7 +284,7 @@ SEARCH_ROWS = [
      "64, 64, 0.01, 0.01, 100"],
 ]
 
-N_TESTS_PASSING = 59  # pytest on branch zeynep, 20 Dec 2026
+N_TESTS_PASSING = 140  # pytest on the v1.1 line (RQ1, RQ2, RQ3, demo), 27 Dec 2026
 
 
 def repro(r) -> str:
@@ -295,10 +292,10 @@ def repro(r) -> str:
     return (
         f"Code, unit tests ({tests}), dependency versions (`requirements.txt`), the frozen "
         "`configs/split_config.json`, the VBPR grid (`configs/vbpr_grid.json`, written before the first VBPR "
-        "fit), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.0`). Every "
+        "fit), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.1-integration`). Every "
         "run writes its "
         "configuration, seed, data window, metrics, and per-user AP@K and Recall@K; the RQ2 tuning and "
-        "ablation outputs, the significance file, and the RQ1 result files are in the supplementary material."
+        "ablation outputs, the significance file, and the RQ1 and RQ3 result files are in the supplementary material."
     )
 
 CREDIT = (
@@ -310,19 +307,23 @@ CREDIT = (
     "pipeline, photo-to-candidates search), Writing – original draft, Writing – review & editing. **Pariya "
     "Jahanbakhsh:** Conceptualization, Methodology (architecture and team plan), Software (temporal split "
     "exploration, RQ3 pipeline, local demonstration interface), Writing – original draft, Writing – review "
-    "& editing. Workstreams: A: "
-    "Zeynep Kurt (RQ2); B: Zeynep Alara Taş (RQ1); C: Pariya Jahanbakhsh (RQ3)."
+    "& editing."
 )
 
-AI_STATEMENT = (
-    "Drafting and programming tools were used under author supervision (v0.2: Gemini, Claude, Cursor; "
-    "v0.3: Grok Bot and Claude; v1.0: Grok Build for the VBPR, ablation and significance code and runs and "
-    "the first draft of the v1.0 text and revision log; Claude for the H&M image-vector notebook and the "
-    "photo-to-candidates helpers). Every reported number is read by script from the run outputs (RQ2) or "
-    "the RQ1 result files in the supplementary material. Methodological choices, citations, and claims "
-    "were checked by the authors, who remain responsible for the submitted text. Session notes are in the "
-    "AI log in the supplementary material."
-)
+def ai_statement(r) -> str:
+    audit = ("proposed the audit labels, which the authors have not yet reviewed" if r.audit_pending
+             else "proposed the audit labels, which the authors then reviewed")
+    return (
+        "AI tools were used under author supervision. v0.2: Gemini, Claude, Cursor. v0.3: Grok Bot, Claude, "
+        "OpenAI Codex. v1.0: Grok Build (VBPR, ablation, and significance code and runs; first draft of the "
+        "text and revision log) and Claude (RQ1 retrieval and detector code, image-vector notebook, "
+        "photo-to-candidates helpers, RQ3 verifier fix, branch merges, figures and tables, text edits). Final "
+        "version: Claude (demonstration scenarios, report generator, text edits, RQ3 passages). In RQ3, Claude "
+        f"also wrote the 200 evaluated explanations and {audit}. Result numbers are read by script from the "
+        "result files or were checked against them. The authors remain responsible for the choices, citations, "
+        "claims, and text. Session notes: AI log (supplementary material)."
+    )
+
 
 REFERENCES = [
     "R. Shiau et al., “Shop the look: Building a large scale visual shopping system at Pinterest,” in Proc. 26th ACM SIGKDD Int. Conf. Knowl. Discov. Data Min. (KDD), 2020, doi: 10.1145/3394486.3403372.",

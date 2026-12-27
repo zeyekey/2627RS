@@ -11,6 +11,7 @@ carried over unchanged from v0.3 are fixed text (``report_v10_text.py``).
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import math
 import sys
@@ -44,6 +45,9 @@ ABL = _ROOT / "outputs" / "rq2_ablation"
 VAL = _ROOT / "outputs" / "rq2_validation"
 REP = _ROOT / "reports"
 FIG1 = _ROOT / "submission" / "v1.0" / "assets" / "fig1_architecture.png"
+RQ3_AUDIT = (_ROOT / "outputs" / "rq3" / "val_llm" / "audit_filled.csv",
+             _ROOT / "submission" / "v1.0" / "supplementary_material_v1.0" / "rq3_results" / "audit_filled.csv")
+PENDING = "pending author review"  # marker in the notes column of an audit row no author has checked
 
 NAMES = {
     "popularity": "Popularity",
@@ -64,6 +68,35 @@ def load(sig_path: Path) -> dict:
     detq = json.loads((REP / "detector_queries_summary.json").read_text(encoding="utf-8"))
     detg = json.loads((REP / "detector_gallery_summary.json").read_text(encoding="utf-8"))
     return {"sig": sig, "base": base, "rq1": rq1, "diag": diag, "users": users, "detq": detq, "detg": detg}
+
+
+def load_rq3() -> tuple[dict | None, bool]:
+    """RQ3 counts and shares, and whether any audit label still waits for an author's review."""
+    names = {"v1": "rq3_calibration", "v2": "rq3_calibration_heldout", "llm": "rq3_llm", "audit": "rq3_audit"}
+    paths = {k: REP / f"{n}.json" for k, n in names.items()}
+    sheet = next((p for p in RQ3_AUDIT if p.exists()), None)
+    if sheet is None or not all(p.exists() for p in paths.values()):
+        return None, True
+    raw = {k: json.loads(p.read_text(encoding="utf-8")) for k, p in paths.items()}
+    out = {}
+    for k in ("v1", "v2", "llm"):
+        c, judged = raw[k]["counts"], raw[k]["verifier_judged"]
+        out[k] = {"items": c["items"], "claims": c["claims"], "sup": c["verdicts"]["supported"],
+                  "uns": c["verdicts"]["unsupported"], "nc": c["verdicts"]["not_checkable"],
+                  "before": judged["without_verification"]["including_not_checkable"],
+                  "after": judged["with_verification"]["including_not_checkable"],
+                  "type_errors": raw[k]["unsupported_reasons"].get(
+                      "product_type value not supported by product_type_name", 0)}
+    with sheet.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if len(rows) != raw["audit"]["n_audited_claims"]:
+        raise ValueError(f"{sheet.name} and rq3_audit.json disagree; re-run scripts/rq3_score_audit.py")
+    kept_true = [r for r in rows if r["human_label"] == "supported"]
+    out["audit"] = {"items": raw["audit"]["n_audited_explanations"], "claims": len(rows), "sup": len(kept_true),
+                    "dropped": sum(r["verifier_verdict"] == "unsupported" for r in kept_true),
+                    "dropped_share": raw["audit"]["human_labelled"]["human_supported_claims_wrongly_dropped"][
+                        "including_not_checkable"]}
+    return out, any(PENDING in r["notes"] for r in rows)
 
 
 def pfmt(p: float | None) -> str:
@@ -90,6 +123,7 @@ class Report:
         diag_path = ABL / "vbpr_visual_diagnostic.json"
         self.vdiag = json.loads(diag_path.read_text(encoding="utf-8")) if diag_path.exists() else None
         self.R1 = data["sig"]["rq1"]["tests"]
+        self.rq3, self.audit_pending = load_rq3()
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
@@ -317,7 +351,7 @@ class Report:
               size=6.5, note=T.TABLE7_NOTE)
         for text in T.rq1_results(self):
             bullet(doc, text)
-        run_in(doc, "RQ3", T.RQ3_STATUS)
+        run_in(doc, "RQ3", T.rq3_results(self))
         heading2(doc, "D", "Ablation (Protocol Item 8)")
         para(doc, T.ablation_intro(self))
         caption_table(doc, "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
@@ -393,7 +427,7 @@ class Report:
         heading1(doc, "", "CRediT Author Contribution Statement")
         para(doc, T.CREDIT, indent=True)
         heading1(doc, "", "AI Usage Statement")
-        para(doc, T.AI_STATEMENT, indent=True)
+        para(doc, T.ai_statement(self), indent=True)
         heading1(doc, "", "References")
         for i, ref in enumerate(T.REFERENCES, start=1):
             p = para(doc, f"[{i}]\t{ref}", indent=False, size=8, line=9.2, align=WD_ALIGN_PARAGRAPH.JUSTIFY)

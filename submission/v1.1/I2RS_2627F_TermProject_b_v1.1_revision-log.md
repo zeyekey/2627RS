@@ -55,6 +55,7 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | 12 | V-D | RQ3 limits: one generator, one assistant session, no fixed seed, labels proposed by the same model. Points already made in III-D and V-A shortened. | C1; page limit. |
 | 13 | VI | Future work asks for independent annotators and a smaller local model for RQ3. | Follows from V-D. |
 | 14 | CRediT | The closing list of workstreams removed; roles unchanged. | Repeats the roles above it. |
+| 15 | III-E | The second, "visually closest" list is limited to shoppers with a purchase in the fit window. | A new shopper gets one list in the demonstration. |
 
 ## Still open
 

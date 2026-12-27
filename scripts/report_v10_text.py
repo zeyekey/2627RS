@@ -243,8 +243,8 @@ FIG1_CAPTION = (
 
 CASCADE = (
     "Stage 1 retrieves the top N = 100 visual candidates; Stage 2 re-ranks them by x̂_{u,i} and shows 12; a "
-    "user with no fit-window purchase switches to the visual order. A second, deduplicated \u201cvisually "
-    "closest\u201d list fills 12 more slots. This mixed layer uses only evaluated component code, but stays "
+    "second, deduplicated \u201cvisually closest\u201d list fills 12 more slots. A user with no fit-window purchase "
+    "gets one list, in visual order. This mixed layer uses only evaluated component code, but stays "
     "outside offline evaluation because no public data link street photos to H&M customers."
 )
 

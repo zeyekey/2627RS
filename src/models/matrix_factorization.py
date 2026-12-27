@@ -95,7 +95,13 @@ class _ImplicitRecommender(Recommender):
         self._model = model
         return self
 
-    def recommend(self, user_ids: Sequence[Any], k: int = 12) -> dict[Any, list[Any]]:
+    def recommend(
+        self, user_ids: Sequence[Any], k: int = 12, *, exclude_history: bool = False
+    ) -> dict[Any, list[Any]]:
+        """Top-``k`` per user. ``exclude_history`` removes the user's fit-window purchases.
+
+        The default keeps them (P4); the option serves the new-articles-only comparison.
+        """
         fallback = self._popularity._top[:k]
         out: dict[Any, list[Any]] = {}
         if self._model is None or self._user_items is None or not self._idx_to_item:
@@ -123,7 +129,7 @@ class _ImplicitRecommender(Recommender):
                 idxs,
                 self._user_items[idxs],
                 N=k,
-                filter_already_liked_items=False,
+                filter_already_liked_items=exclude_history,
             )
 
             item_idxs = np.asarray(item_idxs)

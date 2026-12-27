@@ -324,6 +324,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path(os.environ.get("PHOTO_SHOP_DATA", str(default_data))))
     parser.add_argument("--vectors", type=Path, default=os.environ.get("PHOTO_SHOP_VECTORS"))
+    parser.add_argument("--personal-scores", type=Path, default=None,
+                        help="profile scores exported by run_rq2_v11.py (default: outputs/rq2_v11_84d/demo_scores.npz "
+                             "when present; otherwise the repurchase model is fitted on first use)")
     parser.add_argument("--port", type=int, default=8501)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--prepare-preview", action="store_true", help="build the local preview cache and exit")
@@ -338,9 +341,12 @@ def main():
     print(f"FashionCLIP vectors: {vectors}" if vectors else
           "FashionCLIP vectors not found: put the team's hm_vectors folder under data/ "
           "or pass --vectors PATH.", flush=True)
+    saved = args.personal_scores or ROOT / "outputs" / "rq2_v11_84d" / "demo_scores.npz"
+    if args.personal_scores is None and not saved.is_file():
+        saved = None
     service = DemoService(args.data.resolve(), Path(vectors).resolve() if vectors else None, ROOT,
                           cache_file=ROOT / "outputs" / "demo_ui" / "cache" / "colour_preview.npz",
-                          enable_llm=True)
+                          enable_llm=True, personal_scores=saved)
     if args.prepare_preview:
         service.catalogue.preview_search(Image.new("RGB", (64, 64), "white"), 1, print)
         print("Local preview cache ready.")

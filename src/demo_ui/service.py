@@ -6,6 +6,7 @@ from pathlib import Path
 from importlib.util import find_spec
 from typing import Any, Callable
 
+import numpy as np
 import pandas as pd
 from PIL import Image
 
@@ -50,17 +51,37 @@ def find_vectors(root: Path) -> Path | None:
     return None
 
 
+class SavedScores:
+    """Personal scores of the demo profiles, exported from a fitted model (``run_rq2_v11.py``).
+
+    The file holds article ids, anonymous profile names and one score per pair; no customer id.
+    """
+
+    def __init__(self, path: Path):
+        with np.load(path) as data:
+            self.name = str(data["model"])
+            self._column = {int(a): i for i, a in enumerate(data["article_ids"])}
+            self._scores = {str(p): row for p, row in zip(data["profiles"], data["scores"])}
+
+    def score(self, users: list[str], article_ids: list[int]) -> dict[str, list[float]]:
+        """Articles the model does not know go last."""
+        columns = [self._column.get(int(a)) for a in article_ids]
+        return {u: [-1e9 if c is None else float(self._scores[u][c]) for c in columns] for u in users}
+
+
 class DemoService:
     """Lazily load expensive models; keep all user data on this computer."""
 
     def __init__(self, data: Path, vectors: Path | None, root: Path, *,
-                 cache_file: Path | None = None, enable_llm: bool = True):
+                 cache_file: Path | None = None, enable_llm: bool = True,
+                 personal_scores: Path | None = None):
         self.data, self.vectors, self.root = data, vectors, root
         self.cache_file = cache_file
         self.enable_llm = enable_llm
         self._catalogue = None
         self._profiles = None
         self._personal = None
+        self._saved = SavedScores(personal_scores) if personal_scores else None
         self._index = self._sample_index = self._encoder = self._detector = None
         self._generator = None
 
@@ -220,11 +241,14 @@ class DemoService:
             profiles = self.profiles()
             if profile not in profiles or not self.status()["transactions"]:
                 raise ValueError("Purchase data for this demo profile is unavailable")
-            model = self._personal_model(progress)
-            user = profiles[profile]
             ids = [int(row["article_id"]) for row in candidates]
-            scores = model.score([user], ids)[user]
-            if ranking == "weighted" and profile == "cold":
+            if profile == "cold":  # switching hybrid: no fit-window purchase, so the visual order stays
+                scores = []
+            elif self._saved:
+                scores = self._saved.score([profile], ids)[profile]
+            else:
+                scores = self._personal_model(progress).score([profiles[profile]], ids)[profiles[profile]]
+            if profile == "cold":
                 ranked = candidates[:8]
             elif ranking == "weighted":
                 ranked = weighted_rerank(candidates, scores, k=8, alpha=alpha)["shown"]
@@ -256,4 +280,5 @@ class DemoService:
                 "unverified_text": explanation["text_before"],
             })
         return {"items": items, "crops": crops, "visual": mode, "profile": profile,
+                "personal_model": None if profile in {"visual", "cold"} else self._saved.name if self._saved else "Repurchase",
                 "ranking": ranking, "generator": "hf" if options.get("hf") else "template"}

@@ -61,7 +61,27 @@ class VBPRRecommender(Recommender):
         random_state: int = 42,
         popularity_window_days: int = 7,
         batch_size: int = 4096,
+        projection_update: str = "mean",
+        projection_lr: float = 0.001,
+        train_negatives: bool = False,
     ) -> None:
+        """``projection_update`` selects how the shared visual projection E learns.
+
+        "mean" is the v1.0 rule: E moves by the batch mean while the factor rows
+        take full steps, so weight decay outweighs its gradient and E shrinks to
+        about zero. "adam" gives E its own Adam step (``projection_lr``), GPU only.
+        ``train_negatives`` samples foils only from articles bought in the fit
+        window; an article without any purchase is then never trained as a foil.
+        """
+        if projection_update not in {"mean", "adam"}:
+            raise ValueError(f"unknown projection_update: {projection_update}")
+        self.projection_update = projection_update
+        self.projection_lr = projection_lr
+        self.train_negatives = train_negatives
+        self._n_foils = 0
+        # Optional: ``on_checkpoint(epoch)`` runs after each epoch listed in ``checkpoints`` (GPU fits).
+        self.checkpoints: frozenset[int] = frozenset()
+        self.on_checkpoint: Any | None = None
         self.factors = factors
         self.visual_rank = visual_rank
         self.lr = lr
@@ -103,6 +123,7 @@ class VBPRRecommender(Recommender):
         extra = sorted(int(item) for item in self._visual.article_ids if int(item) not in seen)
         self._idx_to_item = train_items + extra
         self._item_to_idx = {item: i for i, item in enumerate(self._idx_to_item)}
+        self._n_foils = len(train_items) if self.train_negatives else len(self._idx_to_item)
 
         user_index = users.cat.codes.to_numpy(dtype=np.int32)
         item_index = train["article_id"].map(self._item_to_idx).to_numpy(dtype=np.int32)
@@ -165,12 +186,14 @@ class VBPRRecommender(Recommender):
         self._release_gpu()
         torch = _cuda_torch()
         if torch is not None:
-            return self._fit_epochs_cuda(torch, user_index, item_index, n_items, bundle)
+            return self._fit_epochs_cuda(torch, user_index, item_index, self._n_foils, bundle)
+        if self.projection_update != "mean":
+            raise RuntimeError('projection_update="adam" needs a CUDA GPU')
         features = bundle.pop("features")
         trained = self._fit_epochs_numpy(
             user_index,
             item_index,
-            n_items,
+            self._n_foils,
             features,
             rng,
             bundle.pop("user_factors"),
@@ -274,17 +297,34 @@ class VBPRRecommender(Recommender):
         reg = float(self.regularization)
         user_index_cpu = np.ascontiguousarray(user_index, dtype=np.int64)
         item_index_cpu = np.ascontiguousarray(item_index, dtype=np.int64)
+        adam = self.projection_update == "adam"
+        if adam:
+            # The index arrays fit on the GPU (8 bytes per purchase); batches need no copies.
+            users_all = torch.as_tensor(np.array(user_index, dtype=np.int32), device=device)
+            items_all = torch.as_tensor(np.array(item_index, dtype=np.int32), device=device)
+            moment1 = torch.zeros_like(projection_t)
+            moment2 = torch.zeros_like(projection_t)
+            plr = float(self.projection_lr)
+            tick = 0
         started = time.perf_counter()
         report = n_pos >= 1_000_000
         if report:
             print(f"    VBPR on {torch.cuda.get_device_name(0)}", flush=True)
         diverged = False
         for epoch in range(self.iterations):
-            order = torch.randperm(n_pos).numpy()
+            if adam:
+                order_t = torch.randperm(n_pos, device=device, generator=generator, dtype=torch.int32)
+            else:
+                order = torch.randperm(n_pos).numpy()
             for start in range(0, n_pos, batch_size):
-                chosen = order[start : start + batch_size]
-                users_b = torch.from_numpy(user_index_cpu[chosen]).to(device)
-                pos = torch.from_numpy(item_index_cpu[chosen]).to(device)
+                if adam:
+                    chosen = order_t[start : start + batch_size]
+                    users_b = users_all[chosen].long()
+                    pos = items_all[chosen].long()
+                else:
+                    chosen = order[start : start + batch_size]
+                    users_b = torch.from_numpy(user_index_cpu[chosen]).to(device)
+                    pos = torch.from_numpy(item_index_cpu[chosen]).to(device)
                 neg = torch.randint(0, n_items, (chosen.shape[0],), device=device, generator=generator)
                 redraw = torch.randint(0, n_items, (chosen.shape[0],), device=device, generator=generator)
                 neg = torch.where(neg == pos, redraw, neg)
@@ -319,12 +359,31 @@ class VBPRRecommender(Recommender):
                     u_inv.unsqueeze(1) * (step * (vis_i - vis_j) - (lr * reg) * pu),
                 )
                 delta = ((pu * z.unsqueeze(1)).T @ (f_i - f_j)) * inv_b
-                projection_t.add_(lr * (delta - reg * projection_t))
+                if adam:
+                    tick += 1
+                    moment1.mul_(0.9).add_(delta, alpha=0.1)
+                    moment2.mul_(0.999).addcmul_(delta, delta, value=0.001)
+                    direction = (moment1 / (1.0 - 0.9**tick)) / (
+                        (moment2 / (1.0 - 0.999**tick)).sqrt() + 1e-8
+                    )
+                    projection_t.add_(plr * (direction - reg * projection_t))
+                else:
+                    projection_t.add_(lr * (delta - reg * projection_t))
             if report and (epoch < 2 or (epoch + 1) % 5 == 0 or epoch + 1 == self.iterations):
                 print(
                     f"    epoch {epoch + 1}/{self.iterations} {time.perf_counter() - started:.0f}s",
                     flush=True,
                 )
+            if self.on_checkpoint is not None and epoch + 1 in self.checkpoints:
+                self._gpu_pack = {
+                    "torch": torch,
+                    "user_factors": user_factors_t,
+                    "item_factors": item_factors_t,
+                    "user_visual": user_visual_t,
+                    "projection": projection_t,
+                    "features": features_t,
+                }
+                self.on_checkpoint(epoch + 1)
             if (epoch + 1) % 5 == 0 or epoch + 1 == self.iterations:
                 torch.cuda.synchronize()
                 if not bool(torch.isfinite(user_factors_t).all() and torch.isfinite(projection_t).all()):

@@ -1,0 +1,136 @@
+{
+ "note": "VBPR trials of v1.1. For each fit window: 10 fits, each scored at 2 epoch counts = 20 trials, seed 42, selected by validation MAP@12. The ranges were set after a pilot of 11 settings on the 84-day window (same validation week); pilot scores are not used for selection.",
+ "windows": {
+  "84d": {
+   "fixed": {
+    "factors": 64,
+    "visual_rank": 64,
+    "projection_update": "adam",
+    "train_negatives": true
+   },
+   "checkpoints": [
+    40,
+    80
+   ],
+   "configs": [
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.1,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.5,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 1e-05
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.0001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.003,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.01,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.0001,
+     "factors": 128
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.003,
+     "projection_lr": 0.0001,
+     "factors": 128
+    }
+   ]
+  },
+  "full": {
+   "fixed": {
+    "factors": 64,
+    "visual_rank": 64,
+    "projection_update": "adam",
+    "train_negatives": true
+   },
+   "checkpoints": [
+    10,
+    20
+   ],
+   "configs": [
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.1,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 1e-05
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.0001,
+     "factors": 128
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.0001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.001,
+     "projection_lr": 0.001
+    },
+    {
+     "lr": 0.2,
+     "regularization": 0.01,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.05,
+     "regularization": 0.001,
+     "projection_lr": 0.0001
+    },
+    {
+     "lr": 0.1,
+     "regularization": 0.001,
+     "projection_lr": 1e-05
+    },
+    {
+     "lr": 0.1,
+     "regularization": 0.0001,
+     "projection_lr": 0.0001
+    }
+   ]
+  }
+ }
+}

@@ -113,7 +113,9 @@ function updateOptions() {
   const visualOnly = $("profile").value === "visual";
   $("profileHint").textContent = visualOnly
     ? "Visual-only mode avoids reading the transactions file."
-    : "First use scans the large transactions file in small blocks. You can stop the operation.";
+    : ($("profile").value === "cold"
+      ? "No purchase history: the visual order is kept."
+      : "Re-ranks the visual matches with this shopper's purchase history.");
   $("ranking").disabled = visualOnly;
   $("weightField").hidden = visualOnly || $("ranking").value !== "weighted";
   $("weightValue").textContent = Number($("weight").value).toFixed(2);
@@ -188,6 +190,7 @@ function renderResults(result) {
   $("resultBadge").textContent = (result.visual === "preview" ? "Colour preview"
     : result.visual === "fashionclip_sample" ? "FashionCLIP sample" : "FashionCLIP full")
     + " · " + (labels[result.profile] || result.profile) + " · "
+    + (result.personal_model ? result.personal_model + " · " : "")
     + (result.generator === "hf" ? "Language model" : "Template");
   status("searchStatus", "Recommendation complete. Supported claims are shown on each card.");
   document.querySelector(".results-section").scrollIntoView({ behavior: "smooth", block: "start" });

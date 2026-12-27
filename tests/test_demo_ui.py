@@ -78,6 +78,20 @@ def test_search_connects_ranking_and_explanations(demo_data):
     assert cold["items"][0]["id"] == "0100000001"
 
 
+def test_saved_model_scores_rerank_the_visual_list(demo_data, tmp_path):
+    path = tmp_path / "scores.npz"
+    np.savez(path, model="VBPR", profiles=np.array(["history_1"]), article_ids=np.array([100000001, 100000002]),
+             scores=np.array([[0.5, 2.0]], np.float32))
+    service = DemoService(demo_data, None, ROOT, personal_scores=path)
+    image = Image.new("RGB", (80, 100), "red")
+    result = service.search(image, {"visual": "preview", "profile": "history_1"}, lambda _: None)
+    # 100000002 has the higher score; 100000003 is unknown to the model and goes last
+    assert [item["id"] for item in result["items"]] == ["0100000002", "0100000001", "0100000003"]
+    assert result["personal_model"] == "VBPR"
+    cold = service.search(image, {"visual": "preview", "profile": "cold"}, lambda _: None)
+    assert cold["items"][0]["id"] == "0100000001" and cold["personal_model"] is None
+
+
 def test_decode_and_jobs():
     out = BytesIO()
     Image.new("RGB", (20, 20), "blue").save(out, "PNG")

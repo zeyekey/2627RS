@@ -164,6 +164,8 @@ def main() -> None:
     copy(ROOT / "scripts" / "get_data.py", SUPP / "data" / "get_data.py")
     copy(extra / "demo_README.md", SUPP / "demo" / "README.md")
     copy(ROOT / "configs" / "demo_scenarios.json", SUPP / "demo" / "demo_scenarios.json")
+    for f in sorted((extra / "demo_scenarios").glob("*")):
+        copy(f, SUPP / "demo" / "example_output" / f.name)
     for f in sorted((extra / "AI").glob("*.md")):
         copy(f, SUPP / "AI" / f.name)
     bad = check()

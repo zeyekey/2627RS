@@ -17,6 +17,8 @@ from src.explain.verifier import RuleBasedVerifier
 from src.models.hybrid import cascade_rerank, weighted_rerank
 
 Progress = Callable[[str], None]
+N_CANDIDATES = 100  # visual matches that are re-ranked
+K_SHOWN = 12  # length of each of the two lists
 
 
 VECTOR_FILES = ("fashionclip_vectors_fp16.npy", "article_ids.npy", "has_image.npy")
@@ -184,7 +186,7 @@ class DemoService:
         progress("Searching the FashionCLIP catalogue sample." if sample else "Searching the full FashionCLIP catalogue.")
         result = photo_to_candidates(image, index=self._sample_index if sample else self._index, encoder=self._encoder,
                                      detector=self._detector if detect else None,
-                                     detector_config=config, k=81)
+                                     detector_config=config, k=N_CANDIDATES + 1)  # + the sample itself
         return result["candidates"], result["crops"]
 
     def _explanation_generator(self, use_hf: bool, progress: Progress):
@@ -221,7 +223,7 @@ class DemoService:
             raise ValueError("Invalid demo profile")
         if mode == "preview":
             progress("Building or searching the local colour-preview index.")
-            candidates = catalogue.preview_search(image, 81, progress)
+            candidates = catalogue.preview_search(image, N_CANDIDATES + 1, progress)
             crops = []
         else:
             candidates, crops = self._visual(image, bool(options.get("detect", True)), progress,
@@ -234,9 +236,10 @@ class DemoService:
                  and article_key(r["article_id"]) != source_id), 1
             )
         ]
-        candidates = candidates[:80]
+        candidates = candidates[:N_CANDIDATES]
         if not candidates:
             raise ValueError("No matching catalogue articles were found")
+        closest: list[dict] = []
         if profile != "visual":
             profiles = self.profiles()
             if profile not in profiles or not self.status()["transactions"]:
@@ -249,16 +252,18 @@ class DemoService:
             else:
                 scores = self._personal_model(progress).score([profiles[profile]], ids)[profiles[profile]]
             if profile == "cold":
-                ranked = candidates[:8]
-            elif ranking == "weighted":
-                ranked = weighted_rerank(candidates, scores, k=8, alpha=alpha)["shown"]
-            else:
-                ranked = cascade_rerank(candidates, scores, k=8)["shown"]
+                ranked = candidates[:K_SHOWN]
+            else:  # mixed hybrid: the personal list, and beside it the closest articles it does not show
+                lists = (weighted_rerank(candidates, scores, k=K_SHOWN, alpha=alpha) if ranking == "weighted"
+                         else cascade_rerank(candidates, scores, k=K_SHOWN))
+                ranked = lists["shown"]
+                closest = [{**row, "rank": row["visual_rank"]} for row in lists["visual_side"][:K_SHOWN]]
         else:
-            ranked = candidates[:8]
+            ranked = candidates[:K_SHOWN]
         progress("Checking product explanations against catalogue attributes.")
         generator = self._explanation_generator(bool(options.get("hf", False)), progress)
-        keys = [article_key(row["article_id"]) for row in ranked]
+        rows = ranked + closest
+        keys = [article_key(row["article_id"]) for row in rows]
         evidence = {int(key): catalogue.evidence(key) for key in keys}
         explanations = []
         verifier = RuleBasedVerifier()
@@ -266,7 +271,7 @@ class DemoService:
             progress(f"Checking explanation {number}/{len(keys)}.")
             explanations.extend(explain_items([int(key)], evidence, generator, verifier))
         items = []
-        for row, key, explanation in zip(ranked, keys, explanations):
+        for row, key, explanation in zip(rows, keys, explanations):
             claims = {claim["claim_id"]: claim["text"] for claim in explanation["claims"]}
             verdicts = explanation["verdicts"]
             supported = [claims[v["claim_id"]] for v in verdicts
@@ -279,6 +284,6 @@ class DemoService:
                 "verdicts": [v["verdict"] for v in verdicts],
                 "unverified_text": explanation["text_before"],
             })
-        return {"items": items, "crops": crops, "visual": mode, "profile": profile,
+        return {"items": items[:len(ranked)], "closest": items[len(ranked):], "crops": crops, "visual": mode, "profile": profile,
                 "personal_model": None if profile in {"visual", "cold"} else self._saved.name if self._saved else "Repurchase",
                 "ranking": ranking, "generator": "hf" if options.get("hf") else "template"}

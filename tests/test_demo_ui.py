@@ -92,6 +92,28 @@ def test_saved_model_scores_rerank_the_visual_list(demo_data, tmp_path):
     assert cold["items"][0]["id"] == "0100000001" and cold["personal_model"] is None
 
 
+def test_mixed_hybrid_shows_the_closest_articles_beside_the_personal_list(demo_data, tmp_path, monkeypatch):
+    monkeypatch.setattr("src.demo_ui.service.K_SHOWN", 1)
+    path = tmp_path / "scores.npz"
+    np.savez(path, model="VBPR", profiles=np.array(["history_1", "history_2"]),
+             article_ids=np.array([100000001, 100000002, 100000003]),
+             scores=np.array([[0.5, 2.0, 1.0], [2.0, 0.5, 1.0]], np.float32))
+    service = DemoService(demo_data, None, ROOT, personal_scores=path)
+    image = Image.new("RGB", (80, 100), "red")
+
+    def lists(**options):
+        result = service.search(image, {"visual": "preview", **options}, lambda _: None)
+        return [item["id"] for item in result["items"]], [(i["id"], i["rank"]) for i in result["closest"]]
+
+    # the closest article stays visible beside the personal choice, with its visual rank
+    assert lists(profile="history_1") == (["0100000002"], [("0100000001", 1)])
+    # it is not repeated when the personal list already shows it: the next one moves up
+    items, closest = lists(profile="history_2")
+    assert items == ["0100000001"] and closest[0][0] != "0100000001" and closest[0][1] == 2
+    # one list when there is no personal order
+    assert lists(profile="cold") == lists(profile="visual") == (["0100000001"], [])
+
+
 def test_decode_and_jobs():
     out = BytesIO()
     Image.new("RGB", (20, 20), "blue").save(out, "PNG")

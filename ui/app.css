@@ -94,6 +94,12 @@ input[type="checkbox"], input[type="range"] { accent-color: var(--green); }
 .badge { font-size: 11px; color: var(--green); font-weight: 700; border: 1px solid #c4d7c8; background: var(--mint); border-radius: 20px; padding: 6px 11px; white-space: nowrap; }
 .results-empty { padding: 26px; border: 1px dashed #c5d0c4; border-radius: 15px; color: var(--muted); font-size: 14px; background: #f0f3eb; }
 .result-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.mixed-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 41px; }
+.mixed-lists .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mixed-lists .result-list { position: relative; }
+.mixed-lists .result-list + .result-list::before { content: ""; position: absolute; left: -21px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.list-title { font-size: 20px; letter-spacing: -.03em; margin: 0; }
+.list-hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 3px 0 14px; }
 .product { background: var(--white); border: 1px solid var(--line); border-radius: 15px; overflow: hidden; min-width: 0; box-shadow: var(--shadow); }
 .product-photo { height: clamp(175px, 22vw, 320px); position: relative; background: #e9ebe4; }
 .product-photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -129,6 +135,8 @@ footer span { margin: 0 4px; color: var(--accent); }
 @media (max-width: 850px) {
   .workspace { grid-template-columns: 1fr; }
   .result-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mixed-lists { grid-template-columns: 1fr; }
+  .mixed-lists .result-list + .result-list::before { display: none; }
   .topbar { gap: 12px; }
   .brand { min-width: auto; }
   .check-grid { grid-template-columns: 1fr; }

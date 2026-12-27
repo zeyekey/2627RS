@@ -155,11 +155,9 @@ async function runJob(path, body, statusId) {
   }
 }
 
-function renderResults(result) {
-  const holder = $("results");
-  holder.replaceChildren();
-  holder.className = "result-grid";
-  for (const item of result.items) {
+function renderList(items) {
+  const holder = element("div", "result-grid");
+  for (const item of items) {
     const card = element("article", "product");
     const photo = element("div", "product-photo");
     const img = element("img");
@@ -186,6 +184,29 @@ function renderResults(result) {
     body.append(details);
     card.append(photo, body);
     holder.append(card);
+  }
+  return holder;
+}
+
+function renderResults(result) {
+  const holder = $("results");
+  const list = (title, hint, items) => {
+    const column = element("section", "result-list");
+    column.append(element("h3", "list-title", title), element("p", "list-hint", hint), renderList(items));
+    return column;
+  };
+  if (result.closest.length) {
+    holder.className = "mixed-lists";
+    holder.replaceChildren(
+      list("For this shopper", result.ranking === "weighted"
+        ? "The closest matches, ordered by visual and " + result.personal_model + " score together."
+        : "The closest matches, re-ranked by " + result.personal_model + " with the purchase history.", result.items),
+      list("Visually closest", "The best matches to the photo that the first list does not show.", result.closest));
+  } else {
+    holder.className = "";
+    holder.replaceChildren(list("Visually closest", result.profile === "cold"
+      ? "No purchase history yet, so the visual order is kept."
+      : "The best matches to the photo, without a shopper.", result.items));
   }
   $("resultBadge").textContent = (result.visual === "preview" ? "Colour preview"
     : result.visual === "fashionclip_sample" ? "FashionCLIP sample" : "FashionCLIP full")

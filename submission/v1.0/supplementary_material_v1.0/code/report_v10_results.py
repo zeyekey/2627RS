@@ -435,7 +435,7 @@ def significance_text(r) -> str:
                 f"per-user test in {agree} of {len(seed)} cases. " if seed else "")
     return (
         f"{n_sig} of the {len(tests)} RQ2 tests are significant after Holm correction. {seed_txt}Per-user effect sizes are small (|d_{{z}}| < 0.2 in {len(small)} of the "
-        f"{n_sig} significant tests; largest {max_dz:.2f}), because most users have no hit under any model; the relative changes "
+        f"{n_sig} significant tests; largest {max_dz:.2f}), as most users have no hit under any model; relative changes "
         "carry the practical size of each difference."
     )
 
@@ -612,7 +612,7 @@ def beyond_and_mnar(r) -> list[str]:
 
 def limitations(r) -> list[tuple[str, str]]:
     return [
-        ("Data", "One retailer and one validation week (September 2020) for RQ2; studio catalogue images on "
+        ("Data", "One retailer and one validation week for RQ2; studio catalogue images on "
          "the item side; DeepFashion consumer photos, not unconstrained street photos, for RQ1."),
         ("Protocol", "Hyperparameters were selected and scored on the same validation week, which is "
          "optimistic for every model alike; the test week was read once by an exploratory script, so no "
@@ -622,8 +622,8 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Implementation", "VBPR omits the bias terms of [5], samples foils uniformly, and leaves unseen items "
          "with random factors; its grid has 32 combinations, one frozen encoder, and no separate setting for "
          "the visual branch's initialization or learning rate, so a null effect of the visual term may reflect "
-         "an under-trained branch rather than uninformative features (Section V-A). The ALS winner lies on "
-         "the edge of its grid. RQ1 uses frozen ViT-B/32 encoders at 224 px and a detector threshold taken "
+         "an under-trained branch rather than uninformative features (Section V-A). RQ1 uses frozen ViT-B/32 "
+         "encoders at 224 px and a detector threshold taken "
          "from its authors' demo."),
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "

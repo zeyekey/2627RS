@@ -170,16 +170,18 @@ def main() -> None:
     total = float(counts.sum()) + judge.catalogue_size
     bits = np.full(int(counts.index.max()) + 1, np.nan, dtype=np.float32)
     bits[counts.index.to_numpy()] = -np.log2((counts.to_numpy() + 1) / total)
-    arrays, report = {}, {}
-    for window, name in RUNS.items():
-        start = WINDOW_START[window]
+    arrays, report, bought_in = {}, {}, {}
+    for window, start in WINDOW_START.items():
         if start is None:
-            in_window = ~judge.cold_user
+            bought_in[window] = ~judge.cold_user
         else:
             recent = train.loc[train["t_dat"] >= np.datetime64(start), "customer_id"]
             active = {str(c) for c in recent.cat.categories[np.unique(recent.cat.codes)]}
-            in_window = np.array([u in active for u in judge.users])
-        found = load_window(args.outputs / name, args.outputs / RUNS["full"], judge, in_window, bits,
+            bought_in[window] = np.array([u in active for u in judge.users])
+            del recent, active
+    del train, validation, counts  # the lists and the tests need the memory
+    for window, name in RUNS.items():
+        found = load_window(args.outputs / name, args.outputs / RUNS["full"], judge, bought_in[window], bits,
                             float(-np.log2(1 / total)))
         if found:
             arrays[window], report[window] = found

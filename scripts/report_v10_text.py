@@ -16,7 +16,7 @@ TITLE = (
 )
 
 AUTHORS = [
-    ("Zeynep Kurt", "zeynepkurt693@gmail.com"),
+    ("Zeynep Kurt", "zeynepkurt692@gmail.com"),
     ("Zeynep Alara Taş", "z.alaratas@gmail.com"),
     ("Pariya Jahanbakhsh", "pariyajhb1880@gmail.com"),
 ]

@@ -267,7 +267,8 @@ def interpretation(r) -> list[str]:
     rq2 = V.interpretation(r.q)
     # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A); at her request two
     # numbers were aligned with the result files (2.4-2.5x, 70.5%). Course rule: interpretation is written
-    # by the team, not generated.
+    # by the team, not generated. The RQ2 and RQ3 paragraphs are an exception: Claude drafted them, Zeynep Kurt
+    # reviewed and shares them; the AI usage statement and the AI log say so.
     p3 = (
         "RQ1. Fine-tuned on fashion catalogues, FashionCLIP focuses on garment attributes rather than the "
         "scene, so it leads by about 2.4–2.5× with or without a detector box and, when wrong, more often reaches "
@@ -296,18 +297,17 @@ def interpretation(r) -> list[str]:
     if r.rq3 is not None:
         q = r.rq3["llm"]
         out.append(
-            "RQ3. Given only five catalogue fields and told to add nothing, the LLM mostly restates them, so the "
-            "weak link here appears to be the checker: a keyword verifier trips over wording (\u201cstriped\u201d vs. "
-            f"*Stripe*), and it has no rule for {_pct(q['nc'] / q['claims'])} of the claims, such as sizes and "
-            "linings. Text that is true by construction exposed its main error before any LLM output was "
-            "scored."
+            "RQ3. The LLM nearly repeats the five catalogue fields, so it has little room for error. "
+            "The weak link appears to be the verifier: it compares words, not meaning, can reject a true "
+            f"sentence (\u201cstriped\u201d vs. *Stripe*), and has no rule for {_pct(q['nc'] / q['claims'])} of the claims. "
+            "Rejecting text known to be true is the verifier's error, so the measuring tool must be tested first."
         )
     return out
 
 
 def beyond_and_mnar(r) -> list[str]:
     p1 = (
-        V.beyond(r.q) + " Intra-list diversity is not measured. "
+        V.beyond(r.q) + " "
         # RQ1 hub sentence: Alara Tas's own text from the submitted v0.3 report (V-C), kept verbatim
         "For RQ1, look-alike “average” items, especially trousers, become hubs through each encoder's space "
         "(only 22 of 113 hubs shared), so the same items are shown often while part of the gallery is never "
@@ -333,7 +333,9 @@ def beyond_and_mnar(r) -> list[str]:
 def limitations(r) -> list[tuple[str, str]]:
     return [
         ("Data", "One retailer and one validation week for RQ2; studio catalogue images on "
-         "the item side; DeepFashion consumer photos, not unconstrained street photos, for RQ1."),
+         "the item side; DeepFashion consumer photos, not unconstrained street photos, for RQ1. "
+         "The RQ1 gallery (11,312 test-split images) is smaller than usual, so scores are not "
+         "directly comparable with published ones."),
         ("Protocol", V.limits(r.q)),
         ("Implementation", "VBPR omits the bias terms of [5], draws foils uniformly, and leaves never-sold items "
          "with random factors. RQ1 uses frozen ViT-B/32 "

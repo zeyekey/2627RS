@@ -48,11 +48,12 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | 5 | Table II, Table III | Table II note shortened. Rows "RQ2 data and leakage" and "Tuning" removed from Table III. | Their content is in III-D, III-F and V-D; page limit. |
 | 6 | IV-C (RQ1) | Determinism check shortened (rank changes of 1 and 4 queries on the second machine removed); the shared-hub count appears only in V-C. | Page limit; the rank changes did not affect Recall@K. |
 | 7 | IV-D | The text gives relative changes; intervals, d_z and Holm p are in Table VIII. | Page limit. |
-| 8 | V-A (RQ2) | Rewritten from the new runs. | C7, D1, D2. |
+| 8 | V-A (RQ2) | Rewritten from the new runs. The interpretation was drafted by Claude and reviewed by Zeynep Kurt, who shares it; the AI usage statement says so. It cites one new share: 4% of the validation purchases repeat an earlier one. | C7, D1, D2. |
 | 9 | V-A (RQ1) | Second paragraph added by the authors: item resampling, query agreement, categories, shop images per item, badly placed boxes. | Same. |
-| 10 | V-A (RQ3) | Paragraph shortened. | Page limit. |
-| 11 | V-C | Sentence on lower hub concentration when both sides are cropped. | Authors' note. |
+| 10 | V-A (RQ3) | Paragraph shortened and reworded: the verifier compares words, not meaning, and must be tested before the text it judges. Drafted and reviewed as in row 8. | Page limit. |
+| 11 | V-C | RQ1: sentence on lower hub concentration when both sides are cropped (authors' note). RQ2: rewritten from the new runs; says that wider catalogue coverage does not mean more diverse lists, which are not measured. Drafted and reviewed as in row 8. | C7, D1. |
 | 12 | V-D | RQ3 limits: one generator, one assistant session, no fixed seed, labels proposed by the same model. Points already made in III-D and V-A shortened. | C1; page limit. |
 | 13 | VI | Future work asks for independent annotators and a smaller local model for RQ3, and for separate tuning of VBPR with and without images on each window. | Follows from V-A and V-D. |
 | 14 | CRediT | The closing list of workstreams removed; roles unchanged. | Repeats the roles above it. |
 | 15 | III-E | The second, "visually closest" list is limited to shoppers with a purchase in the fit window. | A new shopper gets one list in the demonstration. |
+| 16 | V-D | States that the RQ1 gallery (11,312 shop images, test split only) is smaller than in the usual protocol, so the scores are not directly comparable with published ones. | A limit that v1.0 did not name. |

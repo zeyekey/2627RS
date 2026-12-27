@@ -395,25 +395,32 @@ def limits(q: Rq2) -> str:
 # tests, MAP@12 and Recall@20; not part of reports/rq2_v11.json). MAP@12: +0.221e-2, p = 1.2e-16.
 ALS_POP_NEW_RECALL20_P = ".07"
 
+def repeat_share() -> str:
+    """Validation purchases that repeat a train purchase (scripts/rq2_purchase_shares.py)."""
+    path = Path(__file__).resolve().parents[1] / "reports" / "rq2_purchase_shares.json"
+    return f"{100 * json.loads(path.read_text(encoding='utf-8'))['validation_pairs_repeating_a_train_pair']:.0f}%"
+
 
 def interpretation(q: Rq2) -> list[str]:
     """V-A, RQ2."""
     def two(fn) -> str:
         return " / ".join(fn(w) for w in WINDOWS)
     return [
-        "RQ2. Recent data helps every learned model: ALS, BPR, and VBPR all score higher when fitted on the last "
-        f"84 days than on two years ({pct(q.t('84d - full', 'als', 'als'))} to {pct(q.t('84d - full', 'vbpr', 'vbpr'))} MAP@10), probably because "
-        "fashion demand moves with the season. Over all purchases, repeating the user's latest articles still beats "
-        f"every learned model, and VBPR loses {two(lambda w: pct(q.t(w, 'vbpr_no_repeat', 'vbpr')).lstrip(MINUS))} of its MAP@10 "
-        "(84 days / full) when it may not repeat articles. For new articles, the aim of the project, only ALS on 84 days is "
-        f"well above Popularity ({num(q.m('84d', 'als', view='new'))} against {num(q.m('84d', 'popularity', view='new'))}×10^{{−2}}; the "
-        f"lead is significant at MAP@12, p < .001, but not at Recall@20, p = {ALS_POP_NEW_RECALL20_P}, in a separate test family); VBPR is level with it in MAP@10 on 84 days and far below it on the full window.",
-        "The image term helps in one window only. On the full window VBPR is better with it "
-        f"({_visual(q, 'full', 'all')} MAP@10, {_visual(q, 'full', 'new')} on new articles); on 84 days it is worse over all purchases "
-        f"({_visual(q, '84d', 'all')}) and not measurably different on new articles in MAP@10. One reading is that images support "
-        "weak ID factors and add noise to good ones. We cannot confirm it: the selected settings of the two windows "
-        "differ too, and VBPR without images was not tuned on its own. The gain also appears where VBPR is weak: with images, "
-        f"full-window VBPR ({num(q.m('full', 'vbpr'))}×10^{{−2}}) stays below Popularity ({num(q.m('full', 'popularity'))}).",
+        "RQ2. All learned models score higher when fitted on the last 84 days than on two years "
+        f"({pct(q.t('84d - full', 'als', 'als'))} to {pct(q.t('84d - full', 'vbpr', 'vbpr'))} MAP@10). Fashion is seasonal, so two years "
+        f"of data probably also teach old tastes and articles no longer sold. Over all purchases, repeating the user's latest articles beats every learned model: only "
+        f"{repeat_share()} of the validation purchases are repeats, but they are easy hits, without discovery. VBPR "
+        f"loses {two(lambda w: pct(q.t(w, 'vbpr_no_repeat', 'vbpr')).lstrip(MINUS))} of its MAP@10 (84 days / full) without repeats. "
+        "For new articles, our aim, this advantage is gone, and ALS on 84 days leads, probably through the "
+        f"purchases of similar users ({num(q.m('84d', 'als', view='new'))} against {num(q.m('84d', 'popularity', view='new'))}×10^{{−2}} for "
+        f"Popularity; significant at MAP@12, p < .001, not at Recall@20, p = {ALS_POP_NEW_RECALL20_P}, in a separate test family); "
+        "VBPR is level with Popularity in MAP@10 on 84 days and far below on the full window.",
+        f"The image term helps VBPR on the full window ({_visual(q, 'full', 'all')} MAP@10, {_visual(q, 'full', 'new')} on new articles) "
+        f"but not on 84 days ({_visual(q, '84d', 'all')} over all purchases, no measurable change on new articles). Images may fill a gap "
+        "where the part learned from purchases is weak (full window) and add noise where it is stronger (84 days). "
+        "This is not confirmed: the settings of the windows differ too, and VBPR without images was not tuned on its "
+        f"own. Even with images, full-window VBPR stays below Popularity ({num(q.m('full', 'vbpr'))} against "
+        f"{num(q.m('full', 'popularity'))}×10^{{−2}}).",
     ]
 
 
@@ -421,14 +428,13 @@ def beyond(q: Rq2) -> str:
     """V-C, coverage, Gini and novelty of the RQ2 models."""
     def two(metric: str, model: str, nd: int, scale: float) -> str:
         return " / ".join(num(q.m(w, model, metric), nd, scale) for w in WINDOWS)
-    def c(m: str) -> str:
-        return two("coverage@20", m, 1, 100.0) + "%"
     return (
-        f"Repurchase covers the most articles ({num(q.m('84d', 'repurchase', 'coverage@20'), 1)}%) because it copies each user's own "
-        "history, while Popularity shows everyone the same 20. VBPR covers more than BPR on 84 days and less on the full "
-        f"window ({c('vbpr')} against {c('bpr')}, 84 days / full), and its exposure is more concentrated in both (Gini "
-        f"{two('gini@20', 'vbpr', 3, 1.0)} against {two('gini@20', 'bpr', 3, 1.0)}). The image term widens coverage in both windows "
-        f"(from {c('vbpr_no_visual')} without it)."
+        f"Repurchase covers the most articles ({num(q.m('84d', 'repurchase', 'coverage@20'), 1)}%) because it shows users their own "
+        "histories; Popularity shows everyone the same 20. The image term makes more of the catalogue visible "
+        f"(from {two('coverage@20', 'vbpr_no_visual', 1, 100.0)}% to {two('coverage@20', 'vbpr', 1, 100.0)}%, 84 days / full), but this "
+        "says nothing about the diversity of each user's list, which is not measured. VBPR's exposure stays more concentrated than "
+        f"BPR's (Gini {two('gini@20', 'vbpr', 3, 1.0)} against {two('gini@20', 'bpr', 3, 1.0)}), probably because best sellers are "
+        "positives more often in training."
     )
 
 

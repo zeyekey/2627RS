@@ -1,4 +1,4 @@
-# Revision Log — v1.0 → v1.1 (DRAFT)
+# Revision Log — v1.0 → v1.1
 
 Compared with the v1.0 report uploaded on 22 December 2026 (`submission/v1.0/I2RS_2627F_TermProject_b_v1.0.pdf`).
 v1.1 is built on the version edited on `alara/final`; the RQ3 results come from the uploaded v1.0.
@@ -20,10 +20,10 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | C2 | IV-C (RQ3) | The support shares are no longer described as averages over explanations. | They are shares of all claims (462 of 551 before, 462 of 532 after dropping). |
 | C3 | V-C | Repurchase is no longer said to have the lowest Gini; BPR's Gini@20 (0.7528) is lower than Repurchase's (0.8712). | The v1.0 text contradicted Table V. |
 | C4 | V-A | FashionCLIP's lead "about 2.4×" → "about 2.4–2.5×"; CLIP top-category share 70.6% → 70.5%. | Aligned with the result files. |
-| C5 | III-G | 125 → 151 passing tests; the branch is now `v1.1-integration`. | The merged code has 151 tests that pass; `v1.0` does not hold the RQ3 code. |
+| C5 | III-G | 125 → 154 passing tests; the branch is now `v1.1-integration`. | The merged code has 154 tests that pass; `v1.0` does not hold the RQ3 code. |
 | C6 | AI usage statement | Lists Claude's use in RQ1 code, the RQ3 fix, merges, report text and layout, and the final version, and OpenAI Codex for v0.3. | The v1.0 statement and log were incomplete. |
 
-| C7 | Abstract, V-A, V-B, VI | The v1.0 statement that the visual term adds nothing to VBPR is withdrawn. With the repaired optimiser the term is active; on the 84-day window it lowers MAP@10 over all purchases by 5.1% and changes it on new articles by −3.5% (not significant). | The v1.0 result came from our optimiser: the shared projection E moved by the batch mean, and weight decay shrank it to almost zero (norm 0.0018). E now has its own Adam step (III-E), and VBPR was tuned and run again. |
+| C7 | Abstract, V-A, V-B, VI | The v1.0 statement that the visual term adds nothing to VBPR is withdrawn. On the full window, the one v1.0 used, the term now raises MAP@10 by 26% over all purchases and 11% on new articles. On 84 days it lowers it by 5.1% and changes it by −3.5% (not significant). | The v1.0 result came from our optimiser: the shared projection E moved by the batch mean, and weight decay shrank it to almost zero (norm 0.0018). E now has its own Adam step (III-E), and VBPR was tuned and run again. The report does not name the fit window as the cause of the difference, because the selected settings differ too. |
 | C8 | III-D | BPR's foils are drawn in proportion to purchases, not uniformly; VBPR's uniformly, now only from articles sold in the fit window. | The v1.0 text described the sampler of the `implicit` library wrongly. Never-sold articles are no longer pushed down as foils. |
 
 ## Changes of the RQ2 design
@@ -53,13 +53,6 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | 10 | V-A (RQ3) | Paragraph shortened. | Page limit. |
 | 11 | V-C | Sentence on lower hub concentration when both sides are cropped. | Authors' note. |
 | 12 | V-D | RQ3 limits: one generator, one assistant session, no fixed seed, labels proposed by the same model. Points already made in III-D and V-A shortened. | C1; page limit. |
-| 13 | VI | Future work asks for independent annotators and a smaller local model for RQ3. | Follows from V-D. |
+| 13 | VI | Future work asks for independent annotators and a smaller local model for RQ3, and for separate tuning of VBPR with and without images on each window. | Follows from V-A and V-D. |
 | 14 | CRediT | The closing list of workstreams removed; roles unchanged. | Repeats the roles above it. |
 | 15 | III-E | The second, "visually closest" list is limited to shoppers with a purchase in the fit window. | A new shopper gets one list in the demonstration. |
-
-## Still open
-
-| Item | Where it enters the report |
-|---|---|
-| RQ2 results of the full window (`reports/rq2_v11.json`) | IV-C to IV-E and Tables II, IV, V, VIII, IX, then V-A, V-C and VI; the 84-day results are in |
-| PDF and zip | Built last, on a computer with Word |

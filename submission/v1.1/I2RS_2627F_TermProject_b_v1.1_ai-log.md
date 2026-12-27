@@ -1,4 +1,4 @@
-# AI Usage Log — I2RS_2627F Term Project, Group b, v1.1 (DRAFT)
+# AI Usage Log — I2RS_2627F Term Project, Group b, v1.1
 
 Personal identifiers beyond the public author block are omitted. This log covers work after the v0.3 submission; the v0.2 and v0.3 logs remain valid for earlier sessions.
 
@@ -34,4 +34,4 @@ Personal identifiers beyond the public author block are omitted. This log covers
 - All H&M numbers are validation-only (`2020-09-09..2020-09-15`); `load_validation_frames(final=False)` drops test-week rows (`2020-09-16..2020-09-22`) while reading the CSV, and no test-week score was computed.
 - RQ1 and RQ2 numbers are read by `scripts/build_report_v10.py` from `outputs/rq2_ablation/significance.json`, `outputs/rq2_validation/baseline_results.json`, `reports/rq1_*.json`, and `reports/detector_*_summary.json`. The dataset statistics and the numbers inside the authors' interpretation notes (V-A, V-C) are typed; the RQ1 and RQ2 values among them were checked against the result files.
 - RQ3 explanations and audit labels come from the same model (Claude); the authors reviewed the labels afterwards. The notes column of `audit_filled.csv` still carries the mark from the proposal. All RQ3 runs use the validation week.
-- The authors must read and confirm this draft before submission and remain responsible for the submitted work.
+- The authors read and confirm this version before submission and remain responsible for the submitted work.

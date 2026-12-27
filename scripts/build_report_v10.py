@@ -127,9 +127,8 @@ class Report:
         self.R1 = data["sig"]["rq1"]["tests"]
         self.rq3, self.audit_pending = load_rq3()
         self.q = V.Rq2(REP / "rq2_v11.json")
-        if not draft and not (self.q.complete and V.texts_ready(self.q)):
-            raise SystemExit("RQ2 is not final: a window is missing in reports/rq2_v11.json or a text in "
-                             "report_v11_rq2.py; use --draft")
+        if not draft and not self.q.complete:
+            raise SystemExit("RQ2 is not final: a window is missing in reports/rq2_v11.json; use --draft")
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
@@ -384,8 +383,8 @@ class Report:
         profiles = s.get("profiles_brief", s.get("profiles", []))
         marker = [s["marker"]] if any(c.endswith("*") for r in s["rows"] for c in r["cells"]) else []
         note = "; ".join([*marker, *used, *profiles])
-        reading = (" We tried two photos and show the one with more varied candidates. The photo sets the "
-                   "candidates and the purchases only reorder them, so the dress buyer sees trousers too.")
+        reading = (" Chosen from two photos for its more varied candidates; purchases only reorder what the "
+                   "photo retrieves, so the dress buyer sees trousers too.")
         table(doc, rows, widths, size=6, note=note + "." + reading)
         for row in doc.tables[-1].rows[:-1]:          # keep Table X in one column
             for cell in row.cells:

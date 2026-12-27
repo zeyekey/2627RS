@@ -284,7 +284,7 @@ SEARCH_ROWS = [
      "64, 64, 0.01, 0.01, 100"],
 ]
 
-N_TESTS_PASSING = 151  # pytest on the v1.1 line (RQ1, RQ2, RQ3, demo), 27 Dec 2026
+N_TESTS_PASSING = 154  # pytest on the v1.1 line (RQ1, RQ2, RQ3, demo), 27 Dec 2026
 
 
 def repro(r) -> str:
@@ -294,8 +294,8 @@ def repro(r) -> str:
         "`configs/split_config.json`, the VBPR "
         "grid (`configs/vbpr_v11_grid.json`), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.1-integration`). Every "
         "run writes its "
-        "configuration, seed, data window, metrics, and per-user AP@K and Recall@K; the RQ2 tuning and "
-        "ablation outputs, the significance file, and the RQ1 and RQ3 result files are in the supplementary material."
+        "configuration, seed, data window, metrics, and per-user AP@K and Recall@K; all result files are in the "
+        "supplementary material."
     )
 
 CREDIT = (
@@ -322,7 +322,7 @@ def ai_statement(r) -> str:
         "drafts of the RQ2 and RQ3 passages and their discussion). In RQ3, Claude "
         f"also wrote the 200 evaluated explanations and {audit}. Result numbers are read by script from the "
         "result files or were checked against them. The authors remain responsible for the choices, citations, "
-        "claims, and text. Session notes: AI log (supplementary material)."
+        "claims, and text. Session notes: AI log."
     )
 
 

@@ -318,14 +318,14 @@ def beyond_and_mnar(r) -> list[str]:
     )
     p2 = (
         "Missing data revisited (item 11). We assumed that an unobserved pair is unknown, not negative, and "
-        "drew foils at random. The results qualify this in two ways. First, the observed truth is itself "
+        "drew foils at random. Two points qualify this. First, the observed truth is itself "
         "missing not at random: a recommended item the shopper never saw cannot count as a hit, so offline "
         "MAP favours items the shopper was already exposed to (own past purchases, top sellers) and understates "
         "discovery; "
         + "the view of new articles removes the advantage of own purchases, not that of top sellers. "
         + "Second, uniform foils treat a heavily exposed but unbought item like any other, which ignores the "
-        "exposure signal; exposure-aware sampling or propensity weighting would test this, and is future work. "
-        "The 442 items without images (0.29% of validation rows) cannot change the conclusions."
+        "exposure signal; exposure-aware sampling would test this. "
+        "The 442 items without images are only 0.29% of validation rows."
     )
     return [p1, p2]
 
@@ -341,7 +341,7 @@ def limitations(r) -> list[tuple[str, str]]:
          "from its authors' demo."),
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
-         "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction or sales"
+         "RQ2's results do not transfer to it. No claim is made about satisfaction or sales"
          + (", or explanation faithfulness (RQ3 not run)." if r.rq3 is None else
             ". RQ3 covers one generator, run once in an assistant session without a fixed seed, "
             + ("and its audit labels still lack human review." if r.audit_pending else
@@ -372,9 +372,8 @@ def conclusion(r) -> list[str]:
         "RQ2: " + V.conclusion(r.q),
         rq3_conclusion(r),
         "Future work follows from these gaps: repeat RQ3 with independent human annotators and a smaller local "
-        "model; feed repurchase and "
-        "recency candidates into a visual re-ranker, as in the winning H&M solution [6], instead of ranking "
-        "the full catalogue from factors; give unseen items visual factors through a learned image-to-factor "
+        "model; tune VBPR with and without images separately on each window; feed repurchase and "
+        "recency candidates into a visual re-ranker, as in the winning H&M solution [6]; give unseen items visual factors through a learned image-to-factor "
         "mapping; fine-tune the encoder on consumer–shop pairs; and evaluate the cascade on an untouched "
         "period or in a user study.",
     ]

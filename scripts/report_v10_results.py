@@ -92,8 +92,21 @@ def abstract(r, g10: dict, d10: dict) -> str:
         f"p < .001). On H&M, a repurchase heuristic (MAP@10 = {_f(rep)}) outperforms ALS "
         f"({_f(r.m('als'))}), BPR ({_f(r.m('bpr'))}), and FashionCLIP-based VBPR ({_f(r.m('vbpr'))}); "
         f"{visual_phrase(r)}, and no model places a cold-start item in a correct top-10 list. "
-        f"{abstract_conclusion(r)} The explanation verifier (RQ3) is implemented but not yet evaluated."
+        f"{abstract_conclusion(r)} {abstract_rq3(r)}"
     )
+
+
+def abstract_rq3(r) -> str:
+    if r.rq3 is None:
+        return "The explanation verifier (RQ3) is implemented but not yet evaluated."
+    q = r.rq3["llm"]
+    text = (f"For {q['items']} LLM-written item explanations (RQ3), a rule-based verifier finds "
+            f"{_pct(q['sup'] / q['claims'])} of the claims supported by the catalogue and "
+            f"{_pct(q['uns'] / q['claims'])} unsupported")
+    if r.audit_pending:
+        return text + "; human validation of these verdicts is pending."
+    a = r.rq3["audit"]
+    return text + f"; the audit supports {a['sup']} of {a['claims']} claims."
 
 
 def abstract_conclusion(r) -> str:
@@ -131,17 +144,9 @@ def setup_rows(r) -> list[list[str]]:
     u = r.users
     return [
         ["Item", "Setting"],
-        ["RQ2 data and leakage",
-         f"H&M validation week only; test-week rows dropped while reading. Full ranking over 105,542 articles, "
-         f"repurchases allowed; {r.n_cold:,} of {r.n_users:,} users cold. An earlier exploratory script read "
-         "the test week (disclosed since v0.2), so it is not called a blind holdout."],
-        ["Fit window",
+        ["RQ2 fit window",
          f"Full train window (2018-09-20..2020-09-08, {u['train_rows']:,} rows) for every model; last 84 days "
          f"(2020-06-17..09-08: {u['window_rows']:,} rows, {u['window_users']:,} users) only as ablation (v)."],
-        ["Tuning (items 2, 6, 7)",
-         "Same budget of 20 trials (Table II) on seed 42, selection by validation MAP@12; the winner is "
-         "refit with seeds 42–46. Selecting and reporting on the same week makes every score optimistic by "
-         "the same procedure: fair, but not unbiased."],
         ["VBPR input",
          "Frozen FashionCLIP vectors of 105,100 catalogue images (whole image, 224 px, L2-normalized; "
          "computed once on a Kaggle T4 GPU); 442 items without images get v_{i} = 0."],
@@ -185,8 +190,7 @@ METRICS_AFTER = (
 # --------------------------------------------------------------------- results
 def results_intro(r) -> str:
     return (
-        "RQ2. All five models share the validation users, temporal split, candidate set, fit window, and "
-        "search budget (fair comparison); Tables IV–V give the results."
+        "RQ2. All five models share the users, split, candidate set, fit window, and search budget (Tables IV–V)."
     )
 
 
@@ -237,10 +241,8 @@ def rq2_results(r) -> list[str]:
 
 
 RQ1_SETUP = (
-    "RQ1. Each crop condition was scored once on the test split. With no random component, repeated runs "
-    "test determinism: two separate gt runs gave bit-identical vectors and first-hit ranks, and a NumPy "
-    "rebuild on a second machine moved the first-hit rank of 1 (CLIP) and 4 (FashionCLIP) of 47,434 queries "
-    "by one place through score ties, leaving Recall@K unchanged at four decimals."
+    "RQ1. Each crop condition was scored once on the test split; nothing in it is random. Two gt runs gave "
+    "bit-identical first-hit ranks, and a rebuild on a second machine left Recall@K unchanged at four decimals."
 )
 
 TABLE7_NOTE = (
@@ -307,8 +309,7 @@ def rq1_results(r) -> list[str]:
         f"{100 * c10:.1f}%) and leaves fewer shop images in no top-10 list ({100 * fn['never_retrieved_share']:.1f}% "
         f"vs. {100 * cn['never_retrieved_share']:.1f}%), but the 1% most-retrieved images hold as many slots "
         f"({100 * fn['top1pct_images_share_of_slots']:.1f}% vs. {100 * cn['top1pct_images_share_of_slots']:.1f}%); "
-        f"only {hubs['overlap_of_hub_sets']} of the {hubs['clip']['n_hub_images']} hub images of each encoder "
-        f"are shared, and trousers are over-represented among them "
+        f"trousers are over-represented among these hub images "
         f"({100 * hubs['clip']['hub_top_category_share']['TROUSERS']:.1f}% / "
         f"{100 * hubs['fashionclip']['hub_top_category_share']['TROUSERS']:.1f}% vs. "
         f"{100 * hubs['gallery_top_category_share']['TROUSERS']:.1f}% of the gallery)."
@@ -321,6 +322,39 @@ RQ3_STATUS = (
     "unit tests on synthetic items, but no explanation of an H&M item has yet been generated or audited, so "
     "RQ3 is not answered in this report."
 )
+
+
+def _share(d: dict) -> str:
+    """Share in % with its 95% interval (percentile bootstrap over explanations)."""
+    return f"{100 * d['value']:.1f}% [{100 * d['ci95'][0]:.1f}, {100 * d['ci95'][1]:.1f}]"
+
+
+def rq3_results(r) -> str:
+    """RQ3 paragraph. The provisional wording goes away once no audit row is marked as pending review."""
+    if r.rq3 is None:
+        return RQ3_STATUS
+    v1, v2, q, a = (r.rq3[k] for k in ("v1", "v2", "llm", "audit"))
+    text = (
+        f"On the template texts, verifier v1 rejects {100 * v1['uns'] / (v1['sup'] + v1['uns']):.1f}% of the "
+        f"checkable claims ({v1['type_errors']} of {v1['uns']} because a garment word inside a detail is read as "
+        "the product type). Letting a cue match the article's own description (v2) lowers this to "
+        f"{100 * v2['uns'] / (v2['sup'] + v2['uns']):.1f}% on a fresh sample (seed 43). Of the {q['claims']} claims "
+        f"in the {q['items']} LLM explanations, v2 finds {q['sup']} supported, {q['uns']} unsupported, and "
+        f"{q['nc']} not checkable; dropping the unsupported ones raises the supported share from "
+        f"{_share(q['before'])} to {_share(q['after'])} (circular: the verifier judges itself). "
+        f"In the {a['items']} labelled explanations, "
+        + ("all" if a["sup"] == a["claims"] else f"{a['sup']} of") + f" {a['claims']} claims are supported"
+    )
+    if a["sup"] == a["claims"]:
+        text += f", including the {a['dropped']} that v2 drops ({_share(a['dropped_share'])}). "
+    else:
+        text += f"; v2 drops {a['dropped']} supported claims ({_share(a['dropped_share'])}). "
+    if r.audit_pending:
+        text += ("These labels are provisional: Claude, which wrote the explanations, also proposed them, and no "
+                 "author has reviewed them yet.")
+    else:
+        text += "Claude, which wrote the explanations, proposed these labels and the authors reviewed them."
+    return text
 
 
 # --------------------------------------------------------------------- ablation
@@ -376,10 +410,9 @@ def _effect(r, a: str, b: str, metric: str = "MAP@10") -> str:
     if math.isnan(t["diff"]):
         return "pending"
     if not _sig(t):
-        return (f"changes {metric} by {_pct(t['relative_change'], 1)} (not significant after Holm correction, "
-                f"d_{{z}} = {t['cohens_dz']:+.2f})")
+        return f"changes {metric} by {_pct(t['relative_change'], 1)} (not significant)"
     word = "lowers" if t["diff"] < 0 else "raises"
-    return f"{word} {metric} by {_pct(t['relative_change'])} (Holm {_p(t['p_holm'])}, d_{{z}} = {t['cohens_dz']:+.2f})"
+    return f"{word} {metric} by {_pct(t['relative_change'])}"
 
 
 def ablation_text(r) -> str:
@@ -389,7 +422,7 @@ def ablation_text(r) -> str:
         f"cold-user fallback {_effect(r, 'vbpr_no_fallback', 'vbpr')}; and removing already-bought items "
         f"{_effect(r, 'vbpr_no_repeat', 'vbpr')}. Fitting on the last 84 days instead of the full window "
         f"{_effect(r, 'vbpr_84d', 'vbpr')} for VBPR, {_effect(r, 'als_84d', 'als')} for ALS, and "
-        f"{_effect(r, 'bpr_84d', 'bpr')} for BPR."
+        f"{_effect(r, 'bpr_84d', 'bpr')} for BPR (Holm-adjusted p and d_{{z}} in Table VIII)."
     )
 
 
@@ -408,8 +441,7 @@ SIGNIFICANCE_NOTE = (
 def significance_intro(r) -> str:
     return (
         f"Table IX tests the model differences behind RQ2 (Section III-D). With N = {r.n_users:,} users even "
-        "small differences reach significance, so the relative change and d_{z} show whether a difference "
-        "is large enough to matter."
+        "small differences reach significance; the relative change and d_{z} show their size."
     )
 
 
@@ -436,7 +468,7 @@ def significance_text(r) -> str:
     return (
         f"{n_sig} of the {len(tests)} RQ2 tests are significant after Holm correction. {seed_txt}Per-user effect sizes are small (|d_{{z}}| < 0.2 in {len(small)} of the "
         f"{n_sig} significant tests; largest {max_dz:.2f}), as most users have no hit under any model; relative changes "
-        "carry the practical size of each difference."
+        "show the practical size."
     )
 
 
@@ -491,21 +523,16 @@ def interpretation(r) -> list[str]:
     if r.vdiag:
         mant, exp = f"{r.vdiag['ratio_visual_to_collaborative_std']:.1e}".split("e")
         p2 += (
-            f" For a sample of {r.vdiag['n_users']:,} users the spread over items of the visual score is "
-            f"{mant}×10^{{{int(exp)}}} times that of the collaborative score."
-        )
-        p2 += (
-            f" The learned visual weights stay near zero (mean user visual-factor norm "
-            f"{r.vdiag['norm_user_visual_mean']:.3f} vs. {r.vdiag['norm_user_factors_mean']:.3f} collaborative; "
-            f"projection E norm {r.vdiag['norm_projection']:.4f})."
+            f" Over {r.vdiag['n_users']:,} sampled users, the visual score's spread over items is "
+            f"{mant}×10^{{{int(exp)}}} times that of the collaborative score, and the learned visual weights stay "
+            f"near zero (projection E norm {r.vdiag['norm_projection']:.4f})."
         )
     p2 += (
         " This supports \u201cno measurable gain here\u201d, not \u201cfrozen FashionCLIP vectors carry no "
         "signal\u201d: the visual branch starts from small random weights, its initialization, learning rate, "
         "and projection size were not tuned apart from the grid of Table II, and no variant that gives unseen "
-        "items a visual score of their own was tried. No model, visual or not, places a cold item in a correct "
-        "top-10 list; the likely reason for VBPR is that items never bought in train keep random collaborative "
-        "factors that a small visual score cannot outweigh."
+        "items a visual score of their own was tried. VBPR likely misses every cold item because items never bought "
+        "in train keep random collaborative factors that a small visual score cannot outweigh."
     )
     g, d = r.r1("gt", 10), r.r1("det", 10)
     drop = r.d["diag"]["closest_box_iou"]
@@ -541,7 +568,17 @@ def interpretation(r) -> list[str]:
         "which may limit matching another view. A badly placed box hurts more than none: best-box IoU < 0.5 queries fall "
         "from .225 to .046, no-box queries, searched whole, only from .223 to .194."
     )
-    return [p1, p2, p3, p4]
+    out = [p1, p2, p3, p4]
+    if r.rq3 is not None:
+        q = r.rq3["llm"]
+        out.append(
+            "RQ3. Given only five catalogue fields and told to add nothing, the LLM mostly restates them, so the "
+            "weak link here appears to be the checker: a keyword verifier trips over wording (\u201cstriped\u201d vs. "
+            f"*Stripe*), and it has no rule for {_pct(q['nc'] / q['claims'])} of the claims, such as sizes and "
+            "linings. Text that is true by construction exposed its main error before any LLM output was "
+            "scored."
+        )
+    return out
 
 
 def preliminary_vs_final(r) -> str:
@@ -565,9 +602,8 @@ def preliminary_vs_final(r) -> str:
         "for all models (needed so that VBPR, ALS, and BPR see the same users): ALS "
         f"{move} from 1.509 to {_x(als_now)}×10^{{−2}} MAP@10, {order_full}, and the 84-day refit of the "
         f"same configuration gives ALS {_x(als_84)}×10^{{−2}}, {where}. "
-        "v0.3 also asked to widen the ALS grid because the winner sat on its edge; the grid was kept for "
-        "comparability and the full-window winner is again on the edge (k_{c} = 128, λ = 1, 10 iterations, "
-        f"α = 20). {gap} The cold-user observation holds: Repurchase's 3-day fallback beats 14-day "
+        "The ALS grid was not widened as v0.3 asked, for comparability, and its winner is again on the edge "
+        f"(Table II). {gap} The cold-user observation holds: Repurchase's 3-day fallback beats 14-day "
         f"Popularity on cold users ({_x(r.m('repurchase', 'MAP@10 cold users'))} vs. "
         f"{_x(r.m('popularity', 'MAP@10 cold users'))}×10^{{−2}})."
     )
@@ -615,21 +651,35 @@ def limitations(r) -> list[tuple[str, str]]:
         ("Data", "One retailer and one validation week for RQ2; studio catalogue images on "
          "the item side; DeepFashion consumer photos, not unconstrained street photos, for RQ1."),
         ("Protocol", "Hyperparameters were selected and scored on the same validation week, which is "
-         "optimistic for every model alike; the test week was read once by an exploratory script, so no "
-         "test score is reported and every RQ2 number is a validation number. Ablations reuse the full "
+         "optimistic for every model alike; no test score is reported (Section III-D). Ablations reuse the full "
          "model's hyperparameters, which can favour the full model. The per-user t-test treats users as "
          "independent, and Holm over all RQ2 tests is conservative."),
         ("Implementation", "VBPR omits the bias terms of [5], samples foils uniformly, and leaves unseen items "
-         "with random factors; its grid has 32 combinations, one frozen encoder, and no separate setting for "
-         "the visual branch's initialization or learning rate, so a null effect of the visual term may reflect "
-         "an under-trained branch rather than uninformative features (Section V-A). RQ1 uses frozen ViT-B/32 "
+         "with random factors; the null effect of the visual term may reflect an under-trained branch "
+         "(Section V-A). RQ1 uses frozen ViT-B/32 "
          "encoders at 224 px and a detector threshold taken "
          "from its authors' demo."),
         ("Where the offline conclusions stop", "Nothing here measures the integrated photo-plus-history "
          "recommender: the cascade re-ranks 100 visual candidates, a task with no public ground truth, so "
-         "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction, sales, or "
-         "explanation faithfulness (RQ3 not run)."),
+         "RQ2's full-catalogue results do not transfer to it. No claim is made about satisfaction or sales"
+         + (", or explanation faithfulness (RQ3 not run)." if r.rq3 is None else
+            ". RQ3 covers one generator, run once in an assistant session without a fixed seed, "
+            + ("and its audit labels still lack human review." if r.audit_pending else
+               "and that generator also proposed the audit labels, so the support share may be optimistic."))),
     ]
+
+
+def rq3_conclusion(r) -> str:
+    if r.rq3 is None:
+        return "RQ3 is not answered: the verifier exists, but its evaluation has not been run."
+    q, a = r.rq3["llm"], r.rq3["audit"]
+    text = (f"RQ3: {'provisional until the audit labels are reviewed. ' if r.audit_pending else ''}The verifier finds "
+            f"{100 * q['before']['value']:.1f}% of the claims supported, and {100 * q['after']['value']:.1f}% after "
+            "dropping those it rejects")
+    if a["sup"] == a["claims"]:
+        text += ("; the labelled sample suggests that this gain comes from verifier errors, not from better "
+                 "explanations")
+    return text + "."
 
 
 def conclusion(r) -> list[str]:
@@ -642,8 +692,8 @@ def conclusion(r) -> list[str]:
         vis_txt = ("the FashionCLIP term " + ("raises" if vis["diff"] < 0 else "lowers")
                    + f" VBPR's MAP@10 by {_pct(vis['relative_change'])}")
     else:
-        vis_txt = ("the FashionCLIP term has no measurable effect on VBPR (a result that may reflect an "
-                   "under-trained visual branch, not only uninformative features)")
+        vis_txt = ("the FashionCLIP term has no measurable effect on VBPR (possibly because of an "
+                   "under-trained visual branch)")
     return [
         f"RQ1: yes. A fashion-specific encoder retrieves the exact product from a consumer photo more often "
         f"than a general one under the same detector and index (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} "
@@ -652,8 +702,10 @@ def conclusion(r) -> list[str]:
         f"RQ2: no, not against the strongest baseline. On the H&M validation week, {vis_txt}, but every learned "
         f"model, the best being {LABEL[best]}, stays far below a repurchase heuristic, and no model, visual or "
         "not, ranks a cold-start item into a correct top-10 list, so the hoped-for cold-item gain is not "
-        "observed. RQ3 is not answered: the verifier exists, but its evaluation has not been run.",
-        "Future work follows from these gaps: run RQ3 on H&M items with a human audit; feed repurchase and "
+        "observed.",
+        rq3_conclusion(r),
+        "Future work follows from these gaps: repeat RQ3 with independent human annotators and a smaller local "
+        "model; feed repurchase and "
         "recency candidates into a visual re-ranker, as in the winning H&M solution [6], instead of ranking "
         "the full catalogue from factors; give unseen items visual factors through a learned image-to-factor "
         "mapping; fine-tune the encoder on consumer–shop pairs; and evaluate the cascade on an untouched "

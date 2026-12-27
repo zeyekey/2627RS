@@ -3,8 +3,8 @@
     python scripts/package_v11.py            # needs the final PDF and the presentation
     python scripts/package_v11.py --draft    # lists what is missing and packs the rest
 
-Writes ``outputs/package_v11/`` and ``submission/I2RS_2627F_TermProject_b_v1.1.zip`` (both ignored by
-git). No raw data, image, street photo or customer id is packed: files are chosen one by one, and the
+Collects the files in the temporary folder ``package_v11`` and writes ``submission/I2RS_2627F_TermProject_b_v1.1.zip`` (not
+committed). No raw data, image, street photo or customer id is packed: files are chosen one by one, and the
 result is searched for H&M customer hashes and picture files before the zip is written.
 """
 
@@ -16,16 +16,18 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SUB = ROOT / "submission" / "v1.1"
 NAME = "I2RS_2627F_TermProject_b"
-OUT = ROOT / "outputs" / "package_v11"
+OUT = Path(tempfile.gettempdir()) / "package_v11"
 SUPP = OUT / "supplementary_material_v1.1"
 ZIP = ROOT / "submission" / f"{NAME}_v1.1.zip"
 R, O = ROOT / "reports", ROOT / "outputs"
+CACHE = O / "rq2_v11" / "cache"
 CUSTOMER_ID = re.compile(rb"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 
 # folder name -> (files to copy, note). The date is the one written in the run record.
@@ -116,6 +118,11 @@ def history(folders: list[Path]) -> None:
 def check() -> list[str]:
     """Files that must not be handed in: pictures of the data sets, archives of data, customer ids."""
     bad = []
+    customers: set[str] = set()  # without the frame cache, every 64-digit value is reported
+    for name in ("train", "validation"):
+        ids = CACHE / f"{name}_customers.txt"
+        if ids.is_file():
+            customers |= set(ids.read_text(encoding="utf-8").split("\n"))
     for path in SUPP.rglob("*"):
         if not path.is_file():
             continue
@@ -123,10 +130,9 @@ def check() -> list[str]:
         if re.search(r"(^|/)(0\d{9}|\d{8}_\d{6}[^/]*)\.(jpe?g|png|webp)$", name) or path.name == "demo_users.json":
             bad.append(name)
         elif path.suffix in {".json", ".csv", ".tsv", ".txt", ".md", ".log", ".jsonl"}:
-            hashes = set(CUSTOMER_ID.findall(path.read_bytes()))
-            keys = path.read_text(encoding="utf-8", errors="ignore")
-            if any(f'sha256": "{h.decode()}' not in keys for h in hashes):
-                bad.append(name + " (64-digit id)")
+            found = {h.decode() for h in CUSTOMER_ID.findall(path.read_bytes())}
+            if found & customers if customers else found:
+                bad.append(name + " (customer id)")
     return bad
 
 
@@ -166,7 +172,7 @@ def main() -> None:
         print("missing:", item)
     if missing and not args.draft:
         raise SystemExit("incomplete; use --draft to pack anyway")
-    target = ZIP.with_name(ZIP.stem + "_draft.zip") if args.draft else ZIP
+    target = O / (ZIP.stem + "_draft.zip") if args.draft else ZIP
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(OUT.rglob("*")):
             if path.is_file():

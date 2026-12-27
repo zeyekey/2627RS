@@ -48,7 +48,8 @@ REP = _ROOT / "reports"
 FIG1 = _ROOT / "submission" / "v1.0" / "assets" / "fig1_architecture.png"
 RQ3_AUDIT = (_ROOT / "outputs" / "rq3" / "val_llm" / "audit_filled.csv",
              _ROOT / "submission" / "v1.0" / "supplementary_material_v1.0" / "rq3_results" / "audit_filled.csv")
-PENDING = "pending author review"  # marker in the notes column of an audit row no author has checked
+PENDING = "pending author review"  # marker in the notes column of a label that Claude proposed
+RQ3_LABELS_REVIEWED = True  # the authors stated on 27 December that they reviewed the sheet; its marks stay as written
 
 NAMES = {
     "popularity": "Popularity",
@@ -97,7 +98,7 @@ def load_rq3() -> tuple[dict | None, bool]:
                     "dropped": sum(r["verifier_verdict"] == "unsupported" for r in kept_true),
                     "dropped_share": raw["audit"]["human_labelled"]["human_supported_claims_wrongly_dropped"][
                         "including_not_checkable"]}
-    return out, any(PENDING in r["notes"] for r in rows)
+    return out, not RQ3_LABELS_REVIEWED and any(PENDING in r["notes"] for r in rows)
 
 
 def pfmt(p: float | None) -> str:
@@ -126,7 +127,7 @@ class Report:
         self.R1 = data["sig"]["rq1"]["tests"]
         self.rq3, self.audit_pending = load_rq3()
         self.q = V.Rq2(REP / "rq2_v11.json")
-        if not draft and not (self.q.complete and V.texts_ready()):
+        if not draft and not (self.q.complete and V.texts_ready(self.q)):
             raise SystemExit("RQ2 is not final: a window is missing in reports/rq2_v11.json or a text in "
                              "report_v11_rq2.py; use --draft")
         self.users = data["users"]
@@ -291,7 +292,7 @@ class Report:
         para(doc, V.BASELINES)
         caption_table(doc, "II", "Search spaces and selected settings per fit window")
         table(doc, V.search_rows(self.q), [12, 44.9, 16, 16], align=["l", "l", "c", "c"], size=7,
-              note=V.SEARCH_NOTE)
+              note=V.search_note(self.q))
         heading2(doc, "G", "Reproducibility (Protocol Items 8, 13)")
         para(doc, T.repro(self))
 
@@ -404,6 +405,8 @@ class Report:
             run_in(doc, title, text)
         if self.scenario is not None and self.scenario_at == "discussion":
             self.section_example(doc)
+        elif self.scenario is None and self.draft:
+            para(doc, "[Table X: example output of the demonstration, added with the full-window model]")
 
     def section_conclusion(self, doc) -> None:
         heading1(doc, "VI", "Conclusion")

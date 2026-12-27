@@ -284,7 +284,7 @@ SEARCH_ROWS = [
      "64, 64, 0.01, 0.01, 100"],
 ]
 
-N_TESTS_PASSING = 140  # pytest on the v1.1 line (RQ1, RQ2, RQ3, demo), 27 Dec 2026
+N_TESTS_PASSING = 151  # pytest on the v1.1 line (RQ1, RQ2, RQ3, demo), 27 Dec 2026
 
 
 def repro(r) -> str:
@@ -312,13 +312,14 @@ CREDIT = (
 
 def ai_statement(r) -> str:
     audit = ("proposed the audit labels, which the authors have not yet reviewed" if r.audit_pending
-             else "proposed the audit labels, which the authors then reviewed")
+             else "proposed the audit labels, which the authors reviewed")
     return (
         "AI tools were used under author supervision. v0.2: Gemini, Claude, Cursor. v0.3: Grok Bot, Claude, "
         "OpenAI Codex. v1.0: Grok Build (VBPR, ablation, and significance code and runs; first draft of the "
         "text and revision log) and Claude (RQ1 retrieval and detector code, image-vector notebook, "
         "photo-to-candidates helpers, RQ3 verifier fix, branch merges, figures and tables, text edits). "
-        "v1.1: Claude (demonstration scenarios, report generator, text edits, RQ3 passages). In RQ3, Claude "
+        "v1.1: Claude (repair of VBPR, RQ2 search, runs and tests, demonstration, report generator, text edits, "
+        "drafts of the RQ2 and RQ3 passages and their discussion). In RQ3, Claude "
         f"also wrote the 200 evaluated explanations and {audit}. Result numbers are read by script from the "
         "result files or were checked against them. The authors remain responsible for the choices, citations, "
         "claims, and text. Session notes: AI log (supplementary material)."

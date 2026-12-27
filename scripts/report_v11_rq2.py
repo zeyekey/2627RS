@@ -119,10 +119,15 @@ BASELINES = (
     "epoch counts, set the VBPR ranges, so VBPR had more looks at the validation week than the others."
 )
 
-SEARCH_NOTE = (
-    "Selected values follow the order of the search space. Each VBPR trial is a setting scored at one of two "
-    "epoch counts (84 days: 40, 80; full: 10, 20); k_{v} = 64."
-)
+def search_note(q: Rq2) -> str:
+    text = ("Selected values follow the order of the search space. Each VBPR trial is a setting scored at one of two "
+            "epoch counts (84 days: 40, 80; full: 10, 20); k_{v} = 64.")
+    lost = {w: 20 - q.windows[w]["vbpr_trials"]["n_trials"] for w in WINDOWS if w in q.windows}
+    lost = {w: n for w, n in lost.items() if n > 0}
+    if lost:
+        text += " Diverged VBPR trials, not scored: " + ", ".join(
+            f"{n} of 20 ({WINDOW_NAME[w]})" for w, n in lost.items()) + "."
+    return text
 
 
 def search_rows(q: Rq2) -> list[list[str]]:
@@ -273,14 +278,14 @@ def results(q: Rq2) -> list[str]:
             f"{_verdict(q.t(w, 'vbpr', 'bpr', 'all'))} on all purchases and {_verdict(q.t(w, 'vbpr', 'bpr', 'new'))} on new "
             f"articles ({WINDOW_NAME[w]})" for w in WINDOWS) + " (Table IX)."
     )
-    cold = [q.m(w, m, "Recall@20 cold items") for w in WINDOWS for m in ("vbpr", "vbpr_no_visual")]
-    others = [q.m(w, m, "Recall@20 cold items") for w in WINDOWS for m in MODELS[:4]]
-    if not any(math.isnan(v) for v in cold):
+    done = [w for w in WINDOWS if not math.isnan(q.m(w, "vbpr", "Recall@20 cold items"))]
+    others = [q.m(w, m, "Recall@20 cold items") for w in done for m in MODELS[:4]]
+    if done:
         out.append(
             "Cold items: Recall@20 of VBPR is " + " and ".join(
                 f"{num(q.m(w, 'vbpr', 'Recall@20 cold items'))}×10^{{−2}} with and "
                 f"{num(q.m(w, 'vbpr_no_visual', 'Recall@20 cold items'))}×10^{{−2}} without the visual term ({WINDOW_NAME[w]})"
-                for w in WINDOWS)
+                for w in done)
             + ("; it is zero for every other model" if max(others) == 0 else "") + " (Table V)."
         )
     return out
@@ -295,15 +300,11 @@ def ablation_intro() -> str:
 
 
 def ablation_text(q: Rq2) -> str:
-    def line(name: str, a: str) -> str:
-        return f"{name} {_verdict(q.t('84d', a, 'vbpr'))} / {_verdict(q.t('full', a, 'vbpr'))}"
     window = ", ".join(f"{_verdict(q.t('84d - full', m, m))} for {SHORT[m]}" for m in LEARNED)
     return (
-        "Relative change of MAP@10 on all purchases (84 days / full): "
-        + "; ".join(line(n, a) for n, a in (("without the visual term", "vbpr_no_visual"), ("popularity instead of history", "popularity"),
-                                            ("without the fallback", "vbpr_no_fallback"),
-                                            ("without repeats", "vbpr_no_repeat")))
-        + f". Fitting on 84 days instead of the full window changes MAP@10 by {window}."
+        "Without repeated items, MAP@10 over all purchases changes by "
+        f"{_verdict(q.t('84d', 'vbpr_no_repeat', 'vbpr'))} / {_verdict(q.t('full', 'vbpr_no_repeat', 'vbpr'))} (84 days / full); without "
+        f"the visual term by {_verdict(q.t('84d', 'vbpr_no_visual', 'vbpr'))} / {_verdict(q.t('full', 'vbpr_no_visual', 'vbpr'))}. Fitting on 84 days instead of the full window changes MAP@10 by {window}."
     )
 
 
@@ -316,10 +317,11 @@ def significance_text(q: Rq2) -> str:
         return "Significance results are pending."
     hits = [t for t in tests if t["significant_0.05"]]
     small = sum(abs(t["cohens_dz"]) < 0.2 for t in hits)
-    seeds = [t for t in tests if t["p_seed_ttest"] is not None]
+    # without the fallback only fixed lists change, so the seed differences are constant and their t-test is empty
+    seeds = [t for t in tests if t["p_seed_ttest"] is not None and t["a"] != "vbpr_no_fallback"]
     agree = sum((t["p_seed_ttest"] < 0.05) == bool(t["significant_0.05"]) for t in seeds)
     return (
-        f"{len(hits)} of the {len(tests)} RQ2 tests are significant after Holm correction, {small} of them with "
+        f"{len(hits)} of the {len(tests)} RQ2 tests are significant after Holm correction, {'all' if small == len(hits) else small} with "
         "|d_{z}| < 0.2: most users have no hit under any model, so the relative change shows the practical size. "
         f"Where both models are stochastic, a t-test over the five seed means agrees in {agree} of {len(seeds)} cases."
     )
@@ -343,11 +345,17 @@ def visual_effect(q: Rq2) -> str:
 def abstract(q: Rq2) -> str:
     def row(w: str) -> str:
         return ", ".join(f"{SHORT[m] if m != 'repurchase' else 'Repurchase'} {num(q.m(w, m), 4, 1.0)}"
-                         for m in ("repurchase", "als", "bpr", "vbpr"))
+                         for m in ("repurchase", "als", "vbpr"))
     return (
         f"On H&M, MAP@10 over all purchases is {row('84d')} for models fitted on 84 days, and {row('full')} on the "
         f"full window. The FashionCLIP term changes VBPR's MAP@10 by {visual_effect(q)}."
     )
+
+
+def visual_spread(q: Rq2) -> str:
+    """Standard deviation of the visual scores over that of the collaborative ones, per window."""
+    rows = [q.windows.get(w, {}).get("models", {}).get("vbpr", {}).get("visual_to_collaborative_std") for w in WINDOWS]
+    return " / ".join(DASH if r is None else f"{r['mean']:.1f}" for r in rows) + " (84 days / full)"
 
 
 def version_change(q: Rq2) -> str:
@@ -356,9 +364,9 @@ def version_change(q: Rq2) -> str:
         "v1.0 concluded that the visual term adds no measurable gain. That reading is withdrawn: it came from our "
         "optimiser, not from the images. The shared projection E moved by the batch mean while the factor rows took "
         "full steps, so weight decay shrank it (norm 0.0018) and 99.3% of users got the same top-20 list without it. "
-        f"With E trained by Adam, foils drawn from sold articles, and a new search, the term changes MAP@10 by {visual_effect(q)}. "
-        "v1.1 also gives the 84-day window, an ablation in v1.0, the same weight as the full one and adds the view of "
-        "new articles, which are the ones the project wants to recommend."
+        "With E trained by Adam, foils drawn from sold articles, and a new search, the term is active: its scores "
+        f"spread {visual_spread(q)} times as much as the collaborative ones, and its effect can be read (Section V-A). "
+        "v1.1 also gives the 84-day window, an ablation in v1.0, the same weight as the full one."
     )
 
 
@@ -366,17 +374,62 @@ def limits(q: Rq2) -> str:
     return (
         "Settings, the VBPR ranges, and the decision to report two fit windows all used the validation week that is "
         "also scored, so every RQ2 number is optimistic, for VBPR most of all; no test score is reported "
-        "(Section III-D). Ablations reuse the full model's hyperparameters, which can favour the full model. The "
+        "(Section III-D). Ablations reuse the full model's hyperparameters, which can favour the full model: VBPR "
+        "without the visual term was not tuned on its own. On 84 days the selected VBPR has the most factors and "
+        "epochs we tried, so a larger one may score higher. The "
         "per-user t-test treats users as independent, and Holm over all RQ2 tests is conservative."
     )
 
 
-# Written from the final numbers; until then the report only builds with --draft and shows the marker.
-INTERPRETATION: list[str] | None = None   # V-A, RQ2
-BEYOND: str | None = None                 # V-C, coverage, Gini and novelty of the RQ2 models
-CONCLUSION: str | None = None             # VI, answer to RQ2 (starts after "RQ2: ")
-MARKER = "[RQ2: written after the final runs]"
+# Discussion of the 84-day window. MARKER stands where the full window is still missing; while any text holds it,
+# the report only builds with --draft.
+MARKER = "[full window: added after its runs]"
 
 
-def texts_ready() -> bool:
-    return None not in (INTERPRETATION, BEYOND, CONCLUSION)
+def interpretation(q: Rq2) -> list[str]:
+    """V-A, RQ2."""
+    w = "84d"
+    return [
+        "RQ2. The two views give different winners. Over all purchases on 84 days, repeating the user's latest "
+        f"articles is hard to beat ({num(q.m(w, 'repurchase'))} against {num(q.m(w, 'als'))}×10^{{−2}} for ALS), and VBPR loses "
+        f"{pct(q.t(w, 'vbpr_no_repeat', 'vbpr')).lstrip(MINUS)} of its MAP@10 when it may not repeat articles. The lead is at the top of the "
+        f"list: at Recall@20 ALS is level with Repurchase, {_verdict(q.t(w, 'als', 'repurchase', 'all', 'Recall@20'))}. For new "
+        f"articles, Repurchase keeps only its popularity padding, ALS leads, and VBPR is level with Popularity in MAP@10 "
+        f"and behind it in Recall@20 ({num(q.m(w, 'vbpr', 'Recall@20', 'new'))} against {num(q.m(w, 'popularity', 'Recall@20', 'new'))}×10^{{−2}}).",
+        "On 84 days the visual term does not improve the ranking. Without it, MAP@10 is higher over all purchases "
+        f"({_verdict(q.t(w, 'vbpr_no_visual', 'vbpr'))}); on new articles the difference is "
+        f"{_verdict(q.t(w, 'vbpr_no_visual', 'vbpr', 'new'))} in MAP@10 and {_verdict(q.t(w, 'vbpr_no_visual', 'vbpr', 'new', 'Recall@20'))} "
+        "in Recall@20. The settings were chosen with images, so this comparison favours the visual term. VBPR's gain "
+        "over BPR therefore cannot come from the images. A likely reason is that articles "
+        "with purchases are already described by their ID factors. Images help only where those are missing: VBPR is "
+        f"the only model that hits cold items, and it does so rarely. {MARKER}",
+    ]
+
+
+def beyond(q: Rq2) -> str:
+    """V-C, coverage, Gini and novelty of the RQ2 models."""
+    w = "84d"
+    def c(m: str) -> str:
+        return num(q.m(w, m, "coverage@20"), 1) + "%"
+    def g(m: str) -> str:
+        return num(q.m(w, m, "gini@20"), 3, 1.0)
+    return (
+        f"On 84 days, Repurchase covers the most articles ({c('repurchase')}) because it copies each user's own history, "
+        f"while Popularity shows everyone the same 20. VBPR covers more than BPR ({c('vbpr')} against {c('bpr')}) and ALS "
+        f"({c('als')}), but its exposure is more concentrated than BPR's (Gini {g('vbpr')} against {g('bpr')}). "
+        f"The visual term widens coverage from {c('vbpr_no_visual')} to {c('vbpr')}, at a small cost in accuracy. {MARKER}"
+    )
+
+
+def conclusion(q: Rq2) -> str:
+    """VI, after "RQ2: "."""
+    w = "84d"
+    return (
+        f"not on 84 days. VBPR beats BPR ({_verdict(q.t(w, 'vbpr', 'bpr'))} MAP@10) but not ALS "
+        f"({_verdict(q.t(w, 'vbpr', 'als'))}), and the FashionCLIP term changes its MAP@10 by {_visual(q, w, 'all')} on all purchases and "
+        f"{_visual(q, w, 'new')} on new articles. Repeating past purchases is best over all purchases, ALS for new articles. {MARKER}"
+    )
+
+
+def texts_ready(q: Rq2) -> bool:
+    return not any(MARKER in text for text in (*interpretation(q), beyond(q), conclusion(q)))

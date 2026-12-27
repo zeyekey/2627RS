@@ -264,7 +264,7 @@ def rq3_results(r) -> str:
 
 # --------------------------------------------------------------------- discussion
 def interpretation(r) -> list[str]:
-    rq2 = V.INTERPRETATION or ["RQ2. " + V.MARKER]
+    rq2 = V.interpretation(r.q)
     # RQ1 interpretation: Alara Tas's own text from the submitted v0.3 report (V-A); at her request two
     # numbers were aligned with the result files (2.4-2.5x, 70.5%). Course rule: interpretation is written
     # by the team, not generated.
@@ -307,7 +307,7 @@ def interpretation(r) -> list[str]:
 
 def beyond_and_mnar(r) -> list[str]:
     p1 = (
-        (V.BEYOND or V.MARKER) + " Intra-list diversity is not measured. "
+        V.beyond(r.q) + " Intra-list diversity is not measured. "
         # RQ1 hub sentence: Alara Tas's own text from the submitted v0.3 report (V-C), kept verbatim
         "For RQ1, look-alike “average” items, especially trousers, become hubs through each encoder's space "
         "(only 22 of 113 hubs shared), so the same items are shown often while part of the gallery is never "
@@ -369,7 +369,7 @@ def conclusion(r) -> list[str]:
         f"than a general one under the same detector and index (Recall@10 {_r(g10['F'])} vs. {_r(g10['C'])} "
         f"with ground-truth boxes, {_r(d10['F'])} vs. {_r(d10['C'])} with detector crops; Holm-corrected "
         "McNemar p < .001), though absolute recall stays low.",
-        "RQ2: " + (V.CONCLUSION or V.MARKER),
+        "RQ2: " + V.conclusion(r.q),
         rq3_conclusion(r),
         "Future work follows from these gaps: repeat RQ3 with independent human annotators and a smaller local "
         "model; feed repurchase and "

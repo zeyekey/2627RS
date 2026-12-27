@@ -15,7 +15,7 @@
 | Part of the report | Run |
 |---|---|
 | RQ1 tables | `runs/2612061356-rq1-gt`, `runs/2612141320-rq1-det`, `runs/2612141322-rq1-det-both` |
-| RQ2 results, tests and image-term ablation | `runs/2612271613-rq2-v11-full`, `runs/2612271613-rq2-v11-84d` (`significance.json` in each) |
+| RQ2 results, tests and image-term ablation | `runs/2612272058-rq2-v11-comparison` (the numbers and tests of the report); its inputs are in `runs/2612271613-rq2-v11-full` and `runs/2612271613-rq2-v11-84d` |
 | RQ2 tuning of popularity, repurchase, ALS and BPR | `runs/2612181946-rq2-v1.0-tuning` |
 | RQ3 | `runs/2612211418-rq3-llm`, `runs/2612211400-rq3-calibration` |
 

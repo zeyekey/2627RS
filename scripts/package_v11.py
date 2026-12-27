@@ -98,6 +98,12 @@ def code() -> None:
         copy(O / "rq3" / "claude_gen" / name, SUPP / "code" / "outputs" / "rq3" / "claude_gen" / name)
 
 
+RUNS["2612272058-rq2-v11-comparison"] = ([R / "rq2_v11.json"],
+    "The RQ2 numbers of the v1.1 report: both fit windows, the model, ablation and window comparisons, and one Holm "
+    "correction over all 176 tests. Written by scripts/rq2_report_v11.py from the two runs above. The significance.json "
+    "of each run is an earlier, separate family of tests for that window (MAP@12 and Recall@20).")
+
+
 def runs() -> None:
     for name, (files, note) in RUNS.items():
         for f in files:

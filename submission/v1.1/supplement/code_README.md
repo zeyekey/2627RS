@@ -29,7 +29,7 @@ runs the tests, RQ1, RQ2 and RQ3. A part whose data is missing is skipped and na
 |---|---|---|
 | `rq1_retrieval.py`, `rq1_analysis.py`, `rq1_diagnostics.py` | `outputs/rq1/` | RQ1 tables |
 | `run_baselines.py` | `outputs/rq2_validation/baseline_results.json` | Selected settings |
-| `run_rq2_v11.py`, `rq2_significance_v11.py` | `outputs/rq2_v11/`, `outputs/rq2_v11_84d/` | RQ2 results and tests |
+| `run_rq2_v11.py`, `rq2_significance_v11.py`, `rq2_report_v11.py` | `outputs/rq2_v11/`, `outputs/rq2_v11_84d/`, `reports/rq2_v11.json` | RQ2 results and tests |
 | `run_rq3.py`, `rq3_export_summary.py` | `outputs/rq3/` | RQ3 numbers |
 | `run_demo_ui.py` | local web page | Demonstration |
 

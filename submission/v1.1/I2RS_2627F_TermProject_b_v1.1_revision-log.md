@@ -23,6 +23,20 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | C5 | III-G | 125 → 140 passing tests; the branch is now `v1.1-integration`. | The merged code has 140 tests; `v1.0` does not hold the RQ3 code. |
 | C6 | AI usage statement | Lists Claude's use in RQ1 code, the RQ3 fix, merges, report text and layout, and the final version, and OpenAI Codex for v0.3. | The v1.0 statement and log were incomplete. |
 
+| C7 | V-A, VI, abstract | The v1.0 statement that the visual term adds nothing to VBPR is withdrawn. | It came from our optimiser: the shared projection E moved by the batch mean, and weight decay shrank it to almost zero (norm 0.0018). E now has its own Adam step (III-E), and VBPR was tuned and run again. |
+| C8 | III-D | BPR's foils are drawn in proportion to purchases, not uniformly; VBPR's uniformly, now only from articles sold in the fit window. | The v1.0 text described the sampler of the `implicit` library wrongly. Never-sold articles are no longer pushed down as foils. |
+
+## Changes of the RQ2 design
+
+| # | Section | What changed | Why |
+|---|---|---|---|
+| D1 | III-F, IV-C to IV-E, Tables II, IV, V, VIII, IX | ALS, BPR and VBPR are reported on two fit windows, the last 84 days and the full train window, with the same weight. | The v1.0 ablation showed a large gain from recent data. The choice was made after seeing validation scores and the report says so. |
+| D2 | III-D, Tables IV, VIII, IX | Second view: only articles new to the user, next to all purchases. | The project recommends products the shopper does not own. |
+| D3 | III-F, Table II, V-D | New VBPR search space with 20 trials per window. A pilot of 11 settings on the 84-day window, most scored at three epoch counts, set its ranges; this is stated as an advantage of VBPR over the other models. BPR on 84 days uses the full window's setting, which scored higher there than the winner of its own search. | The repaired update needs other learning rates; the search effort must be reported openly. |
+| D4 | IV-C, Table V | Cold items are reported with Recall@20 (v1.0: Recall@10); novelty uses the purchase counts of the full train window for both windows. | Cold-item hits are rare; one count table keeps the windows comparable. |
+| D5 | III-D | All RQ2 tests, both windows and views, form one Holm family. | One family for all claims on RQ2. |
+| D6 | V-B | "Did the preliminary reading hold?" now compares v1.1 with v1.0 instead of v1.0 with v0.3. | The reading that changed is the one of v1.0. |
+
 ## Other changes
 
 | # | Section | What changed | Why |
@@ -33,20 +47,19 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | 4 | III-B, III-D, III-F | Wording shortened, no fact removed. | Page limit. |
 | 5 | Table II, Table III | Table II note shortened. Rows "RQ2 data and leakage" and "Tuning" removed from Table III. | Their content is in III-D, III-F and V-D; page limit. |
 | 6 | IV-C (RQ1) | Determinism check shortened (rank changes of 1 and 4 queries on the second machine removed); the shared-hub count appears only in V-C. | Page limit; the rank changes did not affect Recall@K. |
-| 7 | IV-D | Holm p and d_z are given only in Table VIII, not repeated in the text. | Page limit. |
-| 8 | V-A (RQ2) | Authors' notes added: seasonal turnover, Popularity vs. VBPR, VBPR's recall advantage over BPR. Size of the learned visual weights added. | Deeper reading of the final results. |
+| 7 | IV-D | The text gives relative changes; intervals, d_z and Holm p are in Table VIII. | Page limit. |
+| 8 | V-A (RQ2) | Rewritten from the new runs. | C7, D1, D2. |
 | 9 | V-A (RQ1) | Second paragraph added by the authors: item resampling, query agreement, categories, shop images per item, badly placed boxes. | Same. |
 | 10 | V-A (RQ3) | Paragraph shortened; statements that depend on the unreviewed labels removed. | C1. |
-| 11 | V-B | ALS grid remark shortened (selected values are in Table II). | Page limit. |
-| 12 | V-C | Sentence on lower hub concentration when both sides are cropped. | Authors' note. |
-| 13 | V-D | RQ3 limits: one generator, one assistant session, no fixed seed, labels not reviewed. Points already made in III-D and V-A shortened. | C1; page limit. |
-| 14 | VI | Future work asks for independent annotators and a smaller local model for RQ3. | Follows from V-D. |
-| 15 | CRediT | The closing list of workstreams removed; roles unchanged. | Repeats the roles above it. |
+| 11 | V-C | Sentence on lower hub concentration when both sides are cropped. | Authors' note. |
+| 12 | V-D | RQ3 limits: one generator, one assistant session, no fixed seed, labels not reviewed. Points already made in III-D and V-A shortened. | C1; page limit. |
+| 13 | VI | Future work asks for independent annotators and a smaller local model for RQ3. | Follows from V-D. |
+| 14 | CRediT | The closing list of workstreams removed; roles unchanged. | Repeats the roles above it. |
 
 ## Still open
 
 | Item | Where it enters the report |
 |---|---|
 | Author review of the 147 RQ3 labels in `audit_filled.csv` | Abstract, IV-C, V-D, VI, AI statement (automatic after the score script and a rebuild) |
-| RQ2 results from the current training runs, and the reason for any change in the RQ2 conclusion | IV-C to IV-E and Tables IV–IX, then V-A, V-B and VI |
+| RQ2 results from the current training runs (`reports/rq2_v11.json`) | IV-C to IV-E and Tables IV–IX, then V-A, V-B and VI |
 | PDF and zip | Built last, on a computer with Word |

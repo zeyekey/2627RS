@@ -21,6 +21,7 @@ _ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_ROOT / "scripts"))
 
 import report_v10_text as T  # noqa: E402
+import report_v11_rq2 as V  # noqa: E402
 from report_docx import (  # noqa: E402
     WD_ALIGN_PARAGRAPH,
     Mm,
@@ -124,6 +125,10 @@ class Report:
         self.vdiag = json.loads(diag_path.read_text(encoding="utf-8")) if diag_path.exists() else None
         self.R1 = data["sig"]["rq1"]["tests"]
         self.rq3, self.audit_pending = load_rq3()
+        self.q = V.Rq2(REP / "rq2_v11.json")
+        if not draft and not (self.q.complete and V.texts_ready()):
+            raise SystemExit("RQ2 is not final: a window is missing in reports/rq2_v11.json or a text in "
+                             "report_v11_rq2.py; use --draft")
         self.users = data["users"]
         self.n_users = int(self.users["n_users"])
         self.n_cold = int(sum(self.users["cold_user_mask"]))
@@ -258,12 +263,13 @@ class Report:
         table(doc, T.EDA_ROWS, [58, 30.9], note=T.EDA_NOTE)
         heading2(doc, "D", "Preprocessing, Split, and Evaluation Protocol")
         for title, text in T.PROTOCOL:
-            run_in(doc, title, text)
+            run_in(doc, title, V.cold_start_text(self.q) if title == "Cold start" else text)
         for i, eq in enumerate(T.EQUATIONS_RANK, start=1):
             equation(doc, eq, i)
         para(doc, T.PROTOCOL_AFTER, indent=False)
-        run_in(doc, "Missing-data assumption (item 11)", T.MISSING_DATA)
-        run_in(doc, "Uncertainty and significance (items 7, 10)", T.uncertainty(self))
+        para(doc, V.views_text(self.q))
+        run_in(doc, "Missing-data assumption (item 11)", T.MISSING_DATA.format(foils=V.FOILS))
+        run_in(doc, "Uncertainty and significance (items 7, 10)", V.uncertainty(self.q))
         heading2(doc, "E", "System Architecture and Proposed Model")
         para(doc, T.ARCH_INTRO)
         figure_one_column_span(doc, FIG1, 150, T.FIG1_CAPTION)
@@ -272,7 +278,7 @@ class Report:
         equation(doc, T.VBPR_EQ, 4)
         para(doc, T.VBPR_AFTER, indent=False)
         equation(doc, T.BPR_OBJ, 5)
-        para(doc, T.BPR_AFTER, indent=False)
+        para(doc, V.BPR_AFTER, indent=False)
         cascade = T.CASCADE
         if self.scenario is not None:
             model = str(self.scenario.get("model", "")).upper()
@@ -282,10 +288,10 @@ class Report:
         run_in(doc, "Cascade and switching hybrid (demonstration only)", cascade)
         run_in(doc, "Explanation and verification (C, RQ3)", T.EXPLAIN)
         heading2(doc, "F", "Baselines and Fair Tuning (Protocol Items 2, 6)")
-        para(doc, T.BASELINES)
-        caption_table(doc, "II", "Search space, number of combinations, and selected configuration")
-        table(doc, T.SEARCH_ROWS, [12, 52, 7, 17.9], align=["l", "l", "c", "c"], size=7,
-              note=T.SEARCH_NOTE)
+        para(doc, V.BASELINES)
+        caption_table(doc, "II", "Search spaces and selected settings per fit window")
+        table(doc, V.search_rows(self.q), [12, 44.9, 16, 16], align=["l", "l", "c", "c"], size=7,
+              note=V.SEARCH_NOTE)
         heading2(doc, "G", "Reproducibility (Protocol Items 8, 13)")
         para(doc, T.repro(self))
 
@@ -301,31 +307,15 @@ class Report:
         equation(doc, T.NOV_EQ, 7)
         para(doc, T.METRICS_AFTER, indent=False)
         start_one_column(doc)
-        caption_table(doc, "IV", f"RQ2 results, validation week, N = {self.n_users:,} users, full ranking "
-                                 "(×10^{−2}, mean ± std over 5 seeds)")
-        rows = [["Model", "MAP@10", "MAP@20", "Recall@10", "Recall@20"]]
-        for v in ("popularity", "repurchase", "als", "bpr", "vbpr"):
-            rows.append([NAMES[v]] + [self.ms(v, k) for k in ("MAP@10", "MAP@20", "Recall@10", "Recall@20")])
-        table(doc, rows, [34, 28, 28, 28, 28], size=7)
-        caption_table(doc, "V", "Cold start and beyond-accuracy (mean ± std over 5 seeds)")
-        rows = [["Model", "MAP@10 warm", "MAP@10 cold user", "R@10 cold item", "Cov@10 %", "Cov@20 %",
-                 "Gini@20", "Nov@20"]]
-        for v in ("popularity", "repurchase", "als", "bpr", "vbpr"):
-            rows.append([
-                NAMES[v],
-                self.ms(v, "MAP@10 warm users"),
-                self.ms(v, "MAP@10 cold users"),
-                self.ms(v, "recall@10_cold"),
-                self.ms(v, "coverage@10", nd=2),
-                self.ms(v, "coverage@20", nd=2),
-                self.ms(v, "gini@20", nd=4, scale=1.0),
-                self.ms(v, "novelty@20", nd=2, scale=1.0),
-            ])
-        table(doc, rows, [27, 22, 22, 22, 20, 20, 25, 20], size=7, note=T.table5_note(self))
+        caption_table(doc, "IV", f"RQ2 results by fit window, validation week, full ranking (×10^{{−2}}, mean ± std "
+                                 f"over 5 seeds; N = {self.n_users:,} users, new articles {self.q.new_users()})")
+        table(doc, V.table4_rows(self.q), [30] + [18.7] * 8, size=6.5, note=V.TABLE4_NOTE)
+        caption_table(doc, "V", "Cold start and beyond accuracy by fit window")
+        table(doc, V.table5_rows(self.q), [30] + [12.5] * 12, size=6.5, note=V.TABLE5_NOTE)
         start_two_columns(doc)
         heading2(doc, "C", "Results")
         para(doc, T.results_intro(self))
-        for text in T.rq2_results(self):
+        for text in V.results(self.q):
             bullet(doc, text)
         para(doc, T.RQ1_SETUP)
         caption_table(doc, "VI", "RQ1: Recall@K [95% bootstrap interval] and exact McNemar test "
@@ -353,18 +343,15 @@ class Report:
             bullet(doc, text)
         run_in(doc, "RQ3", T.rq3_results(self))
         heading2(doc, "D", "Ablation (Protocol Item 8)")
-        para(doc, T.ablation_intro(self))
-        caption_table(doc, "VIII", "RQ2 ablation, one component removed at a time (×10^{−2}; Δ vs. the full "
-                                   "model, 95% bootstrap CI; Holm over all RQ2 tests)")
-        table(doc, T.ablation_rows(self), [25.5, 11.5, 8.5, 24.5, 8, 10.9], size=6.5, note=T.ABLATION_NOTE)
-        para(doc, T.ablation_text(self))
+        para(doc, V.ablation_intro())
+        caption_table(doc, "VIII", "RQ2 ablation by fit window and view (variant − full VBPR)")
+        table(doc, V.ablation_rows(self.q), [15.9, 23, 6.5, 7, 23, 6.5, 7], size=6, note=V.ABLATION_NOTE)
+        para(doc, V.ablation_text(self.q))
         heading2(doc, "E", "Significance Tests and Effect Sizes (Protocol Item 10)")
-        para(doc, T.significance_intro(self))
-        caption_table(doc, "IX", "RQ2 model comparisons (×10^{−2}; difference a − b with 95% bootstrap CI, "
-                                 "relative change, Cohen's d_{z}, Holm-adjusted p)")
-        table(doc, T.significance_rows(self), [14.5, 23, 6.7, 6.5, 7.7, 22.8, 7.7], size=6,
-              note=T.SIGNIFICANCE_NOTE)
-        para(doc, T.significance_text(self))
+        para(doc, V.SIGNIFICANCE_INTRO)
+        caption_table(doc, "IX", "RQ2 model comparisons by fit window and view")
+        table(doc, V.comparison_rows(self.q), [15.9, 23, 6.5, 7, 23, 6.5, 7], size=6, note=V.COMPARISON_NOTE)
+        para(doc, V.significance_text(self.q))
         if self.scenario is not None and self.scenario_at == "results":
             self.section_example(doc)
 
@@ -407,8 +394,8 @@ class Report:
         heading2(doc, "A", "Interpretation")
         for text in T.interpretation(self):
             para(doc, text)
-        heading2(doc, "B", "Did the Preliminary Reading Hold?")
-        para(doc, T.preliminary_vs_final(self))
+        heading2(doc, "B", "Did the v1.0 Reading Hold?")
+        para(doc, V.version_change(self.q))
         heading2(doc, "C", "Beyond Accuracy and the Missing-Data Assumption")
         for text in T.beyond_and_mnar(self):
             para(doc, text)

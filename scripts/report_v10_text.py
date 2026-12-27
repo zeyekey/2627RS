@@ -182,8 +182,8 @@ PROTOCOL_AFTER = (
 )
 
 MISSING_DATA = (
-    "Feedback is implicit and MNAR: an unobserved pair is unknown, never a true negative. BPR and VBPR use "
-    "unobserved items only as ranking foils, sampled uniformly. The 442 items without images get the zero "
+    "Feedback is implicit and MNAR: an unobserved pair is unknown, never a true negative. {foils} "
+    "The 442 items without images get the zero "
     "vector in VBPR and are left out of the visual index rather than given fabricated embeddings; missing "
     "`detail_desc` falls back to structured fields."
 )
@@ -291,8 +291,8 @@ def repro(r) -> str:
     tests = f"`pytest`, {N_TESTS_PASSING} passing" if N_TESTS_PASSING else "`pytest`"
     return (
         f"Code, unit tests ({tests}), dependency versions (`requirements.txt`), the frozen "
-        "`configs/split_config.json`, the VBPR grid (`configs/vbpr_grid.json`, written before the first VBPR "
-        "fit), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.1-integration`). Every "
+        "`configs/split_config.json`, the VBPR "
+        "grid (`configs/vbpr_v11_grid.json`), and the run scripts are in the public repository (zeyekey/2627RS, branch `v1.1-integration`). Every "
         "run writes its "
         "configuration, seed, data window, metrics, and per-user AP@K and Recall@K; the RQ2 tuning and "
         "ablation outputs, the significance file, and the RQ1 and RQ3 result files are in the supplementary material."

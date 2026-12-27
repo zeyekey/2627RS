@@ -26,6 +26,7 @@ Personal identifiers beyond the public author block are omitted. This log covers
 | C10 (Claude) | v1.1 (22–27 December): title and abstract after the instructor's feedback, table font, template-based demonstration scenarios and Table X | `scripts/demo_scenarios.py`, `scripts/build_report_v10.py` | Title, abstract, III-E, V-D; Table X |
 | C11 (Claude) | Merge of Alara's report into the v1.1 line (26 December) | `v1.1-integration` | — |
 | C12 (Claude) | v1.1 report draft (27 December): RQ3 passages rewritten as provisional, introduction, limitations, conclusion and AI statement updated, text shortened to eight pages, typed RQ1 and RQ2 numbers checked against the result files, revision and AI logs drafted | `submission/v1.1/`, `scripts/build_report_v10.py`, `scripts/report_v10_*.py` | Abstract, I, III-E, IV-C, V, VI, AI statement |
+| C13 (Claude) | RQ2 part of v1.1 (27 December): script for the report numbers from the saved runs, method text and tables for two fit windows and two views, reference file | `scripts/rq2_report_v11.py`, `scripts/report_v11_rq2.py`, `scripts/export_references_bib.py`, `submission/v1.1/references.bib` | III-D to III-F, IV, V-B, V-D; Tables II, IV, V, VIII, IX |
 
 ## 3. Limits
 

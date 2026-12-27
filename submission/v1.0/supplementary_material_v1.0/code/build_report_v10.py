@@ -239,8 +239,13 @@ class Report:
         para(doc, T.VBPR_AFTER, indent=False)
         equation(doc, T.BPR_OBJ, 5)
         para(doc, T.BPR_AFTER, indent=False)
-        run_in(doc, "Cascade and switching hybrid (demonstration only)",
-               T.CASCADE + (" " + T.SCENARIO_POINTER if self.scenario is not None else ""))
+        cascade = T.CASCADE
+        if self.scenario is not None:
+            model = str(self.scenario.get("model", "")).upper()
+            cascade = cascade.replace("and shows 12;", "and shows 12 (Table X: one street photo re-ranked by "
+                                      f"{model} for one shopper per profile template, chosen from fit-window "
+                                      "purchases; not an evaluated result);", 1)
+        run_in(doc, "Cascade and switching hybrid (demonstration only)", cascade)
         run_in(doc, "Explanation and verification (C, RQ3)", T.EXPLAIN)
         heading2(doc, "F", "Baselines and Fair Tuning (Protocol Items 2, 6)")
         para(doc, T.BASELINES)
@@ -339,16 +344,24 @@ class Report:
         if s.get("schema") != "demo_scenarios_table/v1":
             raise ValueError("--scenario-table must be a demo_scenarios_table/v1 file")
         model = NAMES.get(str(s.get("model")), str(s.get("model")))
-        caption_table(doc, "X", self.scenario_caption or
-                      f"Example output of the demonstration cascade for one street photo, re-ranked by {model}: "
-                      "an illustration, not an evaluated result")
+        caption_table(doc, "X", self.scenario_caption or "Example output of the demonstration cascade")
         headers = ["#"] + list(s["headers"][1:])
-        rows = [headers] + [[str(r["rank"])] + list(r["cells"]) for r in s["rows"]]
+        if headers[1].startswith("Visual only = "):  # the new shopper sees the visual order (III-E)
+            headers[1] = "Visual only"
+        short = {"Leggings/Tights": "Leggings"}   # H&M type name shortened so that no cell wraps
+        def cell(text: str) -> str:
+            for long, brief in short.items():
+                text = text.replace(long + ",", brief + ",")
+            return text
+        rows = [headers] + [[str(r["rank"])] + [cell(c) for c in r["cells"]] for r in s["rows"]]
+        used = [f"{brief} = {long}" for long, brief in short.items()
+                if any(long + "," in c for r in s["rows"] for c in r["cells"])]
         n = len(headers) - 1
         widths = [4.0] + [round((88.9 - 4.0) / n, 2)] * n
         widths[-1] = round(88.9 - sum(widths[:-1]), 2)
         profiles = s.get("profiles_brief", s.get("profiles", []))
-        note = "; ".join([s["marker"], *profiles])
+        marker = [s["marker"]] if any(c.endswith("*") for r in s["rows"] for c in r["cells"]) else []
+        note = "; ".join([*marker, *used, *profiles])
         table(doc, rows, widths, size=6, note=note + ".")
         for row in doc.tables[-1].rows[:-1]:          # keep Table X in one column
             for cell in row.cells:

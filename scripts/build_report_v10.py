@@ -284,7 +284,7 @@ class Report:
         if self.scenario is not None:
             model = str(self.scenario.get("model", "")).upper()
             cascade = cascade.replace("and shows 12;", "and shows 12 (Table X: one street photo re-ranked by "
-                                      f"{model} for one shopper per profile template, chosen from fit-window "
+                                      f"the full-window {model} for one shopper per profile template, chosen from fit-window "
                                       "purchases; not an evaluated result);", 1)
         run_in(doc, "Cascade and switching hybrid (demonstration only)", cascade)
         run_in(doc, "Explanation and verification (C, RQ3)", T.EXPLAIN)
@@ -384,7 +384,9 @@ class Report:
         profiles = s.get("profiles_brief", s.get("profiles", []))
         marker = [s["marker"]] if any(c.endswith("*") for r in s["rows"] for c in r["cells"]) else []
         note = "; ".join([*marker, *used, *profiles])
-        table(doc, rows, widths, size=6, note=note + ".")
+        reading = (" We tried two photos and show the one with more varied candidates. The photo sets the "
+                   "candidates and the purchases only reorder them, so the dress buyer sees trousers too.")
+        table(doc, rows, widths, size=6, note=note + "." + reading)
         for row in doc.tables[-1].rows[:-1]:          # keep Table X in one column
             for cell in row.cells:
                 for paragraph in cell.paragraphs:

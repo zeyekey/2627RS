@@ -375,8 +375,8 @@ def limits(q: Rq2) -> str:
         "Settings, the VBPR ranges, and the decision to report two fit windows all used the validation week that is "
         "also scored, so every RQ2 number is optimistic, for VBPR most of all; no test score is reported "
         "(Section III-D). Ablations reuse the full model's hyperparameters, which can favour the full model: VBPR "
-        "without the visual term was not tuned on its own. On 84 days the selected VBPR has the most factors and "
-        "epochs we tried, so a larger one may score higher. The "
+        "without the visual term was not tuned on its own. The selected VBPR lies at the edge of its search space "
+        "(84 days: most factors and epochs; full: most epochs, smallest λ), so a longer fit may score higher. The "
         "per-user t-test treats users as independent, and Holm over all RQ2 tests is conservative."
     )
 

@@ -10,7 +10,7 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | F1 | "Snap and Match" is not needed in the title. | Removed. | Title |
 | F2 | "Open" is unclear. | Removed from the title; "open photo-to-shop recommender" is now "reproducible photo-to-shop recommender", with "on public data" in the abstract. | Title, abstract, I |
 | F3 | The table font differs from the text. | All tables use the body font (Times New Roman) and are Word tables; first columns widened so that row labels do not wrap. | All tables |
-| F4 | Show an example output: the mixed hybrid's top-10 for a user with a given profile. | Table X added: one street photo, the visual order and its re-ranking for three shopper profiles, chosen from fit-window purchases only. It illustrates the demonstration and is not an evaluated result. | V-D, III-E |
+| F4 | Show an example output: the mixed hybrid's top-10 for a user with a given profile. | Table X added: one street photo, the visual order and its re-ranking for three shopper profiles, chosen from fit-window purchases only, with the full-window VBPR of the report. It was chosen from two photos, and its note says so. It illustrates the demonstration and is not an evaluated result. | V-D, III-E |
 
 ## Corrections of statements in v1.0
 
@@ -32,7 +32,7 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 |---|---|---|---|
 | D1 | III-F, IV-C to IV-E, Tables II, IV, V, VIII, IX | ALS, BPR and VBPR are reported on two fit windows, the last 84 days and the full train window, with the same weight. | The v1.0 ablation showed a large gain from recent data. The choice was made after seeing validation scores and the report says so. |
 | D2 | III-D, Tables IV, VIII, IX | Second view: only articles new to the user, next to all purchases. | The project recommends products the shopper does not own. |
-| D3 | III-F, Table II, V-D | New VBPR search space with 20 trials per window. A pilot of 11 settings on the 84-day window, most scored at three epoch counts, set its ranges; this is stated as an advantage of VBPR over the other models. Trials that diverged are counted in the note of Table II; V-D says that the selected 84-day setting lies at the edge of the search space. BPR on 84 days uses the full window's setting, which scored higher there than the winner of its own search. | The repaired update needs other learning rates; the search effort must be reported openly. |
+| D3 | III-F, Table II, V-D | New VBPR search space with 20 trials per window. A pilot of 11 settings on the 84-day window, most scored at three epoch counts, set its ranges; this is stated as an advantage of VBPR over the other models. Trials that diverged are counted in the note of Table II; V-D says that the selected settings of both windows lie at the edge of the search space. BPR on 84 days uses the full window's setting, which scored higher there than the winner of its own search. | The repaired update needs other learning rates; the search effort must be reported openly. |
 | D4 | IV-C, Table V | Cold items are reported with Recall@20 (v1.0: Recall@10); novelty uses the purchase counts of the full train window for both windows. | Cold-item hits are rare; one count table keeps the windows comparable. |
 | D5 | III-D | All RQ2 tests, both windows and views, form one Holm family. | One family for all claims on RQ2. |
 | D6 | V-B | "Did the preliminary reading hold?" now compares v1.1 with v1.0 instead of v1.0 with v0.3. | The reading that changed is the one of v1.0. |
@@ -62,5 +62,4 @@ v1.1 is built on the version edited on `alara/final`; the RQ3 results come from 
 | Item | Where it enters the report |
 |---|---|
 | RQ2 results of the full window (`reports/rq2_v11.json`) | IV-C to IV-E and Tables II, IV, V, VIII, IX, then V-A, V-C and VI; the 84-day results are in |
-| Table X with the final model and a new photo | V-D |
 | PDF and zip | Built last, on a computer with Word |

@@ -115,7 +115,9 @@ def select_users(
     """Pick one customer per template from fit-window rows only.
 
     Returns (role -> customer id, role -> profile, roles with no match).
-    Within a template the order is: highest share, most purchases, smallest id.
+    Within a template the chosen customer is a typical match, not the most extreme one: the
+    purchase count closest to the median of the matching customers, then the share closest to
+    their median share, then the smallest id.
     Customer ids stay categorical until a customer is chosen, so a full H&M
     fit window fits in a laptop's memory.
     """
@@ -162,7 +164,9 @@ def select_users(
             continue
         ranked = pd.DataFrame({"share": share.to_numpy(), "n": pool.reindex(share.index).to_numpy(),
                                "customer_id": share.index.to_numpy()})
-        ranked = ranked.sort_values(["share", "n", "customer_id"], ascending=[False, False, True])
+        ranked["n_gap"] = (ranked["n"] - ranked["n"].median()).abs()
+        ranked["share_gap"] = (ranked["share"] - ranked["share"].median()).abs().round(9)  # exact ties -> id
+        ranked = ranked.sort_values(["n_gap", "share_gap", "customer_id"])
         chosen = str(ranked["customer_id"].iloc[0])
         users[role] = chosen
         own = rows.loc[(rows["customer_id"] == chosen).to_numpy()]   # categorical compare: no 31M strings

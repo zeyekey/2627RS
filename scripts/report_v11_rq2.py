@@ -407,21 +407,38 @@ def interpretation(q: Rq2) -> list[str]:
         return " / ".join(fn(w) for w in WINDOWS)
     return [
         "RQ2. All learned models score higher when fitted on the last 84 days than on two years "
-        f"({pct(q.t('84d - full', 'als', 'als'))} to {pct(q.t('84d - full', 'vbpr', 'vbpr'))} MAP@10). Fashion is seasonal, so two years "
-        f"of data probably also teach old tastes and articles no longer sold. Over all purchases, repeating the user's latest articles beats every learned model: only "
-        f"{repeat_share()} of the validation purchases are repeats, but they are easy hits, without discovery. VBPR "
+        # Alara Taş's v1.0 interpretation note (recency, seasonal turnover), kept in her words.
+        f"({pct(q.t('84d - full', 'als', 'als'))} to {pct(q.t('84d - full', 'vbpr', 'vbpr'))} MAP@10), so recency matters more than "
+        "history length; this fits the fast seasonal turnover of a fashion catalogue, where two-year-old purchases may add noise. "
+        f"Over all purchases, repeating the user's latest articles beats every learned model: only "
+        f"{repeat_share()} of the validation purchases are repeats, but easy hits without discovery. VBPR "
         f"loses {two(lambda w: pct(q.t(w, 'vbpr_no_repeat', 'vbpr')).lstrip(MINUS))} of its MAP@10 (84 days / full) without repeats. "
-        "For new articles, our aim, this advantage is gone, and ALS on 84 days leads, probably through the "
+        "For new articles, our aim, this advantage is gone, and ALS on 84 days leads, probably via the "
         f"purchases of similar users ({num(q.m('84d', 'als', view='new'))} against {num(q.m('84d', 'popularity', view='new'))}×10^{{−2}} for "
-        f"Popularity; significant at MAP@12, p < .001, not at Recall@20, p = {ALS_POP_NEW_RECALL20_P}, in a separate test family); "
-        "VBPR is level with Popularity in MAP@10 on 84 days and far below on the full window.",
+        f"Popularity; significant at MAP@12, p < .001, not at Recall@20, p = {ALS_POP_NEW_RECALL20_P}, in a separate family); "
+        "VBPR is level with Popularity in MAP@10 on 84 days, far below on the full window.",
         f"The image term helps VBPR on the full window ({_visual(q, 'full', 'all')} MAP@10, {_visual(q, 'full', 'new')} on new articles) "
         f"but not on 84 days ({_visual(q, '84d', 'all')} over all purchases, no measurable change on new articles). Images may fill a gap "
         "where the part learned from purchases is weak (full window) and add noise where it is stronger (84 days). "
         "This is not confirmed: the settings of the windows differ too, and VBPR without images was not tuned on its "
-        f"own. Even with images, full-window VBPR stays below Popularity ({num(q.m('full', 'vbpr'))} against "
-        f"{num(q.m('full', 'popularity'))}×10^{{−2}}).",
+        f"own. {_popularity_note(q)}",
     ]
+
+
+ACCURACY = ("MAP@10", "MAP@20", "Recall@10", "Recall@20")
+
+
+def _popularity_note(q: Rq2) -> str:
+    """Alara Taş's v1.0 note on Popularity against VBPR, in her words, scoped to the full window.
+
+    Used only while all four full-window tests still support it; otherwise the v1.1 sentence.
+    """
+    tests = [q.t("full", "popularity", "vbpr", metric=m) for m in ACCURACY]
+    days = q.windows.get("full", {}).get("models", {}).get("popularity", {}).get("params", {}).get("window_days")
+    if days is not None and all(t is not None and sig(t) and t["diff"] > 0 and t["p_holm"] < 0.001 for t in tests):
+        return f"Even {days}-day Popularity beats full-window VBPR on all four accuracy metrics (Holm p < .001)."
+    return (f"Even with images, full-window VBPR stays below Popularity ({num(q.m('full', 'vbpr'))} against "
+            f"{num(q.m('full', 'popularity'))}×10^{{−2}}).")
 
 
 def beyond(q: Rq2) -> str:
